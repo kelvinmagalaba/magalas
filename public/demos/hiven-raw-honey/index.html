@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en" class="intro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hiven — Raw Honey</title>
+<link rel="preconnect" href="https://images.higgs.ai" crossorigin />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" />
+<style>
+  :root {
+    --bg: #FAF4EC;
+    --bg3: #F2E6D3;
+    --accent: #C79A67;
+    --ink: #2A2118;
+    --ink2: #4a3d30;
+    --mark: #EDE3D4;
+    --dark: #2B1F14;
+    --light: #F6EEE2;
+    --s: 1px;
+    --c: 1px;
+    --fl: 0px;
+    --ft: 0px;
+    --chip: 116px;
+    --cn: 21px;
+    --cs: 17.5px;
+    --rt: 96px;
+    --rh: 25px;
+    --rp: 16.5px;
+    --rg: 40px;
+    --rw: 330px;
+    --th: 34px;
+    --tf: 16px;
+    --tb: 30px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Outfit', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; height: auto; user-select: none; -webkit-user-drag: none; }
+  a { color: inherit; text-decoration: none; }
+
+  html.intro .nav,
+  html.intro .wordmark,
+  html.intro .hero__frame,
+  html.intro .jar { opacity: 0; }
+
+  .stage {
+    position: fixed;
+    inset: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Nav */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    padding: calc(28 * var(--c)) calc(42 * var(--c)) 0;
+    font-size: max(12px, calc(17 * var(--c)));
+    font-weight: 400;
+    letter-spacing: .01em;
+    color: var(--ink);
+    transition: color .5s ease, opacity .35s ease-out;
+  }
+  .nav.light { color: var(--light); }
+  .nav a {
+    position: relative;
+    padding: 6px 2px;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s ease;
+  }
+  .nav a:hover::after { transform: scaleX(1); }
+
+  /* Plate Frame */
+  .frame {
+    position: absolute;
+    width: calc(1440 * var(--s));
+    height: calc(900 * var(--s));
+    left: var(--fl);
+    top: var(--ft);
+    transform-origin: center center;
+  }
+
+  /* Layer 2: Hero */
+  .hero {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #FBF4E9;
+    overflow: hidden;
+  }
+  .hero__media {
+    position: absolute;
+    width: 102.78%;
+    left: -0.14%;
+    top: -5.22%;
+  }
+  .hero__vid {
+    aspect-ratio: 1168 / 784;
+    opacity: 0;
+    transition: opacity .6s ease;
+    pointer-events: none;
+  }
+  .wordmark {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    color: var(--mark);
+    line-height: 1;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity .45s ease-out .06s;
+  }
+
+  /* Layer 3: Ingredients */
+  .ingr {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .chip {
+    position: absolute;
+    transform: translate(-50%, calc(var(--chip) * -0.5));
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .in-w {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: scale(.7);
+    transition: opacity .5s cubic-bezier(.25,.1,.25,1), transform .7s cubic-bezier(.3,0,.15,1);
+  }
+  .ingr.on .in-w { opacity: 1; transform: none; }
+  .chip__disc {
+    width: var(--chip);
+    height: var(--chip);
+    border-radius: 50%;
+    border: 1px solid rgba(42,33,24,.18);
+    padding: 4%;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .chip__disc i, .row__disc i {
+    display: block;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background-size: 204.8% 204.8%;
+    background-repeat: no-repeat;
+  }
+  .chip__name {
+    margin-top: calc(0.2 * var(--chip));
+    font-weight: 500;
+    font-size: var(--cn);
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .chip__sub {
+    font-size: var(--cs);
+    line-height: 1.3;
+    color: var(--ink2);
+    max-width: calc(2.3 * var(--chip));
+  }
+
+  /* Layer 4: Benefits */
+  .bene {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: var(--bg3);
+    transform: translateY(100%);
+    will-change: transform;
+  }
+  .rows {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: var(--rg);
+    opacity: 0;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: calc(0.28 * var(--rt));
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .6s cubic-bezier(.25,.1,.25,1), transform 1s cubic-bezier(.3,0,.05,1);
+  }
+  .row:nth-child(2) { transition-delay: .12s; }
+  .row:nth-child(3) { transition-delay: .24s; }
+  .bene.on .row { opacity: 1; transform: none; }
+  .row__disc {
+    width: var(--rt);
+    height: var(--rt);
+    border-radius: 50%;
+    border: 1px solid rgba(42,33,24,.16);
+    padding: 4%;
+    background: var(--bg3);
+    flex-shrink: 0;
+  }
+  .row h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 500;
+    font-size: var(--rh);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .row p {
+    margin-top: .25em;
+    font-size: var(--rp);
+    line-height: 1.45;
+    color: var(--ink2);
+    max-width: var(--rw);
+  }
+
+  /* Layer 5: Scene */
+  .scene {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: var(--dark);
+    transform: translateY(100%);
+    will-change: transform;
+    overflow: hidden;
+  }
+  .scene__plate {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: -3.75%;
+  }
+  .cta {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    color: var(--light);
+    z-index: 3;
+    width: min(92vw, 760px);
+  }
+  .cta h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-size: var(--th);
+    letter-spacing: .2em;
+    line-height: 1.3;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .9s ease, transform 1s cubic-bezier(.22,1,.36,1);
+  }
+  .cta a {
+    display: inline-block;
+    margin-top: var(--tb);
+    padding: .7em 2.2em;
+    border-radius: 999px;
+    border: 1px solid rgba(246,238,226,.7);
+    font-size: var(--tf);
+    letter-spacing: .04em;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .9s ease .15s, transform 1s cubic-bezier(.22,1,.36,1) .15s, background-color .3s, color .3s;
+  }
+  .cta a:hover { background: var(--light); color: var(--dark); }
+  .scene.on .cta h2, .scene.on .cta a { opacity: 1; transform: none; }
+
+  /* Jar (z 5) & Hand (z 6, in front of jar base) */
+  .jar {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 5;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 18px 24px rgba(42,33,24,.18));
+    will-change: transform;
+    pointer-events: none;
+  }
+  .hand {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 6;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav, .wordmark, .in-w, .row, .cta h2, .cta a { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <nav class="nav" id="nav" aria-label="HIVEN navigation">
+      <a href="#home" data-scene="0">Home</a>
+      <a href="#products" data-scene="1">Products</a>
+      <a href="#about" data-scene="2">About</a>
+      <a href="#reviews" data-scene="2">Reviews</a>
+      <a href="#contact" data-scene="3">Contact</a>
+    </nav>
+
+    <section class="hero" id="hero">
+      <div class="frame hero__frame" id="heroFrame">
+        <img class="hero__media" id="heroPlate" alt="Misty lake with basalt rock" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_060932_bb1e06e4-8bd5-45a0-b4a4-24854cffb528.png&w=2048&q=85" />
+        <video class="hero__media hero__vid" id="vidA" muted playsinline preload="metadata" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261123_070127_46bf2fe6-4037-462d-aa6a-55d52b357a2d.mp4"></video>
+        <video class="hero__media hero__vid" id="vidB" muted playsinline preload="none" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261123_070127_46bf2fe6-4037-462d-aa6a-55d52b357a2d.mp4"></video>
+      </div>
+      <h1 class="wordmark" id="wordmark">HIVEN</h1>
+    </section>
+
+    <section class="ingr" id="ingr" aria-label="Ingredients"></section>
+
+    <section class="bene" id="bene" aria-label="Benefits">
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <section class="scene" id="scene" aria-label="HIVEN Raw Honey">
+      <div class="frame">
+        <img class="scene__plate" alt="Dark kitchen with wooden pedestal" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_060933_bddedf90-ba56-477b-9c32-901bc025bdb0.png&w=2048&q=85" />
+      </div>
+      <div class="cta" id="ctaCol">
+        <h2>FROM THE HIVE,<br />STRAIGHT TO YOU.</h2>
+        <a href="#discover" id="discoverBtn">Discover</a>
+      </div>
+    </section>
+
+    <img class="jar" id="jarImg" alt="HIVEN Raw Honey jar" />
+    <img class="hand" id="handImg" alt="" aria-hidden="true" />
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SHEET1 = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_060932_f7a02a74-f897-4398-b9ab-96ef9898e8bc.png&w=1024&q=85';
+  const SHEET2 = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_060932_90850cb3-1ec6-4622-b548-a8ca88dd30f0.png&w=1024&q=85';
+  const JAR_RAW = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061027_50e61758-34cf-4e20-b115-380d40ae9a87.png&w=1024&q=85';
+  const HAND_RAW = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061028_dd300bd1-4172-4809-abac-c1b9e7660381.png&w=1024&q=85';
+
+  const JAR_R = 680 / 592;
+  const HAND_R = 262 / 858;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isEmbed = window.self !== window.top;
+
+  // Build Chips & Benefits DOM
+  const CHIPS_DATA = [
+    { key:'acacia', name:'Wild Acacia', sub:'Floral & light', sheet:SHEET1, pos:'1.15% 1.15%', dx:230, dy:421 },
+    { key:'lavender', name:'Lavender', sub:'Calms and soothes', sheet:SHEET1, pos:'98.85% 1.15%', dx:454, dy:268 },
+    { key:'honeycomb', name:'Honeycomb', sub:'Seals in the flavor', sheet:SHEET1, pos:'1.15% 98.85%', dx:720, dy:196 },
+    { key:'pollen', name:'Bee Pollen', sub:'Protein & Zinc', sheet:SHEET1, pos:'98.85% 98.85%', dx:988, dy:278 },
+    { key:'resin', name:'Bee Resin', sub:'Supports your defences', sheet:SHEET2, pos:'1.15% 1.15%', dx:1212, dy:439 },
+  ];
+  const ingrEl = document.getElementById('ingr');
+  const chipEls = CHIPS_DATA.map((d) => {
+    const el = document.createElement('div');
+    el.className = 'chip';
+    el.innerHTML = `<div class="in-w"><div class="chip__disc"><i style="background-image:url('${d.sheet}');background-position:${d.pos}"></i></div><div class="chip__name">${d.name}</div><div class="chip__sub">${d.sub}</div></div>`;
+    ingrEl.appendChild(el);
+    return { ...d, el };
+  });
+
+  const ROWS_DATA = [
+    { title:'Clean Energy', text:'Natural sugars give steady energy that lasts all through the day.', pos:'98.85% 1.15%' },
+    { title:'Soothes Throat', text:'One warm spoonful coats and calms a dry, tired throat.', pos:'1.15% 98.85%' },
+    { title:'Raw & Unfiltered', text:'Never heated or filtered, so each enzyme and pollen grain is kept.', pos:'98.85% 98.85%' },
+  ];
+  const rowsEl = document.getElementById('rows');
+  rowsEl.innerHTML = ROWS_DATA.map((r) => `<div class="row"><div class="row__disc"><i style="background-image:url('${SHEET2}');background-position:${r.pos}"></i></div><div><h3>${r.title}</h3><p>${r.text}</p></div></div>`).join('');
+
+  // Cutout alpha erosion (2px) + 1px feather
+  function cleanCutout(url, cx, cy, cw, ch) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        try {
+          const can = document.createElement('canvas');
+          can.width = cw; can.height = ch;
+          const ctx = can.getContext('2d');
+          ctx.drawImage(im, cx, cy, cw, ch, 0, 0, cw, ch);
+          const id = ctx.getImageData(0, 0, cw, ch);
+          const d = id.data;
+          let a = new Uint8Array(cw * ch);
+          for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+          for (let pass = 0; pass < 2; pass++) {
+            const nxt = new Uint8Array(a.length);
+            for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+              const i = y * cw + x;
+              let m = a[i];
+              if (x > 0 && a[i - 1] < m) m = a[i - 1];
+              if (x < cw - 1 && a[i + 1] < m) m = a[i + 1];
+              if (y > 0 && a[i - cw] < m) m = a[i - cw];
+              if (y < ch - 1 && a[i + cw] < m) m = a[i + cw];
+              nxt[i] = m;
+            }
+            a = nxt;
+          }
+          const fe = new Uint8Array(a.length);
+          for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+            const i = y * cw + x;
+            let sum = a[i] * 4, cnt = 4;
+            if (x > 0) { sum += a[i - 1]; cnt++; }
+            if (x < cw - 1) { sum += a[i + 1]; cnt++; }
+            if (y > 0) { sum += a[i - cw]; cnt++; }
+            if (y < ch - 1) { sum += a[i + cw]; cnt++; }
+            fe[i] = Math.round(sum / cnt);
+          }
+          for (let i = 0; i < fe.length; i++) d[i * 4 + 3] = fe[i];
+          ctx.putImageData(id, 0, 0);
+          can.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : url), 'image/webp', 0.92);
+        } catch { resolve(url); }
+      };
+      im.onerror = () => resolve(url);
+      im.src = url;
+    });
+  }
+
+  // Curves
+  const bez = (x1, y1, x2, y2) => (t) => {
+    if (t <= 0) return 0; if (t >= 1) return 1;
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const cx = 3*(1-u)*(1-u)*u*x1 + 3*(1-u)*u*u*x2 + u*u*u;
+      const dx = 3*(1-u)*(1-u)*x1 + 6*(1-u)*u*(x2-x1) + 3*u*u*(1-x2);
+      u = Math.max(0, Math.min(1, u - (cx - t) / (dx || 1e-4)));
+    }
+    return 3*(1-u)*(1-u)*u*y1 + 3*(1-u)*u*u*y2 + u*u*u;
+  };
+  const EJ = bez(.3, 0, .05, 1);
+  const EP = bez(.3, 0, .15, 1);
+  const EF = bez(.25, .1, .25, 1);
+  const EY = bez(.5, 0, .1, 1);
+  const EIntro = bez(.5, 0, 0, 1);
+
+  // Tween Channels
+  function makeChan(init) {
+    return { val: init, from: init, to: init, t0: 0, delay: 0, dur: 0, ease: EJ };
+  }
+  function setChan(ch, to, dur, ease, delay = 0, now = performance.now()) {
+    ch.from = ch.val; ch.to = to; ch.t0 = now; ch.delay = delay; ch.dur = reduced ? 0 : dur; ch.ease = ease;
+  }
+  function evalChan(ch, now) {
+    if (ch.dur <= 0) { ch.val = ch.to; return ch.val; }
+    const el = now - ch.t0 - ch.delay;
+    if (el <= 0) { ch.val = ch.from; return ch.val; }
+    if (el >= ch.dur) { ch.val = ch.to; return ch.val; }
+    ch.val = ch.from + (ch.to - ch.from) * ch.ease(el / ch.dur);
+    return ch.val;
+  }
+
+  const chJarX = makeChan(0), chJarY = makeChan(0), chJarW = makeChan(290);
+  const chHero = makeChan(1), chBene = makeChan(0), chHandOut = makeChan(0), chRows = makeChan(0), chScene = makeChan(0);
+  const chIntro = makeChan(0);
+
+  const stageEl = document.getElementById('stage');
+  const navEl = document.getElementById('nav');
+  const heroEl = document.getElementById('hero');
+  const heroFrameEl = document.getElementById('heroFrame');
+  const wordmarkEl = document.getElementById('wordmark');
+  const beneEl = document.getElementById('bene');
+  const sceneEl = document.getElementById('scene');
+  const ctaCol = document.getElementById('ctaCol');
+  const jarImg = document.getElementById('jarImg');
+  const handImg = document.getElementById('handImg');
+
+  let vw = 1280, vh = 800, s = 1, c = 1, fl = 0, ft = 0, ul = 0, ut = 0;
+  let K = [{x:0,y:0,w:200},{x:0,y:0,w:200},{x:0,y:0,w:200},{x:0,y:0,w:200}];
+  let jarBaseW = 300, hw = 600, hx0 = 0, handTop = 0;
+  let curState = 0, classTimers = [];
+
+  function F(x, y, w) { return { x: fl + x * s, y: ft + y * s, w: w * s }; }
+  function U(x, y, w) { return { x: ul + x * c, y: ut + y * c, w: w * c }; }
+
+  function computeLayout(snap = true) {
+    vw = window.innerWidth; vh = stageEl.clientHeight || window.innerHeight;
+    s = Math.max(vw / 1440, vh / 900);
+    c = Math.min(vw / 1440, vh / 900);
+    fl = (vw - 1440 * s) / 2; ft = (vh - 900 * s) / 2;
+    ul = (vw - 1440 * c) / 2; ut = (vh - 900 * c) / 2;
+
+    const r = document.documentElement.style;
+    r.setProperty('--s', s + 'px'); r.setProperty('--c', c + 'px');
+    r.setProperty('--fl', fl + 'px'); r.setProperty('--ft', ft + 'px');
+
+    const portrait = vw / vh < 0.9;
+    const navBottom = navEl.getBoundingClientRect().bottom || 56;
+
+    const K0 = F(720, 490, 290);
+    if (portrait) K0.w = Math.min(K0.w, 0.48 * vw);
+    const K4 = F(720, 697, 183);
+
+    let K1, K2;
+    if (!portrait) {
+      const chipD = Math.max(44, 116 * c);
+      r.setProperty('--chip', chipD + 'px');
+      r.setProperty('--cn', Math.max(12, 21 * c) + 'px');
+      r.setProperty('--cs', Math.max(11, 17.5 * c) + 'px');
+      const kx = Math.max(c, (0.96 * vw) / 1440);
+      const dy = Math.max(0, navBottom + 6 - (ut + 196 * c - chipD / 2));
+      chipEls.forEach((ch) => {
+        ch.el.style.left = (vw / 2 + (ch.dx - 720) * kx) + 'px';
+        ch.el.style.top = (ut + ch.dy * c + dy) + 'px';
+      });
+      K1 = U(720, 1012, 466);
+      K1.y += dy;
+
+      r.setProperty('--rt', Math.max(48, 96 * c) + 'px');
+      r.setProperty('--rh', Math.max(14, 25 * c) + 'px');
+      r.setProperty('--rp', Math.max(11, 16.5 * c) + 'px');
+      r.setProperty('--rg', Math.max(14, 40 * c) + 'px');
+      r.setProperty('--rw', Math.max(200, 330 * c) + 'px');
+      rowsEl.style.left = (ul + 915 * c) + 'px';
+      rowsEl.style.right = '';
+      rowsEl.style.top = '50%';
+      rowsEl.style.transform = 'translateY(-44%)';
+
+      K2 = U(465, 640, 300);
+      hw = K2.w * 3.05;
+      hx0 = K2.x - 0.56 * hw;
+      K2.x = hx0 + 0.63 * hw;
+      handTop = K2.y + 0.13 * (K2.w * JAR_R) - 0.30 * (hw * HAND_R);
+
+      r.setProperty('--th', Math.max(17, 34 * c) + 'px');
+      r.setProperty('--tf', Math.max(12, 16 * c) + 'px');
+      r.setProperty('--tb', Math.max(16, 30 * c) + 'px');
+      ctaCol.style.top = (ut + 150 * c) + 'px';
+    } else {
+      const chipD = Math.min(Math.max(58, 0.17 * vw), 96);
+      r.setProperty('--chip', chipD + 'px');
+      r.setProperty('--cn', Math.min(Math.max(12, 0.034 * vw), 17) + 'px');
+      r.setProperty('--cs', Math.min(Math.max(11, 0.029 * vw), 15) + 'px');
+      const top1 = Math.max(64, 0.06 * vh) + chipD / 2 + 8;
+      const row2 = top1 + chipD + Math.max(84, 0.10 * vh);
+      const pMap = {
+        lavender: [0.20, top1 + 0.35 * chipD],
+        honeycomb: [0.50, top1],
+        pollen: [0.80, top1 + 0.35 * chipD],
+        acacia: [0.25, row2],
+        resin: [0.75, row2],
+      };
+      let lowestY = row2 + chipD + 44;
+      chipEls.forEach((ch) => {
+        const [fx, py] = pMap[ch.key];
+        ch.el.style.left = (fx * vw) + 'px';
+        ch.el.style.top = (py + 0.55 * chipD) + 'px';
+        const br = ch.el.getBoundingClientRect().bottom;
+        if (br > lowestY) lowestY = br;
+      });
+      const w1 = Math.min(0.72 * vw, 0.42 * vh);
+      K1 = { x: vw / 2, y: Math.max(vh + 0.16 * w1 * JAR_R, lowestY + 10 + w1 * JAR_R), w: w1 };
+
+      r.setProperty('--rt', Math.min(Math.max(48, 0.13 * vw), 76) + 'px');
+      r.setProperty('--rh', Math.min(Math.max(15, 0.042 * vw), 22) + 'px');
+      r.setProperty('--rp', Math.min(Math.max(12, 0.033 * vw), 16) + 'px');
+      r.setProperty('--rg', Math.min(Math.max(12, 0.022 * vh), 26) + 'px');
+      r.setProperty('--rw', 'none');
+      const sidePad = Math.max(18, 0.06 * vw);
+      rowsEl.style.left = sidePad + 'px';
+      rowsEl.style.right = sidePad + 'px';
+      rowsEl.style.top = (Math.max(64, 0.07 * vh) + 10) + 'px';
+      rowsEl.style.transform = 'none';
+
+      const w2 = Math.min(0.40 * vw, 0.22 * vh);
+      K2 = { x: vw / 2, y: 0.80 * vh, w: w2 };
+      hw = w2 * 3.2;
+      hx0 = vw / 2 - 0.63 * hw;
+      handTop = K2.y + 0.13 * (K2.w * JAR_R) - 0.30 * (hw * HAND_R);
+
+      r.setProperty('--th', Math.min(Math.max(16, 0.052 * vw), 34) + 'px');
+      r.setProperty('--tf', '14px');
+      r.setProperty('--tb', '20px');
+      ctaCol.style.top = Math.max(84, 0.13 * vh) + 'px';
+    }
+
+    K = [K0, K1, K2, K4];
+    jarBaseW = Math.max(K0.w, K1.w, K2.w, K4.w);
+    jarImg.style.width = jarBaseW + 'px';
+    handImg.style.width = hw + 'px';
+
+    // Wordmark size & cap-centre behind upper quarter of K0 jar
+    const targetWmW = portrait ? 0.9 * vw : Math.min(960 * s, 0.9 * vw);
+    wordmarkEl.style.fontSize = '100px';
+    const rng = document.createRange();
+    rng.selectNodeContents(wordmarkEl);
+    const curW = rng.getBoundingClientRect().width || 300;
+    const wmFs = (targetWmW / curW) * 100;
+    wordmarkEl.style.fontSize = wmFs.toFixed(1) + 'px';
+    const jarTop0 = K0.y - K0.w * JAR_R;
+    const capCenter = jarTop0 + 0.25 * (K0.w * JAR_R);
+    let wmTop = capCenter - (0.2 + 0.708 / 2) * wmFs;
+    if (wmTop + 0.2 * wmFs < navBottom + 12) wmTop = navBottom + 12 - 0.2 * wmFs;
+    wordmarkEl.style.top = wmTop.toFixed(1) + 'px';
+
+    if (snap) snapState(curState);
+  }
+
+  function snapState(st) {
+    const k = K[st];
+    chJarX.val = chJarX.to = k.x; chJarX.dur = 0;
+    chJarY.val = chJarY.to = k.y; chJarY.dur = 0;
+    chJarW.val = chJarW.to = k.w; chJarW.dur = 0;
+    chHero.val = chHero.to = st === 0 ? 1 : 0; chHero.dur = 0;
+    chBene.val = chBene.to = st >= 2 ? 1 : 0; chBene.dur = 0;
+    chHandOut.val = chHandOut.to = st === 3 ? 1 : 0; chHandOut.dur = 0;
+    chRows.val = chRows.to = st === 2 ? 1 : 0; chRows.dur = 0;
+    chScene.val = chScene.to = st === 3 ? 1 : 0; chScene.dur = 0;
+    ingrEl.classList.toggle('on', st === 1);
+    beneEl.classList.toggle('on', st === 2);
+    sceneEl.classList.toggle('on', st === 3);
+  }
+
+  function go(nextSt, instant = false) {
+    const st = Math.max(0, Math.min(3, nextSt));
+    const prev = curState;
+    curState = st;
+    classTimers.forEach(clearTimeout);
+    classTimers = [];
+    if (instant || reduced) { snapState(st); return; }
+
+    const now = performance.now();
+    const k = K[st];
+    ingrEl.classList.remove('on');
+    beneEl.classList.remove('on');
+    sceneEl.classList.remove('on');
+
+    if (st === 0) {
+      setChan(chJarX, k.x, 1150, EJ, 0, now);
+      setChan(chJarY, k.y, 1150, EJ, 0, now);
+      setChan(chJarW, k.w, 1150, EJ, 0, now);
+      setChan(chHero, 1, 700, EP, 0, now);
+      setChan(chBene, 0, 650, EP, 0, now);
+      setChan(chHandOut, 0, 600, EP, 0, now);
+      setChan(chRows, 0, 400, EF, 0, now);
+      setChan(chScene, 0, 650, EP, 0, now);
+    } else if (st === 1) {
+      setChan(chJarX, k.x, 1150, EJ, 0, now);
+      setChan(chJarY, k.y, 1150, EJ, 0, now);
+      setChan(chJarW, k.w, 1150, EJ, 0, now);
+      setChan(chHero, 0, 700, EP, 0, now);
+      setChan(chBene, 0, 650, EP, 0, now);
+      setChan(chHandOut, 0, 500, EP, 0, now);
+      setChan(chRows, 0, 400, EF, 0, now);
+      setChan(chScene, 0, 650, EP, 0, now);
+      classTimers.push(setTimeout(() => ingrEl.classList.add('on'), prev < 1 ? 1000 : 600));
+    } else if (st === 2) {
+      setChan(chJarX, k.x, 1150, EJ, 0, now);
+      setChan(chJarY, k.y, 1150, EJ, 0, now);
+      setChan(chJarW, k.w, 1150, EJ, 0, now);
+      setChan(chHero, 0, 700, EP, 0, now);
+      setChan(chBene, 1, 650, EP, 0, now);
+      setChan(chHandOut, 0, 650, EP, prev === 3 ? 150 : 0, now);
+      setChan(chRows, 1, 500, EF, prev === 3 ? 300 : 0, now);
+      setChan(chScene, 0, 650, EP, 0, now);
+      classTimers.push(setTimeout(() => beneEl.classList.add('on'), prev === 3 ? 350 : 550));
+    } else if (st === 3) {
+      if (prev === 2) {
+        setChan(chJarX, k.x, 700, EJ, 0, now);
+        setChan(chJarY, k.y, 1600, EY, 0, now);
+        setChan(chJarW, k.w, 1600, EJ, 0, now);
+      } else {
+        setChan(chJarX, k.x, 1150, EJ, 0, now);
+        setChan(chJarY, k.y, 1150, EJ, 0, now);
+        setChan(chJarW, k.w, 1150, EJ, 0, now);
+      }
+      setChan(chHero, 0, 600, EP, 0, now);
+      setChan(chHandOut, 1, 600, EP, 0, now);
+      setChan(chRows, 0, 400, EF, 0, now);
+      setChan(chScene, 1, 650, EP, 350, now);
+      classTimers.push(setTimeout(() => sceneEl.classList.add('on'), 1350));
+    }
+  }
+  window.hiven = { go, state: () => curState };
+
+  // Input (one gesture = one step, 1000ms lock)
+  let lockUntil = 0, wAcc = 0, lastWTime = 0, lastWDelta = 0, userInteracted = false;
+  function stepBy(dir) {
+    const now = performance.now();
+    if (now < lockUntil) return;
+    const nxt = Math.max(0, Math.min(3, curState + dir));
+    if (nxt === curState) return;
+    userInteracted = true;
+    lockUntil = now + 1000;
+    go(nxt);
+  }
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now < lockUntil) return;
+    if (now - lastWTime > 160 || Math.abs(e.deltaY) > 1.6 * Math.abs(lastWDelta) + 4) wAcc = 0;
+    lastWTime = now; lastWDelta = e.deltaY;
+    wAcc += e.deltaY;
+    if (Math.abs(wAcc) > 24) { stepBy(Math.sign(wAcc)); wAcc = 0; }
+  }, { passive: false });
+
+  let ty0 = null;
+  window.addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+  window.addEventListener('touchend', (e) => {
+    if (ty0 === null) return;
+    const dy = ty0 - e.changedTouches[0].clientY;
+    ty0 = null;
+    if (Math.abs(dy) > 40) stepBy(Math.sign(dy));
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); stepBy(1); }
+    else if (['ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); stepBy(-1); }
+    else if (e.key === 'Home') { userInteracted = true; go(0); }
+    else if (e.key === 'End')  { userInteracted = true; go(3); }
+  });
+  navEl.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-scene]');
+    if (!a) return;
+    e.preventDefault();
+    userInteracted = true;
+    go(+a.dataset.scene);
+  });
+  document.getElementById('discoverBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    userInteracted = true;
+    go(0);
+  });
+
+  // Hero crossfade video loop
+  const vidA = document.getElementById('vidA'), vidB = document.getElementById('vidB');
+  let activeVid = vidA, standbyVid = vidB, crossfading = false;
+  function initVideoLoop() {
+    if (reduced) return;
+    activeVid.style.zIndex = '1'; standbyVid.style.zIndex = '2';
+    activeVid.play().then(() => { activeVid.style.opacity = '1'; }).catch(() => {});
+    window.setInterval(() => {
+      if (curState !== 0 && chHero.val < 0.01) {
+        if (!activeVid.paused) activeVid.pause();
+        if (!standbyVid.paused) standbyVid.pause();
+        return;
+      }
+      if (activeVid.paused && curState === 0) activeVid.play().catch(() => {});
+      if (!crossfading && activeVid.duration && activeVid.currentTime >= activeVid.duration - 0.65) {
+        crossfading = true;
+        standbyVid.currentTime = 0;
+        standbyVid.style.zIndex = '2'; activeVid.style.zIndex = '1';
+        standbyVid.play().then(() => { standbyVid.style.opacity = '1'; }).catch(() => {});
+        window.setTimeout(() => {
+          activeVid.pause(); activeVid.style.opacity = '0';
+          const tmp = activeVid; activeVid = standbyVid; standbyVid = tmp;
+          crossfading = false;
+        }, 620);
+      }
+    }, 120);
+  }
+
+  // Embed automatic scene showcase when previewed inside an iframe
+  if (isEmbed && !reduced) {
+    window.setInterval(() => {
+      if (userInteracted || document.hidden) return;
+      go((curState + 1) % 4);
+    }, 3600);
+  }
+
+  // Main Render Loop
+  function render(now) {
+    const jx = evalChan(chJarX, now), jy = evalChan(chJarY, now), jw = evalChan(chJarW, now);
+    const hv = evalChan(chHero, now), bv = evalChan(chBene, now), ho = evalChan(chHandOut, now);
+    const rv = evalChan(chRows, now), sv = evalChan(chScene, now), io = evalChan(chIntro, now);
+
+    heroEl.style.opacity = hv.toFixed(3);
+    const heroSc = 1 + (1 - hv) * 0.06;
+    heroFrameEl.style.transform = `translate3d(0, ${io.toFixed(1)}px, 0) scale(${heroSc.toFixed(4)})`;
+
+    beneEl.style.transform = `translateY(${((1 - bv) * 100).toFixed(2)}%)`;
+    rowsEl.style.opacity = rv.toFixed(3);
+    sceneEl.style.transform = `translateY(${((1 - sv) * 100).toFixed(2)}%)`;
+    navEl.classList.toggle('light', sv > 0.96);
+
+    const sc = jw / (jarBaseW || 1);
+    jarImg.style.transform = `translate3d(${(jx - jarBaseW / 2).toFixed(1)}px, ${(jy - jarBaseW * JAR_R + io).toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+    handImg.style.transform = `translate3d(${(hx0 - ho * (hx0 + 1.05 * hw)).toFixed(1)}px, ${(handTop + (1 - bv) * vh).toFixed(1)}px, 0)`;
+
+    requestAnimationFrame(render);
+  }
+
+  // Boot & Intro
+  let booted = false;
+  function startIntro() {
+    if (booted) return;
+    booted = true;
+    computeLayout(true);
+    document.documentElement.classList.remove('intro');
+    if (!reduced) {
+      chIntro.val = 0.276 * vh;
+      setChan(chIntro, 0, 1600, EIntro, 0, performance.now());
+    }
+    initVideoLoop();
+  }
+
+  window.addEventListener('resize', () => computeLayout(true));
+  Promise.all([
+    cleanCutout(JAR_RAW, 214, 158, 592, 680).then((u) => { jarImg.src = u; }),
+    cleanCutout(HAND_RAW, 0, 240, 858, 262).then((u) => { handImg.src = u; }),
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+  ]).then(startIntro);
+  window.setTimeout(startIntro, 3500);
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folio Room — Digital Design Book Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.higgs.ai">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f4f1ea;
+  --ink: #141414;
+  --mute: #86827a;
+  --line: rgba(20, 20, 20, 0.1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Warm paper grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.55 0 0 0 0.25  0 0.45 0 0 0.18  0 0 0.35 0 0.10  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Top bar */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+
+.counter {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mute);
+  letter-spacing: -0.01em;
+  transition: opacity 0.3s;
+}
+body.focus .counter {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.top-center {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.wordmark {
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  text-align: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Pill Search */
+.search-wrap {
+  position: relative;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+}
+.search-box {
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(251, 250, 246, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  box-shadow: 0 4px 18px rgba(20, 20, 20, 0.04);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-box:focus-within {
+  border-color: rgba(20, 20, 20, 0.34);
+  box-shadow: 0 8px 26px rgba(20, 20, 20, 0.08);
+}
+.search-box svg {
+  width: 14px;
+  height: 14px;
+  color: var(--mute);
+  flex: none;
+}
+.search-box input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  min-width: 0;
+}
+.search-box input::placeholder { color: var(--mute); }
+.search-box kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mute);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 6px;
+  line-height: 1.4;
+}
+
+.search-drop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: rgba(251, 250, 246, 0.98);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(20, 20, 20, 0.12);
+  display: none;
+  max-height: 310px;
+  overflow-y: auto;
+}
+.search-drop.open { display: block; }
+.s-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background 0.15s;
+}
+.s-item:hover, .s-item.sel { background: rgba(20, 20, 20, 0.06); }
+.s-thumb {
+  width: 30px;
+  height: 40px;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: none;
+}
+.s-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.s-info { min-width: 0; flex: 1; }
+.s-title { font-family: "Inter Tight", sans-serif; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-sub { font-size: 11.5px; color: var(--mute); }
+.s-drop mark { background: #ffe066; color: var(--ink); border-radius: 2px; padding: 0 1px; }
+.s-empty { padding: 14px; text-align: center; font-size: 12.5px; color: var(--mute); }
+
+/* My Shelf Pill */
+.shelf-wrap { position: relative; }
+.shelf-pill {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(251, 250, 246, 0.9);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform 0.25s var(--spring), background 0.2s;
+}
+.shelf-pill:hover { background: #ffffff; }
+.shelf-cnt {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.shelf-drop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background: rgba(251, 250, 246, 0.98);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 16px 40px rgba(20, 20, 20, 0.14);
+  display: none;
+}
+.shelf-drop.open { display: block; }
+.shelf-drop h4 { font-family: "Inter Tight", sans-serif; font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--mute); }
+.shelf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.shelf-mini {
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: transform 0.2s var(--spring);
+}
+.shelf-mini:hover { transform: translateY(-3px) scale(1.05); }
+.shelf-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shelf-empty { font-size: 12.5px; color: var(--mute); padding: 10px 0; text-align: center; }
+
+/* Centre Hero Copy */
+.hero {
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  transition: transform 0.85s var(--out), opacity 0.55s var(--out);
+  will-change: transform, opacity;
+}
+.hero > * { pointer-events: auto; }
+body.grid-mode .hero {
+  transform: translate(-50%, calc(-50% - 21vh)) scale(0.56);
+}
+body.focus .hero {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -46%) scale(0.94);
+}
+
+.h1 {
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 500;
+  font-size: clamp(40px, 5.6vw, 92px);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.h1-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.h1-line > span {
+  display: inline-block;
+  animation: frRise 0.9s var(--out) both;
+}
+.h1-line:nth-child(2) > span { animation-delay: 0.1s; }
+@keyframes frRise {
+  from { transform: translateY(110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Inline 3D mini book */
+.mini-book {
+  display: inline-block;
+  position: relative;
+  width: 0.62em;
+  height: 0.84em;
+  vertical-align: -0.11em;
+  margin: 0 0.12em;
+  perspective: 400px;
+  transform: rotate(-9deg);
+  cursor: pointer;
+  transition: transform 0.35s var(--spring);
+}
+.mini-book:hover { transform: rotate(-5deg) scale(1.12); }
+.mini-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--spring);
+}
+.mini-face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 4px 4px 2px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: -3px 6px 14px rgba(30, 24, 16, 0.22);
+}
+.mini-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mini-face.back { transform: rotateY(180deg); }
+
+.subline {
+  margin-top: 14px;
+  font-size: clamp(13.5px, 1.15vw, 16px);
+  color: var(--mute);
+  max-width: 44ch;
+}
+
+.cta-btn {
+  margin-top: 22px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: transform 0.25s var(--spring), background 0.2s;
+}
+.cta-btn:hover { transform: scale(1.03); }
+.cta-btn svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.3s var(--spring);
+}
+.cta-btn:hover svg { transform: rotate(-45deg); }
+
+.chips {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+.chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(251, 250, 246, 0.78);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.chip em { font-style: normal; opacity: 0.52; font-size: 11px; }
+.chip.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* 3D Book Stage */
+#stage {
+  position: fixed;
+  inset: 0;
+  perspective: 1900px;
+  touch-action: none;
+  z-index: 15;
+}
+
+.shadow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+.b-shadow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  background: rgba(58, 44, 28, 0.34);
+  filter: blur(16px);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.book {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  cursor: grab;
+  will-change: transform, opacity;
+}
+.book:active { cursor: grabbing; }
+
+.b3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.b-face {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+/* Front Cover */
+.b-front {
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  margin-top: calc(var(--h) / -2);
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translateZ(calc(var(--d) / 2)) rotateY(calc(var(--open, 0) * -158deg));
+  border-radius: 2px 5px 5px 2px;
+}
+.b-front .cv {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.b-front .cv img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+/* Hinge crease */
+.b-front .cv::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3.2%;
+  width: 1.6%;
+  background: linear-gradient(90deg, rgba(0,0,0,0.22), rgba(255,255,255,0.18), rgba(0,0,0,0.08));
+  pointer-events: none;
+  z-index: 2;
+}
+/* Specular sheen */
+.b-front .cv::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 36%, rgba(255,255,255,0.42) 50%, transparent 64%);
+  mix-blend-mode: soft-light;
+  transform: translateX(calc(var(--gx, 0) * 35%));
+  pointer-events: none;
+  z-index: 3;
+}
+.b-front .inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px 2px 2px 5px;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: inset -14px 0 22px rgba(0, 0, 0, 0.16);
+}
+
+/* First page inside */
+.b-page1 {
+  width: calc(var(--w) - 3px);
+  height: calc(var(--h) - 4px);
+  margin-left: calc((var(--w) - 3px) / -2);
+  margin-top: calc((var(--h) - 4px) / -2);
+  transform: translateZ(calc(var(--d) / 2 - 1.5px));
+  background: #fbf8f1;
+  border-radius: 1px 4px 4px 1px;
+  box-shadow: inset 14px 0 18px rgba(40, 30, 18, 0.12);
+  padding: calc(var(--w) * 0.11);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ink);
+  overflow: hidden;
+  pointer-events: none;
+}
+.p1-cat {
+  font-size: calc(var(--w) * 0.048);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--mute);
+  font-weight: 600;
+}
+.p1-title {
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--w) * 0.125);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin-top: calc(var(--w) * 0.04);
+}
+.p1-note {
+  font-size: calc(var(--w) * 0.056);
+  line-height: 1.48;
+  color: #46423c;
+  margin-top: calc(var(--w) * 0.06);
+}
+.p1-foot {
+  font-size: calc(var(--w) * 0.048);
+  color: var(--mute);
+  border-top: 1px solid rgba(20, 20, 20, 0.12);
+  padding-top: calc(var(--w) * 0.045);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Back cover */
+.b-back {
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  margin-top: calc(var(--h) / -2);
+  transform: translateZ(calc(var(--d) / -2)) rotateY(180deg);
+  border-radius: 5px 2px 2px 5px;
+}
+
+/* Spine */
+.b-spine {
+  width: var(--d);
+  height: var(--h);
+  margin-left: calc(var(--d) / -2);
+  margin-top: calc(var(--h) / -2);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+  background-image: linear-gradient(90deg, rgba(255,255,255,0.22), transparent 35%, rgba(0,0,0,0.2));
+}
+
+/* Page edges */
+.b-fore {
+  width: var(--d);
+  height: calc(var(--h) - 4px);
+  margin-left: calc(var(--d) / -2);
+  margin-top: calc((var(--h) - 4px) / -2);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px));
+  background: repeating-linear-gradient(90deg, #f3ede0 0px, #f3ede0 1px, #dcd5c6 1px, #dcd5c6 2px);
+}
+.b-top {
+  width: calc(var(--w) - 3px);
+  height: var(--d);
+  margin-left: calc((var(--w) - 3px) / -2);
+  margin-top: calc(var(--d) / -2);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px));
+  background: repeating-linear-gradient(0deg, #f3ede0 0px, #f3ede0 1px, #dcd5c6 1px, #dcd5c6 2px);
+}
+.b-bot {
+  width: calc(var(--w) - 3px);
+  height: var(--d);
+  margin-left: calc((var(--w) - 3px) / -2);
+  margin-top: calc(var(--d) / -2);
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 2px));
+  background: repeating-linear-gradient(0deg, #ece5d6 0px, #ece5d6 1px, #d5cebf 1px, #d5cebf 2px);
+}
+
+/* Hover Tooltip */
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  white-space: nowrap;
+}
+.tooltip.show { opacity: 1; }
+.tooltip strong { font-family: "Inter Tight", sans-serif; font-weight: 600; }
+.tooltip span { opacity: 0.65; }
+
+/* Focus Side Panel & Controls */
+.focus-close {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 65;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.3s, transform 0.4s var(--spring);
+}
+body.focus .focus-close {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.focus-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 65;
+  display: flex;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+body.focus .focus-nav { opacity: 1; pointer-events: auto; }
+.focus-nav button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(251, 250, 246, 0.94);
+  border: 1px solid var(--line);
+  font-size: 16px;
+  transition: background 0.2s, color 0.2s;
+}
+.focus-nav button:hover { background: var(--ink); color: var(--paper); }
+
+.panel {
+  position: fixed;
+  left: 57%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(440px, 38vw);
+  z-index: 55;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--out);
+}
+body.focus .panel { opacity: 1; pointer-events: auto; }
+.panel > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s var(--out), transform 0.6s var(--out);
+}
+body.focus .panel > * { opacity: 1; transform: translateY(0); }
+body.focus .panel > *:nth-child(1) { transition-delay: 0.14s; }
+body.focus .panel > *:nth-child(2) { transition-delay: 0.20s; }
+body.focus .panel > *:nth-child(3) { transition-delay: 0.26s; }
+body.focus .panel > *:nth-child(4) { transition-delay: 0.32s; }
+body.focus .panel > *:nth-child(5) { transition-delay: 0.38s; }
+body.focus .panel > *:nth-child(6) { transition-delay: 0.44s; }
+
+.fp-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+.fp-title {
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 600;
+  font-size: clamp(34px, 4vw, 62px);
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  margin-bottom: 8px;
+}
+.fp-author {
+  font-size: 15px;
+  color: var(--mute);
+  margin-bottom: 20px;
+}
+.fp-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 13px 0;
+  margin-bottom: 18px;
+}
+.fp-meta div span { display: block; font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.08em; }
+.fp-meta div strong { font-family: "Inter Tight", sans-serif; font-size: 16px; font-weight: 600; }
+.fp-note {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #3f3c37;
+  margin-bottom: 24px;
+}
+.fp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.fp-btn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.fp-btn.dark { background: var(--ink); color: var(--paper); }
+.fp-btn.outline { border: 1px solid rgba(20, 20, 20, 0.28); color: var(--ink); }
+.fp-btn.outline:hover { border-color: var(--ink); }
+.fp-btn.saved {
+  background: #1f6b47;
+  border-color: #1f6b47;
+  color: #ffffff;
+}
+
+/* Bottom Corners & Toast */
+.hints {
+  position: fixed;
+  left: 28px;
+  bottom: 24px;
+  z-index: 40;
+  font-size: 12px;
+  color: var(--mute);
+  transition: opacity 0.3s;
+}
+body.focus .hints { opacity: 0; }
+
+.mode-switch {
+  position: fixed;
+  right: 28px;
+  bottom: 20px;
+  z-index: 40;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(251, 250, 246, 0.88);
+  border: 1px solid var(--line);
+  transition: opacity 0.3s;
+}
+body.focus .mode-switch { opacity: 0; pointer-events: none; }
+.mode-switch button {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.mode-switch button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  z-index: 80;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.35s var(--spring);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Responsive (<760px) */
+@media (max-width: 760px) {
+  .counter, .hints { display: none; }
+  .topbar { padding: 14px 14px; }
+  .top-center { top: 12px; gap: 8px; }
+  .wordmark { font-size: 20px; }
+  .search-wrap { width: 215px; }
+  .search-box { height: 34px; padding: 0 10px; }
+  .search-box kbd { display: none; }
+  .shelf-pill { height: 34px; padding: 0 10px; font-size: 12px; }
+  .h1 { font-size: 10.2vw; }
+  .subline { font-size: 12.5px; margin-top: 8px; }
+  .cta-btn { height: 40px; padding: 0 18px; font-size: 13px; margin-top: 14px; }
+  .chips { margin-top: 10px; gap: 5px; }
+  .chip { height: 26px; padding: 0 9px; font-size: 11px; }
+  .mode-switch { right: auto; left: 50%; transform: translateX(-50%); bottom: 14px; }
+  .panel {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    top: auto;
+    bottom: 74px;
+    transform: none;
+    background: rgba(244, 241, 234, 0.94);
+    backdrop-filter: blur(10px);
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+  }
+  .fp-title { font-size: 28px; }
+  .fp-note { display: none; }
+  .fp-meta { padding: 9px 0; margin-bottom: 12px; }
+  .focus-nav { bottom: 16px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="counter">2,400 books · 186 curators</div>
+
+  <div class="top-center">
+    <div class="wordmark" id="wordmark">Folio<br>Room</div>
+    <div class="search-wrap" id="searchWrap">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search 2,400 design books" autocomplete="off" aria-label="Search design books">
+        <kbd>/</kbd>
+      </div>
+      <div class="search-drop" id="searchDrop"></div>
+    </div>
+  </div>
+
+  <div class="shelf-wrap" id="shelfWrap">
+    <button type="button" class="shelf-pill" id="shelfBtn">
+      <span>My Shelf</span>
+      <span class="shelf-cnt" id="shelfCnt">0</span>
+    </button>
+    <div class="shelf-drop" id="shelfDrop">
+      <h4>Saved to your shelf</h4>
+      <div class="shelf-grid" id="shelfGrid"></div>
+    </div>
+  </div>
+</header>
+
+<main class="hero" id="hero">
+  <h1 class="h1">
+    <span class="h1-line"><span>One Shelf for</span></span>
+    <span class="h1-line">
+      <span>Every <span class="mini-book" id="miniBook" title="Click to shuffle shelf"><span class="mini-inner" id="miniInner"><span class="mini-face front" id="miniFront"><img></span><span class="mini-face back" id="miniBack"><img></span></span></span> Curious Mind.</span>
+    </span>
+  </h1>
+  <p class="subline">A digital library of design books for curious creatives.</p>
+  <button type="button" class="cta-btn" id="ctaBtn">
+    <span id="ctaLabel">View Collections</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 5l7 7-7 7"/>
+    </svg>
+  </button>
+  <div class="chips" id="chips">
+    <button type="button" class="chip" data-cat="Typography">Typography <em>3</em></button>
+    <button type="button" class="chip" data-cat="Branding">Branding <em>3</em></button>
+    <button type="button" class="chip" data-cat="Posters">Posters <em>3</em></button>
+    <button type="button" class="chip" data-cat="Layout">Layout <em>3</em></button>
+  </div>
+</main>
+
+<div class="shadow-layer" id="shadowLayer"></div>
+<div id="stage"></div>
+
+<div class="tooltip" id="tooltip"><strong id="ttTitle"></strong><span id="ttAuth"></span></div>
+
+<button type="button" class="focus-close" id="focusClose" aria-label="Close book">×</button>
+<div class="focus-nav" id="focusNav">
+  <button type="button" id="prevBook" aria-label="Previous book">←</button>
+  <button type="button" id="nextBook" aria-label="Next book">→</button>
+</div>
+
+<section class="panel" id="panel" aria-live="polite">
+  <div class="fp-eyebrow" id="fpEye"></div>
+  <h2 class="fp-title" id="fpTitle"></h2>
+  <p class="fp-author" id="fpAuth"></p>
+  <div class="fp-meta">
+    <div><span>Pages</span><strong id="fpPages"></strong></div>
+    <div><span>Edition</span><strong id="fpYear"></strong></div>
+    <div><span>Curator Score</span><strong id="fpScore"></strong></div>
+  </div>
+  <p class="fp-note" id="fpNote"></p>
+  <div class="fp-actions">
+    <button type="button" class="fp-btn dark" id="readSampleBtn">Read sample</button>
+    <button type="button" class="fp-btn outline" id="addShelfBtn">Add to shelf</button>
+  </div>
+</section>
+
+<div class="hints">Drag to throw · Scroll to spin · Click to open</div>
+<div class="mode-switch" id="modeSwitch">
+  <button type="button" data-mode="orbit" class="active">Orbit</button>
+  <button type="button" data-mode="grid">Grid</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const BASE = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_";
+  const imgUrl = (id, w = 900) => `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(`${BASE}${id}.png`)}&w=${w}&q=85`;
+
+  const BOOKS_DATA = [
+    { id:"20261121_033327_214ed3f3-b77e-440f-aba1-a8f6bfef39e1", title:"GRID", author:"Ines Vahl", cat:"Layout", pages:248, year:2023, score:"4.9", cover:"#ecebe6", spine:"#cfccc4", end:"#1a1a1a", note:"The modular grid explained without dogma: 60 real layouts rebuilt column by column, from timetables to museum walls." },
+    { id:"20261121_033326_84bf819c-5088-4118-894d-254c41530560", title:"LOUD", author:"Marco Teller", cat:"Posters", pages:192, year:2024, score:"4.7", cover:"#f26b1d", spine:"#c9520f", end:"#141414", note:"Posters that refuse to whisper. A field guide to scale, contrast and the courage to crop." },
+    { id:"20261121_033326_08a6f155-e502-4d1d-95a6-60b7769e8b67", title:"Rules of Marks", author:"Juno Okafor", cat:"Branding", pages:212, year:2024, score:"4.8", cover:"#efe6d4", spine:"#1f4fd6", end:"#f26b1d", note:"How a circle becomes a company. Logos, symbols and the quiet grammar that makes a mark feel inevitable." },
+    { id:"20261121_033326_c5a053e3-7715-4568-9125-10dbe94553a2", title:"Shaping Identity", author:"Elena Marsh", cat:"Branding", pages:304, year:2022, score:"4.9", cover:"#1f4a3a", spine:"#163629", end:"#efe6d4", note:"Identity systems as places people want to belong to — with case files from twelve studios." },
+    { id:"20261121_033326_55f0fe07-e4ee-4593-9f95-048d16d00ff6", title:"Make it Matter", author:"Theo Brandt", cat:"Typography", pages:176, year:2025, score:"4.6", cover:"#c9b8ee", spine:"#a995d8", end:"#f7d23e", note:"Short essays on type that does a job: signage, protest, packaging and the kindness of legibility." },
+    { id:"20261121_033326_6b08a110-3b3e-4ec5-bc4b-c74529c150d5", title:"Type Weather", author:"Ada Kowal", cat:"Typography", pages:228, year:2024, score:"4.8", cover:"#1d4fd6", spine:"#153ba3", end:"#f4f1ea", note:"Why some letters feel cold and others warm. A mood atlas of 400 typefaces, sorted by climate." },
+    { id:"20261121_033327_682c9cb0-53ec-4295-be49-f580b5c227df", title:"Small Ideas, Big Change", author:"Rui Sato", cat:"Posters", pages:160, year:2023, score:"4.5", cover:"#f0491f", spine:"#c23612", end:"#141414", note:"One idea per page. A pocket manifesto for designers who want to move people, not pixels." },
+    { id:"20261121_033326_a0acd858-b948-4dfc-ab4e-1c231920b1d3", title:"Quiet Systems", author:"Noor Haddad", cat:"Layout", pages:196, year:2022, score:"4.7", cover:"#b9b7b2", spine:"#8f8d88", end:"#141414", note:"Restraint as a method. Whitespace, rhythm and the systems behind calm interfaces and books." },
+    { id:"20261121_033349_28c091d1-780b-4588-a455-5005f6e8cf61", title:"Colour Is a Verb", author:"Lena Fosse", cat:"Posters", pages:184, year:2025, score:"4.6", cover:"#ec3d8c", spine:"#bf2a6c", end:"#ffe066", note:"Colour as action: 120 palettes that change how a room, a page or a brand behaves." },
+    { id:"20261121_033349_daee32f0-2cba-4282-9a73-3a9867931dba", title:"Letters in Motion", author:"Kai Mendez", cat:"Typography", pages:220, year:2025, score:"4.8", cover:"#121212", spine:"#000000", end:"#d7ff3a", note:"The kinetic type handbook: timing, easing and how to make words move without losing their meaning." },
+    { id:"20261121_033349_da8b7941-c1f0-47e8-b671-f0e1c4059711", title:"The Honest Page", author:"Clara Weiss", cat:"Layout", pages:264, year:2021, score:"4.9", cover:"#f4f0e6", spine:"#d8d2c3", end:"#d62b20", note:"Editorial layout without tricks — hierarchy, measure and the respect a reader deserves." },
+    { id:"20261121_033348_9e021045-5de0-46f4-bc5d-c9dda64062c3", title:"Signal & Noise", author:"Omar Reyes", cat:"Branding", pages:236, year:2024, score:"4.7", cover:"#f5e72d", spine:"#d6c61b", end:"#141414", note:"Branding in a crowded world: how distinct brands cut through without shouting louder." },
+  ];
+
+  const BASE_TILTS = [-16, 12, -8, 15, -13, 9, -18, 11, -6, 17, -12, 7];
+  const THROW_MSGS = ["Nice throw.", "It always comes back.", "Gravity: optional."];
+
+  const STIFF = { x:120, y:120, z:140, rx:160, ry:160, rz:120, s:170, o:90, open:110 };
+  const DAMP  = { x:17,  y:17,  z:20,  rx:18,  ry:18,  rz:15,  s:21,  o:19, open:20 };
+  const KEYS = ["x","y","z","rx","ry","rz","s","o","open"];
+
+  const stage = document.getElementById("stage");
+  const shadowLayer = document.getElementById("shadowLayer");
+  const tooltip = document.getElementById("tooltip");
+  const ttTitle = document.getElementById("ttTitle");
+  const ttAuth = document.getElementById("ttAuth");
+  const toastEl = document.getElementById("toast");
+  const ctaBtn = document.getElementById("ctaBtn");
+  const ctaLabel = document.getElementById("ctaLabel");
+  const chipsEl = document.getElementById("chips");
+  const modeSwitch = document.getElementById("modeSwitch");
+  const searchInput = document.getElementById("searchInput");
+  const searchDrop = document.getElementById("searchDrop");
+  const shelfBtn = document.getElementById("shelfBtn");
+  const shelfCnt = document.getElementById("shelfCnt");
+  const shelfDrop = document.getElementById("shelfDrop");
+  const shelfGrid = document.getElementById("shelfGrid");
+  const miniBook = document.getElementById("miniBook");
+  const miniInner = document.getElementById("miniInner");
+  const miniFront = document.getElementById("miniFront");
+  const miniBack = document.getElementById("miniBack");
+  const focusClose = document.getElementById("focusClose");
+  const prevBookBtn = document.getElementById("prevBook");
+  const nextBookBtn = document.getElementById("nextBook");
+  const readSampleBtn = document.getElementById("readSampleBtn");
+  const addShelfBtn = document.getElementById("addShelfBtn");
+
+  let W = innerWidth, H = innerHeight, BW = 180, BH = 238, D = 15, isMob = false;
+  let ringPts = [];
+  let phase = 0, phaseV = 0;
+  let mx = 0.5, my = 0.5, pointerX = -999, pointerY = -999;
+  let mode = "orbit"; // orbit | grid
+  let activeCat = null, searchQuery = "";
+  let focusIdx = -1, focusOpenTarget = 0, focusOpenTimer = null;
+  let hoveredIdx = -1;
+  let dragBook = null, dragMoved = false, dragDownX = 0, dragDownY = 0, dragLastX = 0, dragLastY = 0, dragLastT = 0, dragVx = 0, dragVy = 0;
+  let bgDrag = false, bgLastX = 0;
+  let savedSet = new Set();
+  let toastTimer = null;
+  let startTime = performance.now();
+  const isEmbed = window.self !== window.top;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  }
+
+  function normStr(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  // Arc-length parameterized superellipse (exponent 0.5)
+  function buildRing() {
+    const N = 720;
+    const rx = (isMob ? 0.50 : 0.42) * W;
+    const ry = (isMob ? 0.42 : 0.43) * H;
+    const cx = W / 2, cy = 0.53 * H;
+    const raw = [];
+    let total = 0;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const x = cx + Math.sign(ca) * Math.pow(Math.abs(ca), 0.5) * rx;
+      const y = cy + Math.sign(sa) * Math.pow(Math.abs(sa), 0.5) * ry;
+      if (i > 0) total += Math.hypot(x - raw[i-1].x, y - raw[i-1].y);
+      raw.push({ x, y, l: total });
+    }
+    ringPts = [];
+    let j = 0;
+    for (let k = 0; k < N; k++) {
+      const targetL = (k / N) * total;
+      while (j < N - 1 && raw[j+1].l < targetL) j++;
+      const a = raw[j], b = raw[j+1];
+      const f = b.l > a.l ? (targetL - a.l) / (b.l - a.l) : 0;
+      ringPts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+    }
+  }
+
+  function sampleRing(u) {
+    const wrapped = ((u % 1) + 1) % 1;
+    const idx = wrapped * ringPts.length;
+    const i0 = Math.floor(idx) % ringPts.length;
+    const i1 = (i0 + 1) % ringPts.length;
+    const f = idx - Math.floor(idx);
+    return {
+      x: ringPts[i0].x + (ringPts[i1].x - ringPts[i0].x) * f,
+      y: ringPts[i0].y + (ringPts[i1].y - ringPts[i0].y) * f,
+    };
+  }
+
+  function computeMetrics() {
+    W = innerWidth;
+    H = innerHeight;
+    isMob = W < 760;
+    BW = isMob ? Math.min(0.30 * W, 140) : Math.max(130, Math.min(0.128 * W, 230));
+    BH = BW * 1.327;
+    D = BW * 0.085;
+    stage.style.setProperty("--w", `${BW}px`);
+    stage.style.setProperty("--h", `${BH}px`);
+    stage.style.setProperty("--d", `${D}px`);
+    buildRing();
+  }
+
+  // Create 12 3D Books
+  const books = BOOKS_DATA.map((d, i) => {
+    const el = document.createElement("div");
+    el.className = "book";
+    el.innerHTML = `
+      <div class="b3d">
+        <div class="b-face b-back" style="background:${d.spine}"></div>
+        <div class="b-face b-spine" style="background-color:${d.spine}"></div>
+        <div class="b-face b-fore"></div>
+        <div class="b-face b-top"></div>
+        <div class="b-face b-bot"></div>
+        <div class="b-face b-page1">
+          <div>
+            <div class="p1-cat">${d.cat}</div>
+            <div class="p1-title">${d.title}</div>
+            <p class="p1-note">${d.note}</p>
+          </div>
+          <div class="p1-foot"><span>${d.author}</span><span>${d.year}</span></div>
+        </div>
+        <div class="b-face b-front">
+          <div class="cv" style="background-color:${d.cover}">
+            <img src="${imgUrl(d.id, 900)}" alt="${d.title}" draggable="false">
+          </div>
+          <div class="inside" style="background-color:${d.end}"></div>
+        </div>
+      </div>
+    `;
+    stage.append(el);
+
+    const sh = document.createElement("div");
+    sh.className = "b-shadow";
+    shadowLayer.append(sh);
+
+    const seed = Math.sin(i * 91.7) * 0.5 + 0.5;
+    const b = {
+      i, d, el, sh, seed,
+      tilt: BASE_TILTS[i],
+      order: i,
+      p: { x: innerWidth/2, y: innerHeight*0.52, z: 0, rx: 0, ry: 0, rz: 0, s: 0.15, o: 0, open: 0 },
+      v: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0, o: 0, open: 0 },
+      releaseAt: 250 + i * 70,
+    };
+
+    el.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" || focusIdx >= 0 || dragBook) return;
+      hoveredIdx = i;
+      ttTitle.textContent = d.title;
+      ttAuth.textContent = d.author;
+      tooltip.classList.add("show");
+    });
+    el.addEventListener("pointerleave", () => {
+      if (hoveredIdx === i) { hoveredIdx = -1; tooltip.classList.remove("show"); }
+    });
+    el.addEventListener("pointerdown", (e) => {
+      if (focusIdx >= 0) return;
+      e.stopPropagation();
+      dragBook = b;
+      dragMoved = false;
+      dragDownX = dragLastX = e.clientX;
+      dragDownY = dragLastY = e.clientY;
+      dragLastT = performance.now();
+      dragVx = dragVy = 0;
+      tooltip.classList.remove("show");
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (dragBook !== b) return;
+      const dx = e.clientX - dragDownX, dy = e.clientY - dragDownY;
+      if (Math.hypot(dx, dy) > 6) dragMoved = true;
+      const now = performance.now();
+      const dt = Math.max(1, now - dragLastT);
+      dragVx = (e.clientX - dragLastX) / dt;
+      dragVy = (e.clientY - dragLastY) / dt;
+      dragLastX = e.clientX;
+      dragLastY = e.clientY;
+      dragLastT = now;
+      b.p.x = e.clientX;
+      b.p.y = e.clientY;
+    });
+    const endBookDrag = (e) => {
+      if (dragBook !== b) return;
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      dragBook = null;
+      if (!dragMoved) {
+        openBook(i);
+      } else {
+        b.v.x = dragVx * 60;
+        b.v.y = dragVy * 60;
+        b.v.rz = dragVx * 45;
+        showToast(THROW_MSGS[Math.floor(Math.random() * THROW_MSGS.length)]);
+      }
+    };
+    el.addEventListener("pointerup", endBookDrag);
+    el.addEventListener("pointercancel", endBookDrag);
+
+    return b;
+  });
+
+  function isBookActive(b) {
+    if (activeCat && b.d.cat !== activeCat) return false;
+    if (searchQuery) {
+      const q = normStr(searchQuery);
+      return normStr(`${b.d.title} ${b.d.author} ${b.d.cat}`).includes(q);
+    }
+    return true;
+  }
+
+  function kickBooks() {
+    books.forEach((b) => {
+      b.v.rz += (Math.random() - 0.5) * 260;
+      b.v.z += 180 + Math.random() * 140;
+    });
+  }
+
+  function setMode(next) {
+    if (mode === next) return;
+    mode = next;
+    document.body.classList.toggle("grid-mode", mode === "grid");
+    ctaLabel.textContent = mode === "grid" ? "Back to Orbit" : "View Collections";
+    modeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+    kickBooks();
+  }
+
+  ctaBtn.addEventListener("click", () => setMode(mode === "orbit" ? "grid" : "orbit"));
+  modeSwitch.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mode]");
+    if (b) setMode(b.dataset.mode);
+  });
+
+  chipsEl.addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    const cat = c.dataset.cat;
+    activeCat = activeCat === cat ? null : cat;
+    chipsEl.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x.dataset.cat === activeCat));
+    kickBooks();
+  });
+
+  // Mini book flip + shuffle
+  let miniIdx = 0, miniFlipped = false;
+  function paintMiniFace(el, idx) {
+    const d = BOOKS_DATA[idx % BOOKS_DATA.length];
+    el.style.backgroundColor = d.cover;
+    el.querySelector("img").src = imgUrl(d.id, 160);
+  }
+  paintMiniFace(miniFront, 0);
+  paintMiniFace(miniBack, 1);
+  setInterval(() => {
+    miniIdx = (miniIdx + 1) % BOOKS_DATA.length;
+    miniFlipped = !miniFlipped;
+    paintMiniFace(miniFlipped ? miniBack : miniFront, miniIdx);
+    miniInner.style.transform = `rotateY(${miniFlipped ? 180 : 0}deg)`;
+  }, 2600);
+
+  miniBook.addEventListener("click", () => {
+    const ord = books.map((b) => b.order).sort(() => Math.random() - 0.5);
+    books.forEach((b, idx) => {
+      b.order = ord[idx];
+      b.tilt = (Math.random() - 0.5) * 34;
+    });
+    kickBooks();
+    showToast("Shelf shuffled");
+  });
+
+  // Focus mode
+  function updatePanel(idx) {
+    const d = BOOKS_DATA[idx];
+    document.getElementById("fpEye").textContent = `${d.cat} · ${d.year}`;
+    document.getElementById("fpTitle").textContent = d.title;
+    document.getElementById("fpAuth").textContent = `by ${d.author}`;
+    document.getElementById("fpPages").textContent = `${d.pages}`;
+    document.getElementById("fpYear").textContent = `${d.year}`;
+    document.getElementById("fpScore").textContent = `${d.score} / 5`;
+    document.getElementById("fpNote").textContent = d.note;
+    updateShelfButton(idx);
+  }
+
+  function updateShelfButton(idx) {
+    const has = savedSet.has(idx);
+    addShelfBtn.textContent = has ? "On your shelf ✓" : "Add to shelf";
+    addShelfBtn.classList.toggle("saved", has);
+    addShelfBtn.classList.toggle("outline", !has);
+  }
+
+  function openBook(idx) {
+    focusIdx = idx;
+    focusOpenTarget = 0;
+    hoveredIdx = -1;
+    tooltip.classList.remove("show");
+    searchDrop.classList.remove("open");
+    document.body.classList.add("focus");
+    updatePanel(idx);
+    clearTimeout(focusOpenTimer);
+    focusOpenTimer = setTimeout(() => {
+      if (focusIdx === idx) focusOpenTarget = 0.92;
+    }, 650);
+  }
+
+  function closeFocus() {
+    if (focusIdx < 0) return;
+    clearTimeout(focusOpenTimer);
+    focusOpenTarget = 0;
+    focusIdx = -1;
+    document.body.classList.remove("focus");
+  }
+
+  focusClose.addEventListener("click", closeFocus);
+  prevBookBtn.addEventListener("click", () => openBook((focusIdx - 1 + books.length) % books.length));
+  nextBookBtn.addEventListener("click", () => openBook((focusIdx + 1) % books.length));
+  readSampleBtn.addEventListener("click", () => {
+    focusOpenTarget = focusOpenTarget > 0.5 ? 0.08 : 0.92;
+  });
+
+  // Add to shelf fly animation
+  function renderShelfDrop() {
+    shelfCnt.textContent = String(savedSet.size);
+    shelfGrid.innerHTML = "";
+    if (!savedSet.size) {
+      shelfGrid.innerHTML = `<div class="shelf-empty" style="grid-column:1/-1">No books saved yet.</div>`;
+      return;
+    }
+    savedSet.forEach((idx) => {
+      const d = BOOKS_DATA[idx];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shelf-mini";
+      btn.style.backgroundColor = d.cover;
+      btn.title = d.title;
+      btn.innerHTML = `<img src="${imgUrl(d.id, 200)}" alt="${d.title}">`;
+      btn.onclick = () => { shelfDrop.classList.remove("open"); openBook(idx); };
+      shelfGrid.append(btn);
+    });
+  }
+  renderShelfDrop();
+
+  shelfBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    shelfDrop.classList.toggle("open");
+  });
+
+  addShelfBtn.addEventListener("click", () => {
+    if (focusIdx < 0) return;
+    const idx = focusIdx;
+    if (savedSet.has(idx)) {
+      savedSet.delete(idx);
+      renderShelfDrop();
+      updateShelfButton(idx);
+      return;
+    }
+    const b = books[idx];
+    const rect = b.el.getBoundingClientRect();
+    const sRect = shelfBtn.getBoundingClientRect();
+
+    const clone = document.createElement("div");
+    clone.style.cssText = `
+      position:fixed; left:${rect.left}px; top:${rect.top}px;
+      width:${rect.width}px; height:${rect.height}px;
+      background:${b.d.cover}; border-radius:4px; overflow:hidden;
+      pointer-events:none; z-index:95;
+    `;
+    clone.innerHTML = `<img src="${imgUrl(b.d.id, 300)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    document.body.append(clone);
+
+    const dx = (sRect.left + sRect.width / 2) - (rect.left + rect.width / 2);
+    const dy = (sRect.top + sRect.height / 2) - (rect.top + rect.height / 2);
+    const anim = clone.animate([
+      { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", opacity: 1 },
+      { transform: `translate3d(${dx * 0.5}px, ${dy * 0.5 - 110}px, 0) rotate(14deg) scale(0.45)`, opacity: 0.9, offset: 0.48 },
+      { transform: `translate3d(${dx}px, ${dy}px, 0) rotate(24deg) scale(0.08)`, opacity: 0.2 },
+    ], { duration: 900, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+
+    anim.onfinish = () => {
+      clone.remove();
+      savedSet.add(idx);
+      renderShelfDrop();
+      updateShelfButton(idx);
+      shelfBtn.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(1.14)", offset: 0.4 },
+        { transform: "scale(1)" },
+      ], { duration: 420, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+    };
+  });
+
+  // Search with highlight & keyboard navigation
+  let searchSel = 0, searchMatches = [];
+  function highlightText(text, q) {
+    if (!q) return text;
+    const nText = normStr(text), nQ = normStr(q);
+    const pos = nText.indexOf(nQ);
+    if (pos < 0) return text;
+    return `${text.slice(0, pos)}<mark>${text.slice(pos, pos + q.length)}</mark>${text.slice(pos + q.length)}`;
+  }
+
+  function renderSearch() {
+    const q = searchInput.value.trim();
+    searchQuery = q;
+    if (!q) { searchDrop.classList.remove("open"); return; }
+    const nq = normStr(q);
+    searchMatches = BOOKS_DATA.map((d, i) => ({ d, i }))
+      .filter(({ d }) => normStr(`${d.title} ${d.author} ${d.cat}`).includes(nq));
+    searchSel = 0;
+    searchDrop.innerHTML = "";
+    if (!searchMatches.length) {
+      searchDrop.innerHTML = `<div class="s-empty">No books match “${q}”</div>`;
+    } else {
+      searchMatches.forEach(({ d, i }, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "s-item" + (idx === 0 ? " sel" : "");
+        btn.innerHTML = `
+          <div class="s-thumb" style="background:${d.cover}"><img src="${imgUrl(d.id, 120)}" alt=""></div>
+          <div class="s-info">
+            <div class="s-title">${highlightText(d.title, q)}</div>
+            <div class="s-sub">${highlightText(d.author, q)} · ${highlightText(d.cat, q)}</div>
+          </div>
+        `;
+        btn.onclick = () => openBook(i);
+        searchDrop.append(btn);
+      });
+    }
+    searchDrop.classList.add("open");
+  }
+  searchInput.addEventListener("input", renderSearch);
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (searchMatches.length) {
+        searchSel = (searchSel + 1) % searchMatches.length;
+        searchDrop.querySelectorAll(".s-item").forEach((x, i) => x.classList.toggle("sel", i === searchSel));
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (searchMatches.length) {
+        searchSel = (searchSel - 1 + searchMatches.length) % searchMatches.length;
+        searchDrop.querySelectorAll(".s-item").forEach((x, i) => x.classList.toggle("sel", i === searchSel));
+      }
+    } else if (e.key === "Enter" && searchMatches[searchSel]) {
+      e.preventDefault();
+      openBook(searchMatches[searchSel].i);
+      searchInput.blur();
+    }
+  });
+
+  // Global pointer / wheel / key listeners
+  addEventListener("pointermove", (e) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    mx = pointerX / Math.max(1, W);
+    my = pointerY / Math.max(1, H);
+    if (hoveredIdx >= 0) {
+      tooltip.style.transform = `translate3d(${pointerX + 14}px, ${pointerY - 12}px, 0)`;
+    }
+    if (bgDrag) {
+      phaseV += (e.clientX - bgLastX) * 0.00055;
+      bgLastX = e.clientX;
+    }
+  });
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target === stage) {
+      if (focusIdx >= 0) { closeFocus(); return; }
+      bgDrag = true;
+      bgLastX = e.clientX;
+    }
+  });
+  addEventListener("pointerup", () => { bgDrag = false; });
+  addEventListener("click", (e) => {
+    if (!e.target.closest("#shelfWrap")) shelfDrop.classList.remove("open");
+    if (!e.target.closest("#searchWrap")) searchDrop.classList.remove("open");
+  });
+
+  addEventListener("wheel", (e) => {
+    if (focusIdx >= 0) return;
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    phaseV += d * 0.00009;
+  }, { passive: true });
+
+  addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (focusIdx >= 0) closeFocus();
+      searchDrop.classList.remove("open");
+      shelfDrop.classList.remove("open");
+      searchInput.blur();
+    } else if (focusIdx >= 0) {
+      if (e.key === "ArrowRight") openBook((focusIdx + 1) % books.length);
+      if (e.key === "ArrowLeft") openBook((focusIdx - 1 + books.length) % books.length);
+    }
+  });
+
+  // Main Spring Physics Loop (4 substeps)
+  let prevTime = performance.now();
+  function frame(now) {
+    const dtTotal = Math.min(0.033, Math.max(0.001, (now - prevTime) / 1000));
+    prevTime = now;
+    const elapsed = now - startTime;
+    const tSec = now / 1000;
+
+    // Continuous smooth orbit drift (lively & smooth in cards and standalone)
+    const driftSpeed = isEmbed ? 0.11 : 0.035;
+    if (focusIdx < 0) {
+      phase += driftSpeed * dtTotal + phaseV;
+      phaseV *= Math.pow(0.93, dtTotal * 60);
+    }
+
+    const activeBooks = books.filter(isBookActive).sort((a, b) => a.order - b.order);
+    const activeCount = Math.max(1, activeBooks.length);
+    const activePosMap = new Map();
+    activeBooks.forEach((b, k) => activePosMap.set(b.i, k));
+
+    const cols = isMob ? 3 : 6;
+    const gridScale = Math.min(0.78, (0.24 * H) / BH);
+    const gridGapX = BW * gridScale * 1.18;
+    const gridGapY = BH * gridScale * 1.16;
+    const gridRows = Math.ceil(activeCount / cols);
+
+    const subDt = dtTotal / 4;
+
+    for (const b of books) {
+      let tx = W / 2, ty = H * 0.52, tz = 0, trx = 0, try_ = 0, trz = 0, ts = 1, to = 1, topen = 0;
+
+      if (elapsed < b.releaseAt) {
+        tx = W / 2; ty = H * 0.52; ts = 0.15; to = 0;
+      } else if (focusIdx >= 0) {
+        if (b.i === focusIdx) {
+          ts = isMob ? Math.min(1.15, (0.38 * H) / BH) : Math.min(1.6, (0.56 * H) / BH);
+          tx = isMob ? W / 2 : Math.max(BW * ts * 1.5 + 30, 0.53 * W - (BW * ts) / 2 - 24);
+          ty = isMob ? 0.34 * H : 0.5 * H;
+          tz = 120;
+          trz = 0;
+          trx = (my - 0.5) * -6;
+          try_ = -12 + (mx - 0.5) * 10;
+          topen = focusOpenTarget;
+        } else {
+          const ang = Math.atan2(b.p.y - H / 2, b.p.x - W / 2);
+          tx = W / 2 + Math.cos(ang) * (0.62 * W + BW);
+          ty = H / 2 + Math.sin(ang) * (0.62 * H + BH);
+          tz = -120;
+          to = 0;
+          ts = 0.7;
+        }
+      } else if (!activePosMap.has(b.i)) {
+        tx = b.p.x;
+        ty = H + 1.2 * BH;
+        trz = b.tilt * 2.5;
+        to = 0;
+        ts = 0.75;
+      } else if (mode === "grid") {
+        const k = activePosMap.get(b.i);
+        const col = k % cols;
+        const row = Math.floor(k / cols);
+        const rowCols = Math.min(cols, activeCount - row * cols);
+        tx = W / 2 + (col - (rowCols - 1) / 2) * gridGapX + (mx - 0.5) * -14;
+        ty = 0.66 * H + (row - (gridRows - 1) / 2) * gridGapY + (my - 0.5) * -10;
+        ts = gridScale;
+        trz = b.tilt * 0.18;
+        trx = (my - 0.5) * -10;
+        try_ = (mx - 0.5) * 14;
+        if (hoveredIdx === b.i) {
+          tz = 70; ts = gridScale * 1.12; trz *= 0.25; topen = 0.06;
+        }
+      } else {
+        // Orbit mode
+        const k = activePosMap.get(b.i);
+        const uPos = phase / (Math.PI * 2) + k / activeCount;
+        const pt = sampleRing(uPos);
+        const depth = 0.6 + b.seed * 0.8;
+
+        tx = pt.x + (mx - 0.5) * -38 * depth;
+        ty = pt.y + (my - 0.5) * -26 * depth + Math.sin(tSec * 0.7 + b.i * 1.7) * 5;
+        trz = b.tilt + Math.sin(tSec * 0.6 + b.i * 1.3) * 2.2;
+        trx = (my - 0.5) * -16;
+        try_ = (mx - 0.5) * 22;
+
+        // Top clearance around logo & search
+        if (ty < H * 0.42 && Math.abs(tx - W / 2) < 0.24 * W) {
+          const factor = 1 - Math.abs(tx - W / 2) / (0.24 * W);
+          ty -= factor * (0.17 * H + 0.35 * BH);
+          ts = 1 - factor * 0.25;
+        }
+
+        // Cursor repel (skip if hovered directly)
+        if (hoveredIdx !== b.i) {
+          const dx = tx - pointerX, dy = ty - pointerY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < 1.25 * BW) {
+            const push = (1 - dist / (1.25 * BW)) * 0.35 * BW;
+            tx += (dx / dist) * push;
+            ty += (dy / dist) * push;
+          }
+        } else {
+          tz = 70;
+          ts *= 1.07;
+          trz *= 0.45;
+          topen = 0.06;
+        }
+      }
+
+      if (dragBook === b) {
+        b.p.z += (110 - b.p.z) * 0.25;
+        b.p.s += (1.1 - b.p.s) * 0.25;
+        b.p.rz += ((b.tilt + dragVx * 2.2 * 16) - b.p.rz) * 0.25;
+        b.p.ry += ((dragVx * 3 * 16) - b.p.ry) * 0.25;
+        b.p.rx += ((-dragVy * 3 * 16) - b.p.rx) * 0.25;
+        b.p.o = 1;
+      } else {
+        const tgt = { x: tx, y: ty, z: tz, rx: trx, ry: try_, rz: trz, s: ts, o: to, open: topen };
+        for (let step = 0; step < 4; step++) {
+          for (const key of KEYS) {
+            const acc = STIFF[key] * (tgt[key] - b.p[key]) - DAMP[key] * b.v[key];
+            b.v[key] += acc * subDt;
+            b.p[key] += b.v[key] * subDt;
+          }
+        }
+      }
+
+      const p = b.p;
+      b.el.style.transform = `translate3d(${p.x - BW/2}px, ${p.y - BH/2}px, ${p.z}px) rotateZ(${p.rz}deg) rotateX(${p.rx}deg) rotateY(${p.ry}deg) scale(${p.s})`;
+      b.el.style.opacity = `${Math.max(0, Math.min(1, p.o))}`;
+      b.el.style.setProperty("--open", `${Math.max(0, Math.min(1, p.open))}`);
+      b.el.style.setProperty("--gx", `${(p.ry / 22).toFixed(3)}`);
+      b.el.style.pointerEvents = p.o > 0.2 ? "auto" : "none";
+
+      // Floor shadow
+      const liftRatio = Math.max(0, p.z / 120);
+      const sx = p.x - BW / 2 + 6 + liftRatio * 14;
+      const sy = p.y - BH / 2 + 12 + liftRatio * 24;
+      b.sh.style.width = `${BW * p.s * 0.92}px`;
+      b.sh.style.height = `${BH * p.s * 0.92}px`;
+      b.sh.style.transform = `translate3d(${sx}px, ${sy}px, 0) rotate(${p.rz}deg)`;
+      b.sh.style.opacity = `${Math.max(0, Math.min(1, p.o * (0.8 - liftRatio * 0.35)))}`;
+    }
+
+    // Depth sort z-index
+    const sorted = [...books].sort((a, b) => a.p.z - b.p.z);
+    sorted.forEach((b, idx) => { b.el.style.zIndex = String(10 + idx); });
+
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener("resize", computeMetrics);
+  computeMetrics();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

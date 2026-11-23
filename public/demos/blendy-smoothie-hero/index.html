@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blendy — Real fruit smoothies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" />
+<style>
+  @font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'Baloo 2';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/baloo2/v23/wXK0E3kTposypRydzVT08TS3JnAmtdiayppo_lc.woff2) format('woff2');
+  }
+
+  :root {
+    --u: 1px;
+    --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+    --fy: 0px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #C2B0DC;
+    color: #FFFFFF;
+    font-family: 'Poppins', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { touch-action: pan-y; }
+  a, button {
+    font: inherit;
+    color: #FFFFFF;
+    background: none;
+    border: 0;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* Fixed Stage */
+  .stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    display: none;
+    z-index: 1;
+  }
+  .slide.is-visible { display: block; }
+  .slide.is-current { z-index: 2; }
+
+  .frame {
+    position: absolute;
+    width: calc(1440 * var(--u));
+    height: calc(900 * var(--u));
+    left: calc(50% - 720 * var(--u));
+    top: calc(50% - 450 * var(--u) + var(--fy));
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .layer--word { z-index: 1; }
+  .layer--shadow { z-index: 2; }
+  .layer--bottle { z-index: 3; }
+  .layer--fruit { z-index: 4; }
+  .layer--corner { z-index: 5; }
+
+  .word {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    color: #FFFFFF;
+    pointer-events: none;
+  }
+
+  .shadow {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(60, 40, 80, 0.22), transparent);
+    filter: blur(calc(4 * var(--u)));
+    pointer-events: none;
+  }
+
+  .bottle {
+    position: absolute;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .piece-outer {
+    position: absolute;
+    pointer-events: none;
+  }
+  .piece-outer.is-mirror { transform: scaleX(-1); }
+  .layer--corner .piece-outer { filter: blur(calc(9 * var(--u))); }
+
+  .piece-inner {
+    width: 100%;
+    height: 100%;
+    background-repeat: no-repeat;
+    animation: bob var(--dur, 4s) ease-in-out var(--del, 0s) infinite alternate;
+    will-change: transform;
+  }
+  @keyframes bob {
+    from { transform: translateY(calc(-7 * var(--u))) rotate(calc(var(--rot, 0deg) - 3deg)); }
+    to   { transform: translateY(calc(7 * var(--u)))  rotate(calc(var(--rot, 0deg) + 3deg)); }
+  }
+
+  /* Fixed UI Layer */
+  .ui {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .ui a, .ui button { pointer-events: auto; }
+  .ui-text { text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18); }
+
+  .header {
+    position: absolute;
+    left: calc(50 * var(--n));
+    right: calc(50 * var(--n));
+    top: calc(26 * var(--n));
+    height: calc(50 * var(--n));
+    display: flex;
+    align-items: center;
+  }
+  .logo {
+    font-family: 'Baloo 2', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: calc(51 * var(--n));
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #FFFFFF;
+  }
+  .tabs-wrap {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: calc(88 * var(--n));
+  }
+  .tab {
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: calc(21 * var(--n));
+    padding: calc(6 * var(--n)) 0;
+    white-space: nowrap;
+  }
+  .underline {
+    position: absolute;
+    left: 0;
+    bottom: calc(-2 * var(--n));
+    height: 2px;
+    border-radius: 2px;
+    background: #FFFFFF;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .account {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: calc(22 * var(--n));
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: calc(21 * var(--n));
+  }
+  .account__sep { opacity: 0.9; pointer-events: none; }
+
+  .shop-now {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(36 * var(--n));
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: calc(21 * var(--n));
+    letter-spacing: 0.2em;
+    padding: calc(10 * var(--n)) calc(16 * var(--n));
+    white-space: nowrap;
+  }
+  .arrow-btn {
+    position: absolute;
+    bottom: calc(30 * var(--n));
+    width: calc(52 * var(--n));
+    height: calc(52 * var(--n));
+    display: grid;
+    place-items: center;
+  }
+  .arrow-btn--prev { left: calc(36 * var(--n)); }
+  .arrow-btn--next { right: calc(36 * var(--n)); }
+  .arrow-btn svg { width: calc(28 * var(--n)); height: calc(28 * var(--n)); display: block; }
+
+  /* Opening hidden state (uses separate translate property so transform centering stays intact) */
+  .ui-reveal {
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity 1000ms cubic-bezier(0.22, 0.8, 0.3, 1), translate 1000ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+  .ui-reveal.is-in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Mobile layout class toggled by script when width <= 820 || height > width */
+  html.is-mobile {
+    --n: 1px;
+    --fy: 8px;
+  }
+  html.is-mobile .header {
+    left: 20px;
+    right: 20px;
+    top: 16px;
+    height: 40px;
+  }
+  html.is-mobile .logo { font-size: 34px; }
+  html.is-mobile .account { font-size: 15px; gap: 10px; }
+  html.is-mobile .tabs-wrap {
+    top: 52px;
+    gap: 22px;
+  }
+  html.is-mobile .tab { font-size: 15px; }
+  html.is-mobile .shop-now {
+    font-size: 15px;
+    bottom: 22px;
+    padding: 8px 14px;
+  }
+  html.is-mobile .arrow-btn {
+    width: 48px;
+    height: 48px;
+    bottom: 12px;
+  }
+  html.is-mobile .arrow-btn--prev { left: 8px; }
+  html.is-mobile .arrow-btn--next { right: 8px; }
+  html.is-mobile .arrow-btn svg { width: 24px; height: 24px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .piece-inner {
+      animation: none !important;
+      transform: rotate(var(--rot, 0deg)) !important;
+    }
+    .underline { transition: none !important; }
+    .ui-reveal {
+      opacity: 1 !important;
+      translate: 0 0 !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="Blendy smoothie flavours"></main>
+
+  <div class="ui" aria-label="Blendy controls">
+    <header class="header">
+      <a href="#" class="logo ui-text ui-reveal" id="uiLogo">Blendy</a>
+      <nav class="tabs-wrap ui-reveal" id="uiTabs" aria-label="Flavour selection">
+        <button type="button" class="tab ui-text" data-idx="0" aria-current="true">Berry</button>
+        <button type="button" class="tab ui-text" data-idx="1">Kiwi</button>
+        <button type="button" class="tab ui-text" data-idx="2">Banana</button>
+        <button type="button" class="tab ui-text" data-idx="3">Strawberry</button>
+        <span class="underline" id="tabUnderline" aria-hidden="true"></span>
+      </nav>
+      <div class="account ui-reveal" id="uiAccount">
+        <a href="#cart" class="ui-text">Cart</a>
+        <span class="account__sep ui-text" aria-hidden="true">|</span>
+        <a href="#register" class="ui-text">Register</a>
+      </div>
+    </header>
+
+    <button type="button" class="arrow-btn arrow-btn--prev ui-reveal" id="uiPrev" aria-label="Previous flavour">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M24 14H4 M12 6l-8 8 8 8" />
+      </svg>
+    </button>
+
+    <a href="#shop" class="shop-now ui-text ui-reveal" id="uiShop">SHOP NOW</a>
+
+    <button type="button" class="arrow-btn arrow-btn--next ui-reveal" id="uiNext" aria-label="Next flavour">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 14h20 M16 6l8 8-8 8" />
+      </svg>
+    </button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PROXY = (src) =>
+    'https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=' + encodeURIComponent(src);
+
+  const SHADOWS = [
+    [345, 650, 170, 24],
+    [720, 708, 320, 30],
+    [1318, 638, 160, 22],
+    [1045, 760, 150, 22],
+  ];
+
+  const FLAVOURS = [
+    {
+      name: 'Berry',
+      bg: '#C2B0DC',
+      sheet: PROXY('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png'),
+      boxes: [
+        [233, 60, 598, 917],
+        [1209, 272, 569, 573],
+        [265, 1230, 579, 572],
+        [1192, 1192, 626, 641],
+      ],
+      bottle: [518, 138, 372],
+      pieces: [
+        [2, 383, 178, 104, 0, false, 'fruit'],
+        [3, 960, 232, 118, 0, false, 'fruit'],
+        [1, 295, 478, 129, -8, false, 'fruit'],
+        [1, 1247, 455, 123, 15, false, 'fruit'],
+        [2, 968, 590, 110, 30, false, 'fruit'],
+        [1, -15, 590, 255, 0, false, 'corner'],
+        [3, 1282, 40, 200, 0, false, 'corner'],
+      ],
+    },
+    {
+      name: 'Kiwi',
+      bg: '#B4D58A',
+      sheet: PROXY('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png'),
+      boxes: [
+        [217, 90, 610, 874],
+        [1204, 257, 619, 601],
+        [250, 1197, 619, 522],
+        [1200, 1186, 633, 650],
+      ],
+      bottle: [504, 135, 403],
+      pieces: [
+        [2, 376, 170, 144, -150, true, 'fruit'],
+        [3, 960, 228, 152, 0, false, 'fruit'],
+        [1, 303, 460, 168, 0, false, 'fruit'],
+        [2, 1187, 462, 148, -25, false, 'fruit'],
+        [2, 946, 606, 150, 10, true, 'fruit'],
+        [1, -10, 575, 260, 0, false, 'corner'],
+        [3, 1285, 30, 200, 0, false, 'corner'],
+      ],
+    },
+    {
+      name: 'Banana',
+      bg: '#F3DA8A',
+      sheet: PROXY('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png'),
+      boxes: [
+        [194, 76, 579, 873],
+        [1205, 228, 596, 597],
+        [230, 1181, 624, 648],
+        [1193, 1182, 646, 659],
+      ],
+      bottle: [512, 135, 383],
+      pieces: [
+        [1, 387, 147, 123, 0, false, 'fruit'],
+        [2, 970, 223, 136, -10, true, 'fruit'],
+        [3, 298, 483, 132, 15, false, 'fruit'],
+        [2, 1245, 462, 150, 20, false, 'fruit'],
+        [3, 950, 582, 130, -12, false, 'fruit'],
+        [3, 0, 585, 235, 0, false, 'corner'],
+        [1, 1280, 30, 190, 0, false, 'corner'],
+      ],
+    },
+    {
+      name: 'Strawberry',
+      bg: '#F2AFC0',
+      sheet: PROXY('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png'),
+      boxes: [
+        [226, 88, 594, 887],
+        [1190, 216, 561, 653],
+        [257, 1168, 604, 662],
+        [1240, 1169, 632, 686],
+      ],
+      bottle: [512, 135, 386],
+      pieces: [
+        [1, 372, 142, 128, 0, false, 'fruit'],
+        [2, 955, 225, 117, 20, false, 'fruit'],
+        [3, 290, 455, 140, -10, false, 'fruit'],
+        [3, 1250, 432, 135, 15, false, 'fruit'],
+        [2, 962, 558, 146, -15, false, 'fruit'],
+        [1, -10, 555, 245, 0, false, 'corner'],
+        [1, 1285, 35, 200, 20, false, 'corner'],
+      ],
+    },
+  ];
+
+  // Measured coverage table (t -> c)
+  const COV_TABLE = [
+    [0, 0], [0.031, 0.006], [0.134, 0.012], [0.206, 0.023],
+    [0.278, 0.047], [0.34, 0.07], [0.412, 0.105], [0.485, 0.158],
+    [0.546, 0.246], [0.583, 0.55], [0.62, 0.825], [0.69, 0.9],
+    [0.79, 0.94], [0.85, 0.956], [0.93, 0.975], [1, 1],
+  ];
+  function cover(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    for (let i = 0; i < COV_TABLE.length - 1; i++) {
+      const [t0, c0] = COV_TABLE[i];
+      const [t1, c1] = COV_TABLE[i + 1];
+      if (t >= t0 && t <= t1) {
+        const k = (t - t0) / (t1 - t0);
+        const s = 3 * k * k - 2 * k * k * k;
+        return c0 + (c1 - c0) * s;
+      }
+    }
+    return 1;
+  }
+  const easeOutQuad = (k) => 1 - (1 - k) * (1 - k);
+
+  const stage = document.getElementById('stage');
+  const tabs = [...document.querySelectorAll('.tab')];
+  const underline = document.getElementById('tabUnderline');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const measureCtx = document.createElement('canvas').getContext('2d');
+
+  // Build slides DOM
+  const slideObjs = FLAVOURS.map((fl, idx) => {
+    const sec = document.createElement('section');
+    sec.className = 'slide' + (idx === 0 ? ' is-visible is-current' : '');
+    sec.style.background = fl.bg;
+    sec.setAttribute('aria-label', fl.name + ' smoothie');
+
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+
+    const lWord = document.createElement('div');
+    lWord.className = 'layer layer--word';
+    const wordEl = document.createElement('div');
+    wordEl.className = 'word';
+    wordEl.textContent = fl.name;
+    lWord.appendChild(wordEl);
+
+    const lShadow = document.createElement('div');
+    lShadow.className = 'layer layer--shadow';
+    SHADOWS.forEach(([cx, cy, w, h]) => {
+      const sh = document.createElement('div');
+      sh.className = 'shadow';
+      sh.style.left = `calc(${cx - w / 2} * var(--u))`;
+      sh.style.top = `calc(${cy - h / 2} * var(--u))`;
+      sh.style.width = `calc(${w} * var(--u))`;
+      sh.style.height = `calc(${h} * var(--u))`;
+      lShadow.appendChild(sh);
+    });
+
+    const lBottle = document.createElement('div');
+    lBottle.className = 'layer layer--bottle';
+    const bEl = document.createElement('div');
+    bEl.className = 'bottle';
+    const [bx0, by0, bw0, bh0] = fl.boxes[0];
+    const [bLeft, bTop, bW] = fl.bottle;
+    const bs = bW / bw0;
+    bEl.style.left = `calc(${bLeft} * var(--u))`;
+    bEl.style.top = `calc(${bTop} * var(--u))`;
+    bEl.style.width = `calc(${bW} * var(--u))`;
+    bEl.style.height = `calc(${(bh0 * bs).toFixed(2)} * var(--u))`;
+    bEl.style.backgroundImage = `url("${fl.sheet}")`;
+    bEl.style.backgroundSize = `calc(${(2048 * bs).toFixed(2)} * var(--u)) calc(${(2048 * bs).toFixed(2)} * var(--u))`;
+    bEl.style.backgroundPosition = `calc(${(-bx0 * bs).toFixed(2)} * var(--u)) calc(${(-by0 * bs).toFixed(2)} * var(--u))`;
+    lBottle.appendChild(bEl);
+
+    const lFruit = document.createElement('div');
+    lFruit.className = 'layer layer--fruit';
+    const lCorner = document.createElement('div');
+    lCorner.className = 'layer layer--corner';
+
+    fl.pieces.forEach(([itemIdx, px, py, pw, rot, mirror, layerName]) => {
+      const [ibx, iby, ibw, ibh] = fl.boxes[itemIdx];
+      const s = pw / ibw;
+      const outer = document.createElement('div');
+      outer.className = 'piece-outer' + (mirror ? ' is-mirror' : '');
+      outer.style.left = `calc(${px} * var(--u))`;
+      outer.style.top = `calc(${py} * var(--u))`;
+      outer.style.width = `calc(${pw} * var(--u))`;
+      outer.style.height = `calc(${(ibh * s).toFixed(2)} * var(--u))`;
+
+      const inner = document.createElement('div');
+      inner.className = 'piece-inner';
+      inner.style.setProperty('--rot', rot + 'deg');
+      inner.style.setProperty('--dur', (3.2 + Math.random() * 1.8).toFixed(2) + 's');
+      inner.style.setProperty('--del', (-Math.random() * 4).toFixed(2) + 's');
+      inner.style.backgroundImage = `url("${fl.sheet}")`;
+      inner.style.backgroundSize = `calc(${(2048 * s).toFixed(2)} * var(--u)) calc(${(2048 * s).toFixed(2)} * var(--u))`;
+      inner.style.backgroundPosition = `calc(${(-ibx * s).toFixed(2)} * var(--u)) calc(${(-iby * s).toFixed(2)} * var(--u))`;
+
+      outer.appendChild(inner);
+      (layerName === 'corner' ? lCorner : lFruit).appendChild(outer);
+    });
+
+    frame.append(lWord, lShadow, lBottle, lFruit, lCorner);
+    sec.appendChild(frame);
+    stage.appendChild(sec);
+
+    return {
+      el: sec,
+      frame,
+      wordEl,
+      layers: { word: lWord, shadow: lShadow, bottle: lBottle, fruit: lFruit, corner: lCorner },
+    };
+  });
+
+  // Layout & word sizing
+  let curU = 1;
+  let isMob = false;
+  function measureInkWidth(word, lsEm) {
+    if (!measureCtx) return word.length * 60;
+    measureCtx.font = '700 100px Poppins, system-ui, sans-serif';
+    const m = measureCtx.measureText(word);
+    const raw = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width);
+    return raw + Math.max(0, word.length - 1) * (lsEm * 100);
+  }
+
+  function layout() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    isMob = vw <= 820 || vh > vw;
+    document.documentElement.classList.toggle('is-mobile', isMob);
+
+    curU = isMob
+      ? Math.min(vw / 640, Math.max(240, vh - 200) / 620)
+      : Math.min(vw / 1440, vh / 900);
+    document.documentElement.style.setProperty('--u', curU + 'px');
+
+    const visibleFrameW = isMob ? Math.min(1440, vw / curU) * 0.92 : 1330;
+    const maxTargetW = isMob ? visibleFrameW : 1400;
+
+    FLAVOURS.forEach((fl, i) => {
+      const wEl = slideObjs[i].wordEl;
+      let F = 445;
+      let ls = 0.005;
+      const wAtDefault = measureInkWidth(fl.name, 0.005) * (445 / 100);
+      if (wAtDefault > visibleFrameW) {
+        ls = -0.035;
+        const wTight100 = measureInkWidth(fl.name, -0.035);
+        F = Math.min(445, (maxTargetW / wTight100) * 100);
+      }
+      const baseline = 403.5 + 0.698 * F / 2;
+      const top = baseline - 0.85 * F;
+      wEl.style.fontSize = `calc(${F.toFixed(2)} * var(--u))`;
+      wEl.style.letterSpacing = ls + 'em';
+      wEl.style.top = `calc(${top.toFixed(2)} * var(--u))`;
+    });
+
+    positionUnderline(currentIdx);
+  }
+
+  function positionUnderline(idx) {
+    const tab = tabs[idx];
+    if (!tab) return;
+    underline.style.width = tab.offsetWidth + 'px';
+    underline.style.transform = `translateX(${tab.offsetLeft}px)`;
+    tabs.forEach((t, i) => t.setAttribute('aria-current', i === idx ? 'true' : 'false'));
+  }
+
+  // Transition engine
+  let currentIdx = 0;
+  let busy = false;
+  let lastInteraction = 0;
+
+  const FACTORS = { word: 0.40, shadow: 0.30, bottle: 0.15, fruit: 0.55, corner: 0.75 };
+
+  function goTo(targetIdx, dirOverride) {
+    const nextIdx = (targetIdx + FLAVOURS.length) % FLAVOURS.length;
+    if (nextIdx === currentIdx || busy) return;
+    const dir = dirOverride ?? (nextIdx > currentIdx ? 1 : -1);
+
+    const slideA = slideObjs[currentIdx];
+    const slideB = slideObjs[nextIdx];
+    positionUnderline(nextIdx);
+    document.body.style.background = FLAVOURS[nextIdx].bg;
+
+    if (reducedMotion) {
+      slideA.el.classList.remove('is-visible', 'is-current');
+      slideB.el.classList.add('is-visible', 'is-current');
+      currentIdx = nextIdx;
+      return;
+    }
+
+    busy = true;
+    slideB.el.classList.add('is-visible');
+    slideB.el.classList.remove('is-current');
+    slideA.el.classList.add('is-current');
+
+    const frameW = 1440 * curU;
+    const t0 = performance.now();
+
+    function step(now) {
+      const t = (now - t0) / 970;
+      const c = cover(Math.min(1, t));
+
+      if (dir > 0) {
+        slideA.el.style.clipPath = `inset(0 ${(c * 100).toFixed(3)}% 0 0)`;
+      } else {
+        slideA.el.style.clipPath = `inset(0 0 0 ${(c * 100).toFixed(3)}%)`;
+      }
+
+      const driftA = -dir * c * 0.14 * frameW;
+      Object.values(slideA.layers).forEach((l) => {
+        l.style.transform = `translate3d(${driftA.toFixed(2)}px, 0, 0)`;
+      });
+
+      const rawK = Math.max(0, Math.min(1, (t - 0.5) / 0.42));
+      const k = easeOutQuad(rawK);
+      Object.entries(slideB.layers).forEach(([key, l]) => {
+        const off = dir * (1 - k) * FACTORS[key] * frameW;
+        l.style.transform = `translate3d(${off.toFixed(2)}px, 0, 0)`;
+      });
+
+      if (t < 1 || rawK < 1) {
+        requestAnimationFrame(step);
+      } else {
+        slideA.el.classList.remove('is-visible', 'is-current');
+        slideA.el.style.clipPath = '';
+        Object.values(slideA.layers).forEach((l) => (l.style.transform = ''));
+        slideB.el.classList.add('is-current');
+        Object.values(slideB.layers).forEach((l) => (l.style.transform = ''));
+        currentIdx = nextIdx;
+        busy = false;
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function noteUser() { lastInteraction = performance.now(); }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      noteUser();
+      const idx = parseInt(tab.dataset.idx, 10);
+      if (idx !== currentIdx) goTo(idx, idx > currentIdx ? 1 : -1);
+    });
+  });
+  document.getElementById('uiPrev').addEventListener('click', () => { noteUser(); goTo(currentIdx - 1, -1); });
+  document.getElementById('uiNext').addEventListener('click', () => { noteUser(); goTo(currentIdx + 1, 1); });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { noteUser(); goTo(currentIdx + 1, 1); }
+    if (e.key === 'ArrowLeft')  { noteUser(); goTo(currentIdx - 1, -1); }
+  });
+
+  // Swipe / drag
+  let ptrX = null, ptrY = null;
+  stage.addEventListener('pointerdown', (e) => { ptrX = e.clientX; ptrY = e.clientY; });
+  window.addEventListener('pointerup', (e) => {
+    if (ptrX === null) return;
+    const dx = e.clientX - ptrX;
+    const dy = e.clientY - ptrY;
+    ptrX = null; ptrY = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      noteUser();
+      goTo(currentIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }
+  });
+
+  // Autoplay every 2600ms if visible and idle >= 6000ms
+  window.setInterval(() => {
+    if (document.hidden || busy) return;
+    if (performance.now() - lastInteraction < 6000) return;
+    goTo(currentIdx + 1, 1);
+  }, 2600);
+
+  // Opening Sequence
+  function runOpening() {
+    layout();
+    const uiEls = [
+      ['uiLogo', 250],
+      ['uiTabs', 330],
+      ['uiAccount', 410],
+      ['uiPrev', 490],
+      ['uiShop', 570],
+      ['uiNext', 650],
+    ];
+    if (reducedMotion) {
+      uiEls.forEach(([id]) => document.getElementById(id).classList.add('is-in'));
+      return;
+    }
+    const frameW = 1440 * curU;
+    Object.entries(slideObjs[0].layers).forEach(([key, l]) => {
+      l.animate(
+        [
+          { transform: `translate3d(${(FACTORS[key] * frameW).toFixed(1)}px, 0, 0)` },
+          { transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: 900, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)', fill: 'both' }
+      );
+    });
+    uiEls.forEach(([id, delay]) => {
+      window.setTimeout(() => document.getElementById(id).classList.add('is-in'), delay);
+    });
+  }
+
+  // 3s failsafe
+  window.setTimeout(() => {
+    document.querySelectorAll('.ui-reveal').forEach((el) => el.classList.add('is-in'));
+  }, 3000);
+
+  window.addEventListener('resize', layout);
+  layout();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(runOpening);
+  } else {
+    runOpening();
+  }
+})();
+</script>
+</body>
+</html>

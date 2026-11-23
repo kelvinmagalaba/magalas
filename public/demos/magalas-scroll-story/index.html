@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MAGALAS — Build. Innovate. Grow.</title>
+<meta name="description" content="Technology Designed Around Your Business. Digital solutions studio based in Tanzania serving clients internationally." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" />
+<style>
+  :root {
+    --ink: #172923;
+    --ivory: #F5F4EF;
+    --lime: #B9E769;
+    --slate: #69766F;
+    --ink-88: #32413B;
+    --t1: #E8E8E3;
+    --t2: #DADCD7;
+    --t3: #CBCEC9;
+    --t4: #DDEFB9;
+    --ivory-65: #A7ADA8;
+    --line: rgba(23, 41, 35, 0.14);
+    --line-inv: rgba(245, 244, 239, 0.16);
+    --clay: #B5523B;
+    --u: 1px;
+    --n: 1px;
+    --hfs: 72px;
+    --ic: 44px;
+    --pfs: 44px;
+    --sfs: 54px;
+    --mfs: 68px;
+    --devw: 200px;
+    --cw: 200px;
+    --navh: calc(86 * var(--n));
+    --ease-brand: cubic-bezier(.2, .7, .2, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--ivory);
+    color: var(--ink);
+    overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+  /* ── Fixed Nav ───────────────────────────────────────────── */
+  .nav-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--navh);
+    padding: 0 calc(40 * var(--n));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .nav-bar > * { pointer-events: auto; }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(16.56 * var(--n));
+    min-height: 44px;
+    opacity: 0;
+    transition: opacity .25s var(--ease-brand);
+  }
+  .brand.is-in { opacity: 1; }
+  .brand__svg {
+    width: calc(46 * var(--n));
+    height: calc(46 * var(--n));
+    display: block;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .brand__word {
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 800;
+    font-size: calc(25.5 * var(--n));
+    line-height: 1;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: calc(28 * var(--n));
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 600;
+    font-size: calc(15 * var(--n));
+    color: var(--slate);
+  }
+  .nav-links a {
+    position: relative;
+    padding: 8px 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: color .2s var(--ease-brand);
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 6px;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s var(--ease-brand);
+  }
+  .nav-links a:hover, .nav-links a.is-current { color: var(--ink); }
+  .nav-links a:hover::after, .nav-links a.is-current::after { transform: scaleX(1); }
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--n));
+    height: calc(42 * var(--n));
+    min-height: 44px;
+    padding: 0 calc(16 * var(--n)) 0 calc(20 * var(--n));
+    border-radius: calc(12 * var(--n));
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    font-size: calc(15 * var(--n));
+    clip-path: inset(0 0 0 100%);
+    transition: background .2s var(--ease-brand), color .2s var(--ease-brand);
+  }
+  .nav-cta svg { width: calc(16 * var(--n)); height: calc(16 * var(--n)); flex-shrink: 0; }
+  .nav-cta:hover { background: var(--ink-88); }
+
+  body.dark-nav .brand__svg,
+  body.dark-nav .brand__word { color: var(--ivory); }
+  body.dark-nav .nav-links { color: var(--ivory-65); }
+  body.dark-nav .nav-links a:hover,
+  body.dark-nav .nav-links a.is-current { color: var(--ivory); }
+  body.dark-nav .nav-cta { background: var(--lime); color: var(--ink); }
+  body.dark-nav .nav-cta:hover { background: var(--ivory); color: var(--ink); }
+
+  @media (max-width: 819px) {
+    .nav-links { display: none; }
+    .nav-bar { padding: 0 16px; }
+  }
+
+  /* ── Story (1600vh) ──────────────────────────────────────── */
+  #story {
+    position: relative;
+    height: 1600vh;
+    background: var(--ivory);
+  }
+  .hero {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 100vh;
+    z-index: 9;
+    pointer-events: none;
+  }
+  .hl {
+    position: absolute;
+    left: 0; right: 0;
+    top: 41%;
+    height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-size: var(--hfs);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .hl-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(0.18 * var(--hfs));
+    transition: transform .18s cubic-bezier(.25,.75,.2,1);
+  }
+  .hl-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .word-row { display: inline-flex; align-items: baseline; }
+  .ch {
+    display: inline-block;
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  .icons-gap {
+    display: inline-block;
+    width: calc(0.32 * var(--ic));
+    flex-shrink: 0;
+  }
+  .icons-row {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.2 * var(--ic));
+    vertical-align: middle;
+  }
+  .px-ic {
+    width: var(--ic);
+    height: var(--ic);
+    flex-shrink: 0;
+    opacity: 0;
+    transform: scale(.2);
+    transform-origin: center bottom;
+  }
+  .tagline {
+    position: absolute;
+    left: 16px; right: 16px;
+    top: calc(41% + 0.9 * var(--hfs));
+    text-align: center;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-weight: 500;
+    font-size: max(13px, calc(0.2 * var(--hfs)));
+    color: rgba(23, 41, 35, .72);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .is-mobile .tagline {
+    top: calc(41% + 2.35 * var(--hfs));
+  }
+  .flying-arm {
+    position: fixed;
+    left: 0; top: 0;
+    width: calc(62 * var(--u));
+    height: calc(62 * var(--u));
+    margin: calc(-31 * var(--u)) 0 0 calc(-31 * var(--u));
+    opacity: 0;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  /* ── Pinned Stage ────────────────────────────────────────── */
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--ivory);
+  }
+  .proc {
+    position: absolute;
+    left: 0; right: 0;
+    top: 20%;
+    padding: 0 16px;
+    text-align: center;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .is-mobile .proc { top: 17%; }
+  .proc.is-active { pointer-events: auto; }
+  .proc__h {
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-size: var(--pfs);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.03em;
+    color: var(--ink);
+  }
+  .proc__h .w {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(.35em);
+    filter: blur(6px);
+    margin-right: .22em;
+  }
+  .proc__h b { color: var(--slate); font-weight: 700; }
+  .proc__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.05em;
+    height: 0.92em;
+    background: var(--ink);
+    vertical-align: -0.12em;
+    margin: 0 0.14em;
+    border-radius: 0;
+  }
+  .proc__chip svg { width: 58%; height: 58%; display: block; }
+  .proc__sub {
+    margin-top: calc(0.42 * var(--pfs));
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-weight: 400;
+    font-size: max(13px, calc(0.27 * var(--pfs)));
+    color: rgba(23, 41, 35, .72);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .proc__cta {
+    margin-top: calc(0.38 * var(--pfs));
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.18 * var(--pfs));
+    height: max(44px, calc(0.64 * var(--pfs)));
+    padding: 0 calc(0.28 * var(--pfs)) 0 calc(0.32 * var(--pfs));
+    border-radius: calc(0.2 * var(--pfs));
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    font-size: max(13px, calc(0.25 * var(--pfs)));
+    opacity: 0;
+    transform: translateY(8px);
+    transition: background .2s var(--ease-brand);
+  }
+  .proc__cta:hover { background: var(--ink-88); }
+
+  /* ── Cards Layer ─────────────────────────────────────────── */
+  .cards {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .card {
+    position: absolute;
+    left: 0; top: 0;
+    width: var(--cw);
+    height: calc(1.32 * var(--cw));
+    margin: calc(-0.66 * var(--cw)) 0 0 calc(-0.5 * var(--cw));
+    border: 1px solid var(--line);
+    border-radius: 0;
+    padding: calc(0.08 * var(--cw));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: var(--ivory);
+    color: var(--ink);
+    will-change: transform, opacity;
+  }
+  .card--ink { background: var(--ink); color: var(--ivory); border-color: var(--line-inv); }
+  .card--t2 { background: var(--t2); color: var(--ink); }
+  .card--lime { background: var(--lime); color: var(--ink); }
+  .card__cap {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-weight: 600;
+    font-size: max(8px, calc(0.06 * var(--cw)));
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .84;
+  }
+  .card__ui { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(0.05 * var(--cw)); margin-top: calc(0.05 * var(--cw)); }
+  .ui-row { height: calc(0.065 * var(--cw)); background: var(--t1); }
+  .card--ink .ui-row { background: var(--ink-88); }
+  .ui-box { border: 1px solid var(--line); padding: calc(0.04 * var(--cw)); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .card--ink .ui-box { border-color: var(--line-inv); }
+  .ui-chip { font-size: max(7px, calc(0.048 * var(--cw))); font-weight: 600; padding: calc(0.015 * var(--cw)) calc(0.03 * var(--cw)); background: var(--t2); color: var(--ink); }
+  .ui-chip--lime { background: var(--lime); color: var(--ink); }
+  .ui-chip--out { background: transparent; border: 1px solid var(--ivory-65); color: var(--ivory); }
+  .ui-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .ui-stat { border: 1px solid var(--line-inv); padding: calc(0.025 * var(--cw)); font-size: max(6px, calc(0.036 * var(--cw))); letter-spacing: .06em; color: var(--ivory-65); }
+  .ui-tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(0.04 * var(--cw)); justify-items: center; padding: calc(0.03 * var(--cw)) 0; }
+  .ui-t { width: calc(0.16 * var(--cw)); height: calc(0.16 * var(--cw)); border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: max(6px, calc(0.042 * var(--cw))); font-weight: 700; }
+  .ui-t--lime { background: var(--lime); border-color: var(--ink); }
+  .ui-thumbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(0.035 * var(--cw)); }
+  .ui-th { height: calc(0.11 * var(--cw)); background: var(--t2); }
+  .ui-th:nth-child(2n) { background: var(--ink); }
+  .ui-th:nth-child(3n) { background: var(--slate); }
+  .ui-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .ui-cell { aspect-ratio: 1; background: var(--t1); }
+  .ui-cell--ink { background: var(--ink); }
+  .ui-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(0.025 * var(--cw)); align-items: end; height: calc(0.55 * var(--cw)); }
+  .ui-bar { background: var(--ink); }
+  .ui-bar--lime { background: var(--lime); }
+
+  /* ── Ink Panel (z 6) ─────────────────────────────────────── */
+  .panel {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: var(--ink);
+    color: var(--ivory);
+    overflow: hidden;
+    clip-path: inset(50% 50% 50% 50% round 14px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .panel__inner {
+    position: absolute;
+    inset: 0;
+    transform-origin: center center;
+  }
+  #tilesCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .panel__words-tl, .panel__words-br {
+    position: absolute;
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-size: var(--sfs);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -.03em;
+    color: var(--ivory);
+    z-index: 2;
+  }
+  .panel__words-tl { left: calc(40 * var(--n)); top: calc(104 * var(--n)); }
+  .panel__words-br { right: calc(40 * var(--n)); bottom: calc(46 * var(--n)); text-align: right; }
+  .is-mobile .panel__words-tl { left: 16px; top: 84px; }
+  .is-mobile .panel__words-br { right: 16px; bottom: 28px; }
+  .panel .sw {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(.3em);
+    filter: blur(6px);
+    margin-right: .22em;
+  }
+  .panel__words-br .sw:last-child { margin-right: 0; }
+  .panel b { color: var(--ivory-65); font-weight: 700; }
+
+  /* ── CSS 3D Phone ────────────────────────────────────────── */
+  .phone-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    perspective: 900px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .phone-zoom {
+    transform-origin: 50% 84%;
+    will-change: transform;
+  }
+  .phone {
+    width: var(--devw);
+    height: calc(2.05 * var(--devw));
+    border-radius: 14px;
+    border: 2px solid var(--ivory-65);
+    background: var(--ink-88);
+    padding: calc(0.055 * var(--devw));
+    transform-style: preserve-3d;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone__screen {
+    flex: 1;
+    background: var(--ink);
+    border-radius: 9px;
+    padding: calc(0.09 * var(--devw));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--ivory);
+  }
+  .phone__notch {
+    width: 34%;
+    height: 4px;
+    margin: 0 auto;
+    background: var(--ink-88);
+    border-radius: 2px;
+  }
+  .phone__logo { width: calc(0.16 * var(--devw)); height: calc(0.16 * var(--devw)); }
+  .phone__h {
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    font-size: max(11px, calc(0.105 * var(--devw)));
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+  .phone__fields { display: grid; gap: calc(0.04 * var(--devw)); }
+  .phone__field {
+    height: calc(0.14 * var(--devw));
+    background: var(--ink-88);
+    border: 1px solid rgba(245, 244, 239, .18);
+  }
+  .phone__btn {
+    height: calc(0.19 * var(--devw));
+    border-radius: calc(0.05 * var(--devw));
+    background: var(--lime);
+    color: var(--ink);
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    font-size: max(10px, calc(0.068 * var(--devw)));
+    display: grid;
+    place-items: center;
+  }
+  .phone__foot {
+    text-align: center;
+    font-size: max(7px, calc(0.044 * var(--devw)));
+    color: var(--ivory-65);
+    letter-spacing: .04em;
+  }
+
+  .blackout {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ── Manifesto (950vh) ───────────────────────────────────── */
+  #manifesto {
+    position: relative;
+    height: 950vh;
+    background: var(--ink);
+    color: var(--ivory);
+  }
+  .man-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .track {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(0.32 * var(--mfs));
+    white-space: nowrap;
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-size: var(--mfs);
+    font-weight: 700;
+    letter-spacing: -.03em;
+    color: var(--ivory);
+    will-change: transform;
+  }
+  .man-intro {
+    position: relative;
+    font-size: .72em;
+    display: flex;
+    flex-direction: column;
+    gap: .26em;
+    line-height: 1.05;
+  }
+  .man-word { display: inline-block; }
+  .man-word.is-dim { color: var(--ivory-65); }
+  .mc {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(.55em) rotate(14deg);
+    transform-origin: left bottom;
+  }
+  .man-lbl, .man-obj {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0;
+  }
+  .man-lbl--sm {
+    position: absolute;
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    font-size: .24em;
+    line-height: 1;
+    padding: .3em .6em;
+    border-radius: .16em;
+    letter-spacing: -.01em;
+  }
+  .man-lbl--big {
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    font-size: .42em;
+    line-height: 1;
+    padding: .28em .62em .3em;
+    border-radius: .16em;
+    letter-spacing: -.015em;
+  }
+  .lbl-lime { background: var(--lime); color: var(--ink); }
+  .lbl-ivory { background: var(--ivory); color: var(--ink); }
+  .lbl-ink88 { background: var(--ink-88); color: var(--ivory); border: 1px solid var(--ivory-65); }
+  .man-stack { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: .18em; }
+  .man-dot { position: absolute; right: -.16em; top: -.16em; width: .28em; height: .28em; border-radius: 50%; background: var(--ink); border: 2px solid var(--lime); }
+  .man-tile { width: .8em; height: .8em; background: var(--ivory); position: relative; display: inline-block; }
+  .man-tile::after { content: ''; position: absolute; right: .14em; bottom: .14em; width: .18em; height: .18em; border-radius: 50%; background: var(--lime); }
+  .man-cap { width: 1.05em; height: .44em; border-radius: 999px; background: var(--ink-88); border: 1px solid var(--ivory-65); display: inline-block; }
+  .man-cta {
+    font-size: .5em;
+    padding: .4em .9em;
+    border-radius: .3em;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 700;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    transition: background .2s var(--ease-brand);
+  }
+  .man-cta:hover { background: var(--ivory); color: var(--ink); }
+  .man-spacer { width: 30vw; flex-shrink: 0; height: 1px; }
+
+  /* ── Section 9: After the Story ──────────────────────────── */
+  .after { background: var(--ivory); color: var(--ink); }
+  .sec { padding: clamp(64px, 8vw, 112px) clamp(20px, 5vw, 72px); max-width: 1380px; margin: 0 auto; }
+  .sec--dark-wrap { background: var(--ink); color: var(--ivory); }
+  .sec__eyebrow {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 12px;
+  }
+  .sec--dark-wrap .sec__eyebrow { color: var(--lime); }
+  .sec__h {
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-size: clamp(1.85rem, 3.8vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -.03em;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  [data-rev] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 400ms var(--ease-brand), transform 400ms var(--ease-brand);
+  }
+  [data-rev].is-in { opacity: 1; transform: translateY(0); }
+
+  /* 9.1 Services */
+  .srv-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 960px) { .srv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .srv-grid { grid-template-columns: 1fr; } }
+  .srv-card {
+    text-align: left;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--ink);
+    border-radius: 0;
+    padding: 24px;
+    background: var(--ivory);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 204px;
+    transition: border-top-width .22s var(--ease-brand), border-top-color .22s var(--ease-brand);
+  }
+  .srv-card--lime { background: var(--lime); border-color: var(--ink); }
+  .srv-card:hover { border-top-width: 6px; border-top-color: var(--lime); }
+  .srv-card--lime:hover { border-top-color: var(--ink); }
+  .srv-card__top { display: flex; justify-content: space-between; align-items: center; }
+  .srv-card__num { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; }
+  .srv-card__ic { width: 22px; height: 22px; transition: transform .22s var(--ease-brand); }
+  .srv-card:hover .srv-card__ic { transform: translate(4px, -4px); }
+  .srv-card__title { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; }
+  .srv-card__desc { font-size: 0.92rem; line-height: 1.5; }
+  .srv-card__foot { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 13px; }
+  .srv-card__arr { display: inline-block; opacity: 0; transform: translateX(-6px); transition: opacity .22s var(--ease-brand), transform .22s var(--ease-brand); }
+  .srv-card:hover .srv-card__arr { opacity: 1; transform: translateX(0); }
+
+  /* 9.2 Industries tabs */
+  .ind-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .ind-tabs::-webkit-scrollbar { display: none; }
+  .ind-tab {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: calc(12 * var(--n));
+    border: 1px solid var(--line);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .ind-tab[aria-selected="true"] { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .ind-panel { margin-top: 24px; border: 1px solid var(--line); padding: clamp(22px, 3vw, 36px); display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 820px) { .ind-panel { grid-template-columns: 1fr; } }
+  .ind-panel h4 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; }
+  .ind-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-family: 'Manrope', sans-serif; font-weight: 700; min-height: 44px; }
+
+  /* 9.3 Process */
+  .proc-list { position: relative; padding-left: 38px; display: grid; gap: 28px; }
+  .proc-rail { position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .proc-fill { position: absolute; inset: 0 0 auto 0; height: 0%; background: var(--lime); }
+  .proc-step { position: relative; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+  .proc-dot { position: absolute; left: -34px; top: 4px; width: 14px; height: 14px; background: var(--ivory); border: 2px solid var(--ink); }
+  .proc-step.is-on .proc-dot { background: var(--lime); border-color: var(--ink); }
+  .proc-n { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; color: var(--slate); display: inline-block; margin-bottom: 4px; }
+  .proc-step.is-on .proc-n { background: var(--lime); color: var(--ink); padding: 1px 7px; }
+  .proc-step h3 { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 1.3rem; }
+
+  /* 9.4 Selected projects */
+  .proj-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 720px) { .proj-grid { grid-template-columns: 1fr; } }
+  .proj-card { text-align: left; border: 1px solid var(--line); padding: 24px; display: grid; gap: 12px; background: var(--ivory); }
+  .proj-card__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .proj-badge { font-size: 11px; font-weight: 600; padding: 4px 10px; background: var(--t2); color: var(--ink); }
+  .proj-badge--live { background: var(--lime); color: var(--ink); }
+  .proj-mods { display: flex; flex-wrap: wrap; gap: 6px; }
+  .proj-mods span { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); }
+
+  /* 9.5 Why MAGALAS */
+  .why-list { display: grid; }
+  .why-row { position: relative; display: grid; grid-template-columns: 64px 1fr 1.3fr; gap: 16px; padding: 22px 0; align-items: baseline; }
+  .why-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ease-brand); }
+  .why-row.is-in .why-line { transform: scaleX(1); }
+  .why-num { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.2rem; }
+  @media (max-width: 720px) { .why-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* 9.7 Contact & Footer */
+  .ct-wrap { display: grid; gap: 40px; grid-template-columns: 1fr 1.1fr; }
+  @media (max-width: 860px) { .ct-wrap { grid-template-columns: 1fr; } }
+  .ct-form { background: var(--ivory); color: var(--ink); padding: clamp(22px, 3vw, 34px); display: grid; gap: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--ivory);
+    color: var(--ink);
+    font: inherit;
+  }
+  .field-err { display: none; align-items: center; gap: 6px; font-size: 12.5px; color: var(--clay); font-weight: 600; margin-top: 5px; }
+  .field-err.is-on { display: flex; }
+  .hp { position: absolute; left: -9999px; opacity: 0; }
+  .ct-btn { min-height: 46px; padding: 0 22px; border-radius: calc(12 * var(--n)); background: var(--ink); color: var(--ivory); font-family: 'Manrope', sans-serif; font-weight: 700; }
+  .ct-wa { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: calc(12 * var(--n)); background: var(--lime); color: var(--ink); font-family: 'Manrope', sans-serif; font-weight: 700; margin-top: 18px; }
+
+  .ft { background: var(--ink); color: var(--ivory); border-top: 1px solid var(--line-inv); }
+  .ft__inner { max-width: 1380px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 72px) 40px; display: grid; gap: 32px; grid-template-columns: 1.2fr repeat(3, 1fr); }
+  @media (max-width: 860px) { .ft__inner { grid-template-columns: 1fr 1fr; padding-bottom: 92px; } }
+  @media (max-width: 520px) { .ft__inner { grid-template-columns: 1fr; } }
+  .ft h5 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); margin-bottom: 10px; }
+  .ft li { list-style: none; margin-bottom: 6px; font-size: 14px; color: var(--ivory-65); }
+  .ft__bot { max-width: 1380px; margin: 0 auto; padding: 18px clamp(20px, 5vw, 72px) 28px; border-top: 1px solid var(--line-inv); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--ivory-65); }
+  .lang-btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-inv); border-radius: calc(12 * var(--n)); color: var(--ivory); font-weight: 600; }
+
+  /* Floating WA desktop + bottom mobile bar */
+  .wa-desk { position: fixed; right: 22px; bottom: 22px; z-index: 45; min-height: 46px; padding: 0 18px; border-radius: calc(12 * var(--n)); background: var(--lime); color: var(--ink); font-family: 'Manrope', sans-serif; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+  .mob-bar { display: none; position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--ink); border-top: 1px solid var(--line-inv); padding: 10px 14px; gap: 10px; }
+  .mob-bar a { flex: 1; min-height: 44px; border-radius: calc(12 * var(--n)); display: grid; place-items: center; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 13.5px; }
+  @media (max-width: 819px) { .wa-desk { display: none; } .mob-bar { display: flex; } }
+
+  /* Modal / Slide-over / Mobile Bottom Sheet */
+  .drawer { position: fixed; inset: 0; z-index: 90; background: rgba(23, 41, 35, .72); display: none; justify-content: flex-end; align-items: stretch; }
+  .drawer.is-open { display: flex; }
+  .drawer__body { width: min(460px, 100%); background: var(--ivory); color: var(--ink); padding: 28px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  @media (max-width: 720px) { .drawer { align-items: flex-end; } .drawer__body { width: 100%; max-height: 82vh; border-top: 3px solid var(--lime); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #story, #manifesto { height: auto !important; }
+    .hero, .stage, .man-sticky { position: relative !important; height: auto !important; min-height: 76vh; }
+    [data-rev], .why-line, .ch, .px-ic, .tagline, .brand, .nav-links a, .nav-cta, .man-lbl, .man-obj, .mc {
+      opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important;
+    }
+    .man-sticky { overflow-x: auto; padding: 72px 24px; }
+    .track { position: relative; top: auto; transform: none; }
+  }
+  .is-embed .wa-desk, .is-embed .mob-bar { display: none !important; }
+  .is-embed .brand, .is-embed .nav-links a, .is-embed .nav-cta, .is-embed .ch, .is-embed .tagline {
+    opacity: 1 !important; transform: none !important; clip-path: none !important;
+  }
+  .is-embed .px-ic, .is-embed .icons-gap, .is-embed .flying-arm { display: none !important; }
+</style>
+</head>
+<body>
+  <nav class="nav-bar" aria-label="Primary navigation">
+    <a href="#story" class="brand" aria-label="MAGALAS home">
+      <svg class="brand__svg" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M0 0H24L46 36V100L24 63V100H0Z" fill="currentColor" />
+        <path d="M49 42L73 0V58L49 100Z" fill="#B9E769" />
+        <path d="M76 0H100V100H76Z" fill="currentColor" />
+      </svg>
+      <span class="brand__word">MAGALAS</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#story" data-jump="0" class="is-current">Home</a>
+      <a href="#services" data-el="#services">Services</a>
+      <a href="#work" data-el="#work">Work</a>
+      <a href="#story" data-jump="0.14">Process</a>
+      <a href="#about" data-el="#about">About</a>
+      <a href="#contact" data-el="#contact">Contact</a>
+    </div>
+
+    <a href="#contact" class="nav-cta" data-el="#contact">
+      <span>Start a project</span>
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+      </svg>
+    </a>
+  </nav>
+
+  <section id="story">
+    <header class="hero">
+      <div class="hl" id="hl" role="heading" aria-level="1" aria-label="Build. Innovate. Grow.">
+        <div class="hl-inner" id="hlInner"></div>
+      </div>
+      <p class="tagline" id="tagline">Technology Designed Around Your Business.</p>
+      <svg class="flying-arm" id="flyingArm" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M22 86L68 8V68L22 98Z" fill="#B9E769" />
+      </svg>
+    </header>
+
+    <div class="stage" id="storyStage">
+      <div class="cards" id="cardsLayer" aria-hidden="true"></div>
+
+      <div class="proc" id="procBlock">
+        <h2 class="proc__h" id="procHeadline"></h2>
+        <p class="proc__sub" id="procSub">Turning business challenges into working digital products.</p>
+        <a href="#work" class="proc__cta" id="procCta" data-el="#work">
+          <span>View selected projects</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="panel" id="inkPanel" aria-hidden="true">
+        <div class="panel__inner" id="panelInner">
+          <canvas id="tilesCanvas"></canvas>
+          <div class="panel__words-tl" id="wordsTL"></div>
+          <div class="phone-stage">
+            <div class="phone-zoom" id="phoneZoom">
+              <div class="phone" id="phone3d">
+                <div class="phone__screen">
+                  <div>
+                    <div class="phone__notch"></div>
+                    <svg class="phone__logo" style="margin-top:8px" viewBox="0 0 100 100" aria-hidden="true">
+                      <path d="M0 0H24L46 36V100L24 63V100H0Z" fill="#F5F4EF" />
+                      <path d="M49 42L73 0V58L49 100Z" fill="#B9E769" />
+                      <path d="M76 0H100V100H76Z" fill="#F5F4EF" />
+                    </svg>
+                  </div>
+                  <div class="phone__h">Welcome back.</div>
+                  <div class="phone__fields">
+                    <div class="phone__field"></div>
+                    <div class="phone__field"></div>
+                  </div>
+                  <div class="phone__btn">Start a project</div>
+                  <div class="phone__foot">Build. Innovate. Grow.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel__words-br" id="wordsBR"></div>
+        </div>
+      </div>
+
+      <div class="blackout" id="blackout" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="manifesto" aria-label="MAGALAS manifesto">
+    <div class="man-sticky">
+      <div class="track" id="manTrack"></div>
+    </div>
+  </section>
+
+  <main class="after">
+    <section class="sec" id="services">
+      <p class="sec__eyebrow" data-i18n="srvEye">SERVICES</p>
+      <h2 class="sec__h" data-rev data-i18n="srvHead">Six divisions. One standard.</h2>
+      <div class="srv-grid" id="srvGrid"></div>
+    </section>
+
+    <section class="sec" id="industries">
+      <p class="sec__eyebrow" data-i18n="indEye">INDUSTRY SOLUTIONS</p>
+      <h2 class="sec__h" data-rev data-i18n="indHead">Built around how teams work.</h2>
+      <div class="ind-tabs" role="tablist" id="indTabs"></div>
+      <div class="ind-panel" id="indPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="sec" id="process">
+      <p class="sec__eyebrow" data-i18n="prcEye">OUR PROCESS</p>
+      <h2 class="sec__h" data-rev data-i18n="prcHead">Six clear stages from brief to support.</h2>
+      <div class="proc-list" id="procList">
+        <div class="proc-rail"><div class="proc-fill" id="procFill"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="work">
+      <p class="sec__eyebrow" data-i18n="wrkEye">SELECTED PROJECTS</p>
+      <h2 class="sec__h" data-rev data-i18n="wrkHead">Products built and running.</h2>
+      <div class="proj-grid" id="projGrid"></div>
+    </section>
+
+    <section class="sec" id="about">
+      <p class="sec__eyebrow" data-i18n="whyEye">WHY MAGALAS</p>
+      <h2 class="sec__h" data-rev data-i18n="whyHead">Useful before impressive.</h2>
+      <div class="why-list" id="whyList"></div>
+    </section>
+
+    <!-- Testimonials intentionally behind feature flag SHOW_TESTIMONIALS = false until verified quotes exist -->
+    <div id="testimonialsSlot" hidden></div>
+
+    <div class="sec--dark-wrap" id="contact">
+      <section class="sec">
+        <div class="ct-wrap">
+          <div>
+            <p class="sec__eyebrow" data-i18n="ctEye">CONTACT</p>
+            <h2 class="sec__h" data-rev style="margin-bottom:18px" data-i18n="ctHead">Let's build something that works for your business.</h2>
+            <p style="color:var(--ivory-65);max-width:44ch" data-i18n="ctSub">Share your requirement by form, email or WhatsApp. We reply within one working day.</p>
+            <div style="margin-top:26px;display:grid;gap:8px;font-size:14.5px;color:var(--ivory-65)">
+              <div>Website: [WEBSITE]</div>
+              <div>Email: [EMAIL]</div>
+              <div>Phone: [PHONE]</div>
+            </div>
+            <a class="ct-wa" href="https://wa.me/?text=Hello%20MAGALAS%2C%20we%20would%20like%20to%20discuss%20a%20digital%20project." target="_blank" rel="noopener">
+              <span>WhatsApp MAGALAS →</span>
+            </a>
+          </div>
+
+          <form class="ct-form" id="ctForm" novalidate>
+            <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" />
+            <div class="field">
+              <label for="fName">Name</label>
+              <input id="fName" name="name" type="text" required />
+              <div class="field-err" id="errName">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#B5523B" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="#B5523B" stroke-width="1.6"/></svg>
+                <span>Please enter your name.</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fEmail">Email</label>
+              <input id="fEmail" name="email" type="email" required />
+              <div class="field-err" id="errEmail">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#B5523B" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="#B5523B" stroke-width="1.6"/></svg>
+                <span>Please enter a valid email address.</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fPhone">Phone / WhatsApp</label>
+              <input id="fPhone" name="phone" type="tel" />
+            </div>
+            <div class="field">
+              <label for="fSrv">Service</label>
+              <select id="fSrv" name="service">
+                <option value="Digital Experiences">01 Digital Experiences</option>
+                <option value="Business Systems">02 Business Systems</option>
+                <option value="Creative Studio">03 Creative Studio</option>
+                <option value="Digital Growth">04 Digital Growth</option>
+                <option value="Technology Solutions">05 Technology Solutions</option>
+                <option value="Business Automation">06 Business Automation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fMsg">Message</label>
+              <textarea id="fMsg" name="message" rows="3" required></textarea>
+              <div class="field-err" id="errMsg">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#B5523B" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="#B5523B" stroke-width="1.6"/></svg>
+                <span>Please describe your project briefly.</span>
+              </div>
+            </div>
+            <button type="submit" class="ct-btn" id="ctSubmit">Send enquiry →</button>
+            <div id="ctSuccess" style="display:none;padding:14px;border:1px solid var(--ink);background:var(--t4);font-size:14px;font-weight:600;">
+              Enquiry recorded locally. Connect your email endpoint or continue on WhatsApp.
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="ft">
+    <div class="ft__inner">
+      <div>
+        <svg width="42" height="42" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M0 0H24L46 36V100L24 63V100H0Z" fill="#F5F4EF" />
+          <path d="M49 42L73 0V58L49 100Z" fill="#B9E769" />
+          <path d="M76 0H100V100H76Z" fill="#F5F4EF" />
+        </svg>
+        <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:18px;letter-spacing:.07em;margin-top:8px">MAGALAS</div>
+        <p style="font-size:13.5px;color:var(--ivory-65);margin-top:8px;max-width:30ch">Technology Designed Around Your Business.</p>
+      </div>
+      <div>
+        <h5>Services</h5>
+        <ul>
+          <li><a href="#services">Web &amp; Experiences</a></li>
+          <li><a href="#services">Business Systems</a></li>
+          <li><a href="#services">Creative Studio</a></li>
+          <li><a href="#services">Automation &amp; IT</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#work">Selected Work</a></li>
+          <li><a href="#process">Our Process</a></li>
+          <li><a href="#about">Why MAGALAS</a></li>
+          <li><a href="#industries">Industries</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Contact</h5>
+        <ul>
+          <li>Website: [WEBSITE]</li>
+          <li>Email: [EMAIL]</li>
+          <li>Phone: [PHONE]</li>
+          <li>Dar es Salaam, Tanzania</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft__bot">
+      <span>Build. Innovate. Grow.</span>
+      <button type="button" class="lang-btn" id="langBtn">EN | SW</button>
+    </div>
+  </footer>
+
+  <a class="wa-desk" href="https://wa.me/?text=Hello%20MAGALAS" target="_blank" rel="noopener">WhatsApp MAGALAS →</a>
+  <div class="mob-bar">
+    <a href="#contact" style="background:var(--lime);color:var(--ink)" data-el="#contact">Start a project</a>
+    <a href="https://wa.me/?text=Hello%20MAGALAS" style="border:1px solid var(--line-inv);color:var(--ivory)" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer__body">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px">
+        <span id="drawerTag" style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">DETAILS</span>
+        <button type="button" id="drawerClose" style="min-height:44px;padding:0 12px;border:1px solid var(--line);font-weight:600">Close ✕</button>
+      </div>
+      <h3 id="drawerTitle" style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.6rem;letter-spacing:-.025em"></h3>
+      <div id="drawerBody" style="display:grid;gap:12px;font-size:.94rem"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const SHOW_TESTIMONIALS = false;
+  const isEmbedded = window.self !== window.top;
+  if (isEmbedded) document.documentElement.classList.add('is-embed');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let embedUserTookControl = false;
+  if (isEmbedded) {
+    ['wheel', 'touchstart', 'pointerdown'].forEach((ev) =>
+      window.addEventListener(ev, () => { embedUserTookControl = true; }, { passive: true })
+    );
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const eInOut = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const cubicBez = (x1, y1, x2, y2) => (t) => {
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const cx = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u;
+      const dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2);
+      u = clamp(u - (cx - t) / (dx || 1e-4), 0, 1);
+    }
+    return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
+  };
+  const eGlide = cubicBez(0.25, 0.75, 0.2, 1);
+  const backOut = (s) => (t) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+
+  /* 1. Scaling System */
+  let W = innerWidth, H = innerHeight, mob = false, cw = 200, navH = 86, devW = 200, hfs = 72;
+  function updateScale() {
+    W = window.innerWidth; H = window.innerHeight;
+    mob = W < 820 && W < H * 1.1;
+    document.documentElement.classList.toggle('is-mobile', mob);
+    const u = Math.min(W / 1440, H / 800);
+    const n = mob ? Math.min(1, W / 560) : clamp(W / 1440, 0.62, 1.25);
+    hfs = mob ? Math.min(W * 0.105, H * 0.075) : Math.min(W * 0.064, H * 0.12);
+    const ic = hfs * 0.62;
+    const pfs = mob ? Math.min(W * 0.085, 40) : Math.min(W * 0.0335, H * 0.062);
+    const sfs = mob ? Math.min(W * 0.09, 44) : Math.min(W * 0.042, H * 0.078);
+    const mfs = mob ? Math.min(W * 0.11, H * 0.075) : Math.min(W * 0.05, H * 0.1);
+    devW = mob ? Math.min(W * 0.5, H * 0.2) : Math.min(W * 0.15, H * 0.26);
+    cw = mob ? Math.min(W * 0.3, H * 0.2) : Math.min(W / 1440, H / 780) * 218;
+    navH = 86 * n;
+    const r = document.documentElement.style;
+    r.setProperty('--u', u + 'px');
+    r.setProperty('--n', n + 'px');
+    r.setProperty('--hfs', hfs + 'px');
+    r.setProperty('--ic', ic + 'px');
+    r.setProperty('--pfs', pfs + 'px');
+    r.setProperty('--sfs', sfs + 'px');
+    r.setProperty('--mfs', mfs + 'px');
+    r.setProperty('--devw', devW + 'px');
+    r.setProperty('--cw', cw + 'px');
+  }
+  updateScale();
+
+  /* 2. Pixel Icons & Morphing Headline */
+  const PX_PAL = { k: '#172923', l: '#B9E769', s: '#69766F', w: '#FFFFFF' };
+  const PX_ICONS = [
+    ['kk...l.kk','kkk.ll.kk','kkkkll.kk','kk.kkl.kk','kk..kl.kk','kk...l.kk','kk.....kk','kk.....kk','kk.....kk'],
+    ['kkkkkkkkk','klwwwwwwk','kkkkkkkkk','kwwwwwwwk','kwskkkswk','kwwwwwwwk','kwsssswwk','kwwwwwwwk','kkkkkkkkk'],
+    ['.kkkkkkk.','.kwwwwwk.','.kwskssk.','.kwwwwwk.','.kwskssk.','.kwwwwwk.','.kkkkkkk.','.klllllk.','.kkkkkkk.'],
+    ['........l','........l','......l.l','......l.l','....s.l.l','....s.l.l','..s.s.l.l','kkkkkkkkk','.........'],
+    ['kkkkkkkkk','kwwwwwlwk','kkkkkkkkk','kwwwwwswk','kkkkkkkkk','kwwwwwswk','kkkkkkkkk','....k....','kkkkkkkkk'],
+    ['..kkkkk..','.k.....kl','k......kk','k.......k','k...l...k','k.......k','kk......k','.kl...k..','..kkkkk..'],
+    ['.kkkkkkk.','kwwwwwwwk','kwskskswk','kwwwwwwwk','kwskssswk','kwwwwwwwk','.kkkkkkk.','..kk.....','..k......']
+  ];
+  function buildPxSvg(grid) {
+    let rects = '';
+    for (let y = 0; y < 9; y++) {
+      for (let x = 0; x < 9; x++) {
+        const ch = grid[y][x];
+        if (ch !== '.') rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PX_PAL[ch]}"/>`;
+      }
+    }
+    return `<svg class="px-ic" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+  }
+
+  const HL_TEXT = 'Build. Innovate. Grow.';
+  const hlInner = document.getElementById('hlInner');
+  const charEls = [];
+  const iconEls = [];
+  let lineRows = [];
+  function buildHeadline() {
+    hlInner.innerHTML = '';
+    charEls.length = 0; iconEls.length = 0; lineRows = [];
+    const words = mob ? ['Build.', 'Innovate.', 'Grow.'] : [HL_TEXT];
+    words.forEach((word, li) => {
+      const row = document.createElement('div');
+      row.className = 'hl-line';
+      const wRow = document.createElement('span');
+      wRow.className = 'word-row';
+      for (let i = 0; i < word.length; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'ch';
+        sp.innerHTML = word[i] === ' ' ? '&nbsp;' : word[i];
+        wRow.appendChild(sp);
+        charEls.push({ el: sp, line: li });
+      }
+      row.appendChild(wRow);
+      if (li === 0) {
+        const gap = document.createElement('span');
+        gap.className = 'icons-gap';
+        const icRow = document.createElement('span');
+        icRow.className = 'icons-row';
+        icRow.innerHTML = PX_ICONS.map(buildPxSvg).join('');
+        row.appendChild(gap);
+        row.appendChild(icRow);
+        icRow.querySelectorAll('.px-ic').forEach((el) => iconEls.push(el));
+      }
+      hlInner.appendChild(row);
+      lineRows.push(row);
+    });
+  }
+  buildHeadline();
+
+  /* 3. Process Headline + Ink Panel Words */
+  const procH = document.getElementById('procHeadline');
+  procH.innerHTML =
+    `<span class="w"><b>From</b></span><span class="w">brief</span>` +
+    `<span class="proc__chip w" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26 86L68 10V66L26 96Z" fill="#B9E769"/></svg></span>` +
+    `<span class="w"><b>to</b></span><span class="w">launch</span><br>` +
+    `<span class="w">built</span><span class="w"><b>through</b></span><span class="w">real</span><span class="w">process</span>`;
+  document.getElementById('wordsTL').innerHTML = `<span class="sw"><b>Not</b></span><span class="sw"><b>just</b></span><br><span class="sw">websites</span>`;
+  document.getElementById('wordsBR').innerHTML = `<span class="sw"><b>Real</b></span><span class="sw">systems</span><br><span class="sw"><b>that</b></span><span class="sw">run</span>`;
+
+  /* 4. The 12 Cards */
+  const cardsLayer = document.getElementById('cardsLayer');
+  const cardDefs = [
+    { cls: 'card--ink', html: `<span class="card__cap">JoyVite · Guest management</span><div class="card__ui"><div class="ui-stats"><div class="ui-stat">INVITED</div><div class="ui-stat">CONFIRMED</div><div class="ui-stat">CHECKED IN</div></div><div class="ui-box"><div style="width:45%;height:6px;background:var(--ink-88)"></div><span class="ui-chip ui-chip--lime">CONFIRMED</span></div><div class="ui-box"><div style="width:40%;height:6px;background:var(--ink-88)"></div><span class="ui-chip ui-chip--out">PENDING</span></div><div class="ui-box"><div style="width:52%;height:6px;background:var(--ink-88)"></div><span class="ui-chip ui-chip--lime">CONFIRMED</span></div></div>` },
+    { cls: '', html: `<span class="card__cap">Bulk SMS · Compose</span><div class="card__ui"><div style="height:28%;background:var(--t1);border:1px solid var(--line)"></div><div style="display:flex;gap:4px"><span class="ui-chip">Group A</span><span class="ui-chip">Group B</span><span class="ui-chip">Group C</span></div><div style="display:flex;gap:6px;margin-top:auto"><span class="ui-chip ui-chip--lime" style="flex:1;text-align:center">Send now</span><span class="ui-chip" style="flex:1;text-align:center">Schedule</span></div></div>` },
+    { cls: 'card--t2', html: `<span class="card__cap">Seating · Plan</span><div class="card__ui"><div style="height:12px;background:var(--ink);color:var(--ivory);font-size:7px;display:grid;place-items:center;letter-spacing:.1em">STAGE</div><div class="ui-tables"><div class="ui-t">T1</div><div class="ui-t ui-t--lime">T2</div><div class="ui-t">T3</div><div class="ui-t">T4</div><div class="ui-t">T5</div><div class="ui-t">T6</div></div></div>` },
+    { cls: '', html: `<span class="card__cap">Template gallery</span><div class="card__ui"><div style="display:flex;gap:3px;flex-wrap:wrap"><span class="ui-chip">ALL</span><span class="ui-chip">BUSINESS</span><span class="ui-chip">PORTFOLIO</span><span class="ui-chip">RETAIL</span></div><div class="ui-thumbs">${'<div class="ui-th"></div>'.repeat(8)}</div></div>` },
+    { cls: 'card--ink', html: `<span class="card__cap">01 Digital Experiences</span><div class="card__ui" style="align-items:center"><svg width="48%" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" stroke="#F5F4EF" stroke-width="1.6"/><line x1="3" y1="9" x2="21" y2="9" stroke="#B9E769" stroke-width="1.6"/></svg></div><span class="card__cap">Website development</span>` },
+    { cls: '', html: `<span class="card__cap">02 Business Systems</span><div class="card__ui"><div class="ui-row"></div><div class="ui-row" style="width:74%"></div><div class="ui-row" style="width:86%"></div><div style="height:10px;background:var(--ink);margin-top:auto"></div></div>` },
+    { cls: 'card--lime', html: `<span class="card__cap">03 Creative Studio</span><div class="card__ui" style="align-items:center"><svg width="46%" viewBox="0 0 100 100"><path d="M0 0H24L46 36V100L24 63V100H0Z" fill="#172923"/><path d="M49 42L73 0V58L49 100Z" fill="#172923"/><path d="M76 0H100V100H76Z" fill="#172923"/></svg></div><span class="card__cap">Brand identity</span>` },
+    { cls: '', html: `<span class="card__cap">04 Digital Growth</span><div class="card__ui"><div class="ui-cal">${Array.from({length:28},(_,k)=>`<div class="ui-cell${[2,5,9,14,19,24].includes(k)?' ui-cell--ink':''}"></div>`).join('')}</div></div>` },
+    { cls: 'card--ink', html: `<span class="card__cap">05 Technology Solutions</span><div class="card__ui" style="align-items:center"><svg width="78%" viewBox="0 0 80 60" fill="none"><rect x="28" y="4" width="24" height="12" stroke="#F5F4EF" stroke-width="1.4"/><line x1="40" y1="16" x2="40" y2="28" stroke="#B9E769" stroke-width="1.4"/><line x1="12" y1="28" x2="68" y2="28" stroke="#F5F4EF" stroke-width="1.4"/>${[8,27,47,66].map((x)=>`<line x1="${x+4}" y1="28" x2="${x+4}" y2="38" stroke="#F5F4EF" stroke-width="1.4"/><rect x="${x}" y="38" width="9" height="12" stroke="#F5F4EF" stroke-width="1.4"/>`).join('')}</svg></div>` },
+    { cls: '', html: `<span class="card__cap">06 Business Automation</span><div class="card__ui"><span style="font-size:8px;letter-spacing:.1em;color:var(--slate)">BEFORE</span><div style="display:flex;gap:4px"><div style="flex:1;height:14px;background:var(--t1)"></div><div style="flex:1;height:14px;background:var(--t1)"></div></div><span style="font-size:8px;letter-spacing:.1em">AFTER</span><div style="display:flex;align-items:center;gap:4px"><div style="flex:1;height:14px;background:var(--ink)"></div><div style="width:14px;height:14px;border-radius:50%;background:var(--lime)"></div><div style="flex:1;height:14px;background:var(--ink)"></div></div></div>` },
+    { cls: 'card--ink', html: `<span class="card__cap">Check-in</span><div class="card__ui" style="align-items:center"><div style="width:46%;aspect-ratio:1;border:4px solid var(--ivory);display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:3px"><div style="background:var(--ivory)"></div><div></div><div></div><div style="background:var(--ivory)"></div></div></div><span class="ui-chip ui-chip--lime" style="text-align:center">GUEST VERIFIED</span>` },
+    { cls: '', html: `<span class="card__cap">Dashboard</span><div class="card__ui"><div class="ui-bars">${[42,68,54,82,60,76,94].map((h,bi)=>`<div class="ui-bar${bi===6?' ui-bar--lime':''}" style="height:${h}%"></div>`).join('')}</div></div><span class="card__cap">Sample data</span>` }
+  ];
+  const cardEls = cardDefs.map((d) => {
+    const el = document.createElement('div');
+    el.className = 'card ' + d.cls;
+    el.innerHTML = d.html;
+    cardsLayer.appendChild(el);
+    return el;
+  });
+
+  /* 5. Pose Calculators */
+  const stepAngle = (R) => 2 * Math.asin(clamp((1.05 * cw) / (2 * R), -0.99, 0.99));
+  function getTargetPose(i, p, wheelRot) {
+    if (p < 0.004) {
+      if (i > 5) return [W * 0.5, H * 1.4, 0, 1, 0];
+      const R = mob ? W * 1.35 : 1250 * W / 1440;
+      const st = stepAngle(R);
+      const th = (i - 2.5) * st;
+      const cx = mob ? W * 0.5 : W * 0.55;
+      const cy = H * 0.86 + R;
+      const x = cx + R * Math.sin(th) - (mob ? 0 : W * 0.02);
+      const y = cy - R * Math.cos(th) + (mob ? cw * 0.2 : 0);
+      return [x, y, (th * 180) / Math.PI, 1, 1];
+    }
+    if (p < 0.21) {
+      const t = eInOut(clamp((p - 0.004) / 0.081, 0, 1));
+      const fan = getTargetPose(i, 0, 0);
+      if (i > 5) return [W * 0.5, H * 1.4, 0, 1, 0];
+      const scDesk = [[.08,.46,-20],[.20,.86,-12],[.80,.84,14],[.38,1.04,-8],[.92,.42,16],[.62,1.04,9]];
+      const scMob = [[.06,.60,-20],[.45,.66,12],[.94,.60,16],[.22,.93,-14],[.72,.96,9],[.5,1.3,0]];
+      const s = mob ? scMob[i] : scDesk[i];
+      let syF = s[1];
+      if (H < 500 && syF < 0.1) syF += 0.08;
+      return [lerp(fan[0], W * s[0], t), lerp(fan[1], H * syF, t), lerp(fan[2], s[2], t), 1, 1];
+    }
+    const pilePose = () => {
+      const px = W * 0.5 + ((i % 3) - 1) * cw * 0.08;
+      const py = H * 0.62 + (((i * 7) % 5) - 2) * cw * 0.04;
+      const pr = (i % 2 === 0 ? 1 : -1) * (4 + i * 1.3);
+      return [px, py, pr, 1, 1];
+    };
+    if (p < 0.31) {
+      const t = eInOut(clamp((p - 0.21) / 0.1, 0, 1));
+      const prev = getTargetPose(i, 0.2, 0);
+      const pl = pilePose();
+      const op = i > 5 ? clamp((t - 0.2) * 1.4, 0, 1) : 1;
+      return [lerp(prev[0], pl[0], t), lerp(prev[1], pl[1], t), lerp(prev[2], pl[2], t), 1, op];
+    }
+    const wheelPose = (rot) => {
+      const R = mob ? W * 1.2 : 900 * W / 1440;
+      const st = stepAngle(R);
+      let slot = ((i + rot) % 12);
+      if (slot < 0) slot += 12;
+      slot -= 5.5;
+      const ang = slot * st;
+      const deg = (ang * 180) / Math.PI;
+      const cx = W * 0.5;
+      const cy = (mob ? H * 0.76 : H * 0.82) + R;
+      const op = Math.abs(deg) < 62 ? 1 : 0;
+      return [cx + R * Math.sin(ang), cy - R * Math.cos(ang), deg, 1, op];
+    };
+    if (p < 0.41) {
+      const t = eGlide(clamp((p - 0.31) / 0.1, 0, 1));
+      const pl = pilePose();
+      const wh = wheelPose(0);
+      return [lerp(pl[0], wh[0], t), lerp(pl[1], wh[1], t), lerp(pl[2], wh[2], t), 1, wh[4]];
+    }
+    return wheelPose(wheelRot);
+  }
+
+  /* Load sequence */
+  const brandEl = document.querySelector('.brand');
+  const navAnchors = [...document.querySelectorAll('#navLinks a')];
+  const navCtaEl = document.querySelector('.nav-cta');
+  const taglineEl = document.getElementById('tagline');
+  const flyingArm = document.getElementById('flyingArm');
+  const cardRiseOrder = [5, 2, 0, 1, 3, 4];
+  const cardRiseStart = [0.53, 0.60, 0.63, 0.70, 0.80, 0.86];
+  const flyPts = [[.33,-3,73],[.45,4,71],[.60,13,65],[.70,22,55],[.80,31,44],[.87,32.5,47.5],[.93,26,48],[1.00,21.5,45],[1.07,22.5,51.5],[1.15,27,52]];
+  function catmull(t) {
+    const firstRect = iconEls[0].getBoundingClientRect();
+    const endX = (firstRect.left + firstRect.width / 2) / W * 100 || 27;
+    const endY = (firstRect.top + firstRect.height / 2) / H * 100 || 41;
+    const pts = [...flyPts, [1.27, endX, endY]];
+    let s = 0;
+    for (let k = 0; k < pts.length - 1; k++) {
+      if (t >= pts[k][0] && t <= pts[k + 1][0]) { s = k; break; }
+      if (t > pts[pts.length - 1][0]) s = pts.length - 2;
+    }
+    const p0 = pts[Math.max(0, s - 1)], p1 = pts[s], p2 = pts[Math.min(pts.length - 1, s + 1)], p3 = pts[Math.min(pts.length - 1, s + 2)];
+    const u = clamp((t - p1[0]) / ((p2[0] - p1[0]) || 0.01), 0, 1), u2 = u * u, u3 = u2 * u;
+    const ix = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+    const iy = 0.5 * ((2 * p1[2]) + (-p0[2] + p2[2]) * u + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * u2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * u3);
+    const dx = p2[1] - p1[1], dy = p2[2] - p1[2];
+    return [ix * W / 100, iy * H / 100, Math.atan2(dy, dx) * 180 / Math.PI + 18];
+  }
+
+  let settledIntro = reducedMotion;
+  const loadStart = performance.now();
+
+  /* Tile grid canvas */
+  const tilesCanvas = document.getElementById('tilesCanvas');
+  const tCtx = tilesCanvas.getContext('2d');
+  const tileFills = ['#172923', '#1E322B', '#32413B', '#3D4F48'];
+  let tileScroll = 0, limeLift = 0, limeShown = false;
+  function resizeTileCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, mob ? 1.25 : 1.5);
+    tilesCanvas.width = Math.max(1, Math.round(W * dpr));
+    tilesCanvas.height = Math.max(1, Math.round(H * dpr));
+  }
+  resizeTileCanvas();
+  function drawTiles(dt) {
+    if (!tCtx) return;
+    const cwPx = tilesCanvas.width, chPx = tilesCanvas.height;
+    tCtx.fillStyle = '#172923';
+    tCtx.fillRect(0, 0, cwPx, chPx);
+    if (!reducedMotion && !document.hidden) {
+      tileScroll = (tileScroll + dt / 2.4) % 1;
+      if (limeShown) limeLift = Math.max(-18, limeLift - 2 * dt);
+    }
+    const horY = chPx * 0.38;
+    const rows = 14, cols = 18;
+    for (let r = rows - 1; r >= 0; r--) {
+      const z0 = Math.pow((r + tileScroll) / rows, 2);
+      const z1 = Math.pow((r + 1 + tileScroll) / rows, 2);
+      const y0 = lerp(horY, chPx * 1.08, z0);
+      const y1 = lerp(horY, chPx * 1.08, z1);
+      const spr0 = 0.36 + z0 * 0.95;
+      const spr1 = 0.36 + z1 * 0.95;
+      for (let c = 0; c < cols; c++) {
+        const nx0 = (c / cols - 0.5) * 2, nx1 = ((c + 1) / cols - 0.5) * 2;
+        const x00 = cwPx * 0.5 + nx0 * cwPx * spr0, x01 = cwPx * 0.5 + nx1 * cwPx * spr0;
+        const x11 = cwPx * 0.5 + nx1 * cwPx * spr1, x10 = cwPx * 0.5 + nx0 * cwPx * spr1;
+        const isLimeTile = r === 3 && c === 11;
+        const lift = isLimeTile ? limeLift : 0;
+        tCtx.beginPath();
+        tCtx.moveTo(x00, y0 + lift); tCtx.lineTo(x01, y0 + lift);
+        tCtx.lineTo(x11, y1 + lift); tCtx.lineTo(x10, y1 + lift);
+        tCtx.closePath();
+        tCtx.fillStyle = isLimeTile ? '#B9E769' : tileFills[(r * 3 + c * 5) % tileFills.length];
+        tCtx.fill();
+        tCtx.strokeStyle = '#101D19';
+        tCtx.lineWidth = 1;
+        tCtx.stroke();
+      }
+    }
+  }
+
+  /* Manifesto Track */
+  const manTrack = document.getElementById('manTrack');
+  const manItems = [];
+  function buildManifesto() {
+    const parts = [
+      () => `<div class="man-intro" data-item>
+        <div><span class="man-word is-dim" data-w>Designing</span> <span class="man-word" data-w>systems</span></div>
+        <div><span class="man-word" data-w>that</span> <span class="man-word" data-w>move</span> <span class="man-word is-dim" data-w>business.</span></div>
+        <span class="man-lbl lbl-lime man-lbl--sm" data-pop="-6" style="top:-.95em;left:0">web</span>
+        <span class="man-lbl lbl-ivory man-lbl--sm" data-pop="-4" style="top:-1.1em;left:3.4em">systems</span>
+        <span class="man-lbl lbl-ink88 man-lbl--sm" data-pop="4" style="bottom:-1em;left:.6em">brand</span>
+      </div>`,
+      () => `<svg class="man-obj" data-pop="-12" style="width:1.1em;height:1.1em" viewBox="0 0 100 100"><path d="M22 86L68 8V68L22 98Z" fill="#B9E769"/></svg>`,
+      () => `<span class="man-word is-dim" data-w>Crafting</span>`,
+      () => `<div class="man-stack"><span class="man-lbl lbl-lime man-lbl--big" data-pop="-8">automation<i class="man-dot"></i></span><span class="man-lbl lbl-ivory man-lbl--sm" style="position:static" data-pop="6">and growth</span></div>`,
+      () => `<span class="man-word is-dim" data-w>websites</span> <span class="man-word" data-w>that</span> <span class="man-word" data-w>work,</span>`,
+      () => `<svg class="man-obj" data-pop="0" style="width:.34em;height:.34em" viewBox="0 0 20 20"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="#B9E769"/></svg><span class="man-obj man-tile" data-pop="4"></span>`,
+      () => `<span class="man-word" data-w>systems</span> <span class="man-word" data-w>your</span> <span class="man-word" data-w>team</span> <span class="man-word is-dim" data-w>can</span> <span class="man-word is-dim" data-w>use</span>`,
+      () => `<span class="man-lbl lbl-lime man-lbl--big" data-pop="-8">POS</span><svg class="man-obj" data-pop="10" style="width:1.05em;height:1.05em" viewBox="0 0 100 100"><path d="M76 0H100V100H76Z" fill="#F5F4EF"/></svg><span class="man-obj" data-pop="-4" style="width:.5em;height:.5em;background:#F5F4EF"></span><svg class="man-obj" data-pop="0" style="width:.34em;height:.34em" viewBox="0 0 20 20"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="#B9E769"/></svg><span class="man-lbl lbl-ivory man-lbl--big" data-pop="3">WhatsApp</span>`,
+      () => `<span class="man-word is-dim" data-w>and</span> <span class="man-word is-dim" data-w>tools</span> <span class="man-lbl lbl-ink88 man-lbl--big" data-pop="-10">SMS</span> <span class="man-obj man-cap" data-pop="-8"></span>`,
+      () => `<span class="man-word" data-w>built</span> <span class="man-word" data-w>around</span> <span class="man-word" data-w>your</span> <span class="man-word" data-w>business,</span> <span class="man-word is-dim" data-w>launched</span> <span class="man-word" data-w>with</span> <span class="man-word" data-w>care,</span> <span class="man-word is-dim" data-w>and</span> <span class="man-word" data-w>improved</span> <span class="man-word is-dim" data-w>after</span> <span class="man-word" data-w>launch.</span>`,
+      () => `<a href="#contact" class="man-cta" data-el="#contact">Start a project →</a><div class="man-spacer"></div>`
+    ];
+    manTrack.innerHTML = parts.map((fn) => fn()).join('');
+    manTrack.querySelectorAll('[data-w]').forEach((wEl) => {
+      const txt = wEl.textContent;
+      wEl.innerHTML = [...txt].map((c) => `<span class="mc">${c}</span>`).join('');
+      manItems.push({ el: wEl, type: 'w', done: false });
+    });
+    manTrack.querySelectorAll('[data-pop]').forEach((pEl) => {
+      manItems.push({ el: pEl, type: 'p', deg: parseFloat(pEl.dataset.pop || '0'), done: false });
+    });
+  }
+  buildManifesto();
+
+  /* Section 9 Content & Interactivity */
+  const servicesData = [
+    { n:'01', t:'Digital Experiences', d:'Business websites, product platforms, portals and interactive digital work.', items:['Business & corporate websites','Booking & interactive portals','Performance & mobile-first builds'] },
+    { n:'02', t:'Business Systems', d:'Custom POS, BMS, operational dashboards and structured data tools.', lime:true, items:['Point of Sale (POS)','Business Management Systems (BMS)','Live branch reporting'] },
+    { n:'03', t:'Creative Studio', d:'Brand identities, interface craft, editorial typography and motion direction.', items:['Visual identity systems','UI/UX interface design','Motion choreography'] },
+    { n:'04', t:'Digital Growth', d:'Content architecture, SEO structure and search visibility built into code.', items:['Search architecture','Editorial campaigns','Conversion pages'] },
+    { n:'05', t:'Technology Solutions', d:'Pragmatic server, network, domain and office hardware setup.', items:['Domain & cloud infrastructure','Local network & POS hardware','Reliable team training'] },
+    { n:'06', t:'Business Automation', d:'Connected workflows across payments, bulk SMS and WhatsApp.', items:['Mobile money & gateway webhooks','WhatsApp & SMS alerts','Automated customer flows'] }
+  ];
+  const srvGrid = document.getElementById('srvGrid');
+  srvGrid.innerHTML = servicesData.map((s, idx) => `
+    <button type="button" class="srv-card${s.lime?' srv-card--lime':''}" data-rev data-srv="${idx}">
+      <div class="srv-card__top"><span class="srv-card__num">${s.n}</span><svg class="srv-card__ic" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" stroke="currentColor" stroke-width="1.6"/><path d="M8 12h8" stroke="currentColor" stroke-width="1.6"/></svg></div>
+      <h3 class="srv-card__title">${s.t}</h3>
+      <p class="srv-card__desc">${s.d}</p>
+      <span class="srv-card__foot">Explore division <span class="srv-card__arr">→</span></span>
+    </button>
+  `).join('');
+
+  const industriesData = [
+    { name:'Retail and distribution', p:'Stock counts drift across branches and counter sales take too long to reconcile.', s:'Unified POS synced to warehouse stock, mobile receipts and daily closing summaries.', d:'02 Business Systems · 05 Technology Solutions' },
+    { name:'Startups', p:'Promising products launch with generic pages that fail to build commercial trust.', s:'Product narrative websites paired with clean MVP interfaces engineered cleanly from day one.', d:'01 Digital Experiences · 03 Creative Studio' },
+    { name:'SMEs', p:'Customer follow-ups live inside scattered notebooks and personal chat threads.', s:'Lightweight CRM, invoice tracking and automated WhatsApp reminders tailored to local operations.', d:'02 Business Systems · 06 Business Automation' },
+    { name:'Education', p:'Admissions enquiries and student notices overwhelm small administrative offices.', s:'Structured web portals paired with bulk SMS announcements and digital student records.', d:'01 Digital Experiences · 02 Business Systems' },
+    { name:'Professional organisations', p:'Credentials and service scopes are buried in outdated documents.', s:'Authoritative web platforms with structured documentation and clear enquiry flows.', d:'01 Digital Experiences · 03 Creative Studio' },
+    { name:'Growing companies', p:'Multiple tools operate separately, forcing staff to re-enter identical figures.', s:'Connected internal tooling bridging accounting, inventory and operations in real time.', d:'02 Business Systems · 06 Business Automation' },
+    { name:'International', p:'Cross-border clients need clear time-zone communication and dependable engineering.', s:'Structured milestones, clean documentation and responsive engineering shipped on schedule.', d:'01 Digital Experiences · 04 Digital Growth' }
+  ];
+  const indTabs = document.getElementById('indTabs'), indPanel = document.getElementById('indPanel');
+  function renderInd(idx) {
+    const it = industriesData[idx];
+    indTabs.innerHTML = industriesData.map((d, i) => `<button type="button" class="ind-tab" role="tab" aria-selected="${i===idx}" data-ind="${i}">${d.name}</button>`).join('');
+    indPanel.innerHTML = `
+      <div><h4>Client challenge</h4><p>${it.p}</p></div>
+      <div><h4>MAGALAS solution</h4><p>${it.s}</p></div>
+      <div><h4>Relevant divisions</h4><p>${it.d}</p><a href="#contact" class="ind-cta" data-el="#contact">Talk about this →</a></div>
+    `;
+  }
+  renderInd(0);
+  indTabs.addEventListener('click', (e) => { const b = e.target.closest('[data-ind]'); if (b) renderInd(+b.dataset.ind); });
+
+  const procStages = ['Discover','Strategise','Design','Develop','Deliver','Improve'];
+  const procDescs = [
+    'We map operational bottlenecks, users and commercial goals before sketching screens.',
+    'Clear scope, architecture and milestone schedule agreed upfront.',
+    'Typography, flat brand systems and mobile-first prototypes.',
+    'Clean front-end code paired with reliable databases and integrations.',
+    'Staged rollout, team onboarding and live verification.',
+    'Continuous iteration measured against real business usage.'
+  ];
+  const procList = document.getElementById('procList');
+  procList.insertAdjacentHTML('beforeend', procStages.map((st, i) => `
+    <div class="proc-step" data-pstep>
+      <div class="proc-dot"></div>
+      <span class="proc-n">0${i+1}</span>
+      <h3>${st}</h3>
+      <p style="margin-top:6px;color:var(--slate)">${procDescs[i]}</p>
+    </div>
+  `).join(''));
+
+  const projectsData = [
+    { t:'JoyVite', status:'MAGALAS product', live:true, p:'Event hosts struggled to track RSVPs, WhatsApp invites and gate check-ins accurately.', s:'End-to-end digital invitation, guest confirmation and live door check-in platform.', m:['Invitations','RSVP','Gate Check-in','Analytics'] },
+    { t:'Bulk SMS', status:'MAGALAS product', live:true, p:'Organisations needed fast targeted messaging to structured contact groups without complex tools.', s:'Group segmentation, scheduled dispatch and instant delivery reporting.', m:['Contacts','Scheduling','Templates','Reports'] },
+    { t:'Seating Management', status:'In development', live:false, p:'Venue teams managed table allocations on static spreadsheets prone to last-minute clashes.', s:'Visual hall floorplans with live guest assignment and status indicators.', m:['Floorplans','Tables','Guest Sync'] },
+    { t:'Website Template Platform', status:'In development', live:false, p:'Teams wanted proven architectural website layouts they could preview and commission rapidly.', s:'Live viewport showcase paired with customisable brand prompts.', m:['Previews','Prompts','Deployment'] }
+  ];
+  const projGrid = document.getElementById('projGrid');
+  projGrid.innerHTML = projectsData.map((p, idx) => `
+    <button type="button" class="proj-card" data-rev data-proj="${idx}">
+      <div class="proj-card__head"><strong style="font-family:'Manrope',sans-serif;font-size:1.3rem">${p.t}</strong><span class="proj-badge${p.live?' proj-badge--live':''}">${p.status}</span></div>
+      <p style="font-size:.9rem;color:var(--slate)">${p.s}</p>
+      <div class="proj-mods">${p.m.map((m)=>`<span>${m}</span>`).join('')}</div>
+    </button>
+  `).join('');
+
+  const whyData = [
+    ['01','Business logic first','Every interface starts with how staff and customers genuinely work.'],
+    ['02','One integrated team','Strategy, design, code and hardware setup under one accountable standard.'],
+    ['03','Clarity over ornamentation','Flat structured hierarchies, readable type and fast performance.'],
+    ['04','Mobile reality in Tanzania','Optimised for real handset widths, variable networks and WhatsApp workflows.'],
+    ['05','Transparent milestones','Clear staging environments and honest status throughout build and delivery.'],
+    ['06','Long-term support','Systems launched properly are maintained and evolved after launch.']
+  ];
+  document.getElementById('whyList').innerHTML = whyData.map(([n, t, d]) => `
+    <div class="why-row" data-rev data-why="${n}">
+      <span class="why-num">${n}</span>
+      <strong style="font-family:'Manrope',sans-serif;font-size:1.15rem">${t}</strong>
+      <p style="color:var(--slate)">${d}</p>
+      <div class="why-line"></div>
+    </div>
+  `).join('');
+
+  /* Drawer for Services (mobile bottom sheet) & Projects (slide-over) */
+  const drawer = document.getElementById('drawer');
+  const closeDrawer = () => drawer.classList.remove('is-open');
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+  srvGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-srv]');
+    if (!b) return;
+    const s = servicesData[+b.dataset.srv];
+    document.getElementById('drawerTag').textContent = `SERVICE · ${s.n}`;
+    document.getElementById('drawerTitle').textContent = s.t;
+    document.getElementById('drawerBody').innerHTML = `<p>${s.d}</p><ul>${s.items.map((x)=>`<li style="padding:8px 0;border-bottom:1px solid var(--line)">${x}</li>`).join('')}</ul><a href="#contact" class="ct-btn" style="display:grid;place-items:center;margin-top:12px" data-el="#contact">Discuss ${s.t} →</a>`;
+    drawer.classList.add('is-open');
+  });
+  projGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-proj]');
+    if (!b) return;
+    const p = projectsData[+b.dataset.proj];
+    document.getElementById('drawerTag').textContent = p.status.toUpperCase();
+    document.getElementById('drawerTitle').textContent = p.t;
+    document.getElementById('drawerBody').innerHTML = `<p><strong>Challenge:</strong> ${p.p}</p><p><strong>Solution:</strong> ${p.s}</p><div class="proj-mods">${p.m.map((m)=>`<span>${m}</span>`).join('')}</div><a href="#contact" class="ct-btn" style="display:grid;place-items:center;margin-top:12px" data-el="#contact">Enquire about ${p.t} →</a>`;
+    drawer.classList.add('is-open');
+  });
+
+  /* Form validation + EN|SW Toggle */
+  document.getElementById('ctForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.website_hp.value) return;
+    const nOk = f.name.value.trim().length > 1;
+    const eOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim());
+    const mOk = f.message.value.trim().length > 4;
+    document.getElementById('errName').classList.toggle('is-on', !nOk);
+    document.getElementById('errEmail').classList.toggle('is-on', !eOk);
+    document.getElementById('errMsg').classList.toggle('is-on', !mOk);
+    if (nOk && eOk && mOk) {
+      document.getElementById('ctSuccess').style.display = 'block';
+      f.reset();
+    }
+  });
+
+  const swDict = {
+    en: { srvEye:'SERVICES', srvHead:'Six divisions. One standard.', indEye:'INDUSTRY SOLUTIONS', indHead:'Built around how teams work.', prcEye:'OUR PROCESS', prcHead:'Six clear stages from brief to support.', wrkEye:'SELECTED PROJECTS', wrkHead:'Products built and running.', whyEye:'WHY MAGALAS', whyHead:'Useful before impressive.', ctEye:'CONTACT', ctHead:"Let's build something that works for your business.", ctSub:'Share your requirement by form, email or WhatsApp. We reply within one working day.' },
+    sw: { srvEye:'HUDUMA ZETU', srvHead:'Vitengo sita. Kiwango kimoja.', indEye:'SULUHISHO KWA SEKTA', indHead:'Teknolojia inayoendana na kazi.', prcEye:'MCHAKATO WETU', prcHead:'Hatua sita za uwazi hadi msaada.', wrkEye:'MIRADI TEULE', wrkHead:'Mifumo iliyojengwa na inafanya kazi.', whyEye:'KWANINI MAGALAS', whyHead:'Kazi kwanza kabla ya mbwembwe.', ctEye:'WASILIANA NASI', ctHead:'Tujenge mfumo unaofanya kazi kwa biashara yako.', ctSub:'Tuma maelezo yako kwa fomu au WhatsApp. Tunajibu ndani ya siku moja ya kazi.' }
+  };
+  let curLang = 'en';
+  document.getElementById('langBtn').addEventListener('click', () => {
+    curLang = curLang === 'en' ? 'sw' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (swDict[curLang][k]) el.textContent = swDict[curLang][k];
+    });
+  });
+
+  /* Desktop Smooth Scrolling & Anchor Jumps */
+  const isFine = window.matchMedia('(pointer: fine)').matches && !reducedMotion;
+  let sy = window.scrollY, ty = window.scrollY, lastWheel = 0;
+  if (isFine) {
+    window.addEventListener('wheel', (e) => {
+      if (drawer.classList.contains('is-open')) return;
+      e.preventDefault();
+      const mult = e.deltaMode === 1 ? 32 : 1;
+      ty = clamp(ty + e.deltaY * mult * 0.75, 0, document.documentElement.scrollHeight - H);
+      window.scrollTo(0, ty);
+      lastWheel = performance.now();
+    }, { passive: false });
+  }
+  document.addEventListener('click', (e) => {
+    const j = e.target.closest('[data-jump]');
+    if (j) {
+      e.preventDefault();
+      const story = document.getElementById('story');
+      ty = story.offsetTop + parseFloat(j.dataset.jump) * (story.offsetHeight - H);
+      window.scrollTo({ top: ty, behavior: reducedMotion ? 'auto' : 'smooth' });
+      return;
+    }
+    const sel = e.target.closest('[data-el]');
+    if (sel) {
+      e.preventDefault();
+      closeDrawer();
+      const tEl = document.querySelector(sel.dataset.el);
+      if (tEl) {
+        ty = tEl.offsetTop;
+        window.scrollTo({ top: ty, behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+    }
+  });
+
+  /* 6. Main Loop: Load + Scroll + Inertia + Canvas + Manifesto + Reveals */
+  const curPoses = Array.from({ length: 12 }, (_, i) => getTargetPose(i, 0, 0));
+  let panelDisp = 0, wordsRevDone = false, procRevDone = false, procStart = 0, panelStart = 0;
+  const procWords = [...procH.querySelectorAll('.w')];
+  const panelWords = [...document.querySelectorAll('#inkPanel .sw')];
+  const procSub = document.getElementById('procSub');
+  const procCta = document.getElementById('procCta');
+  const procBlock = document.getElementById('procBlock');
+  const inkPanel = document.getElementById('inkPanel');
+  const panelInner = document.getElementById('panelInner');
+  const phoneZoom = document.getElementById('phoneZoom');
+  const phone3d = document.getElementById('phone3d');
+  const blackout = document.getElementById('blackout');
+  const storyEl = document.getElementById('story');
+  const manEl = document.getElementById('manifesto');
+  const procListEl = document.getElementById('procList');
+  const procFill = document.getElementById('procFill');
+  const pSteps = [...document.querySelectorAll('[data-pstep]')];
+  const revEls = [...document.querySelectorAll('[data-rev]')];
+  let revStagger = 0;
+
+  let prevNow = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - prevNow) / 1000);
+    prevNow = now;
+    const dtMs = dt * 1000;
+    if (!isFine) {
+      sy = window.scrollY;
+      ty = sy;
+    } else {
+      if (now - lastWheel > 250) ty = window.scrollY;
+      sy += (ty - sy) * (1 - Math.pow(1 - 0.06, dtMs / 16.67));
+    }
+
+    const t = (now - loadStart) / 1000;
+    let sp = clamp((sy - storyEl.offsetTop) / Math.max(1, storyEl.offsetHeight - H), 0, 1);
+    if (isEmbedded && !reducedMotion && !embedUserTookControl) {
+      // Smooth continuous automatic showcase loop inside live preview iframes:
+      // 0..2.2s hold hero fan -> 2.2..16s glide through scatter, pile, wheel & ink 3D phone -> 16..20s glide smoothly back
+      const cycle = t % 20;
+      if (cycle < 2.2) sp = 0;
+      else if (cycle < 15.5) sp = eInOut((cycle - 2.2) / 13.3) * 0.86;
+      else if (cycle < 17.5) sp = 0.86;
+      else sp = (1 - eInOut((cycle - 17.5) / 2.5)) * 0.86;
+      settledIntro = true;
+      const heroEl = document.querySelector('.hero');
+      if (heroEl) heroEl.style.opacity = String(clamp(1 - sp / 0.04, 0, 1));
+    }
+
+    /* Load choreography */
+    if (!reducedMotion) {
+      if (t >= 0.15) {
+        const bOp = clamp((t - 0.15) / 0.2, 0, 1);
+        brandEl.style.opacity = String(1 - Math.pow(1 - bOp, 3));
+      }
+      navAnchors.forEach((a, i) => {
+        const u = clamp((t - (0.2 + i * 0.03)) / 0.22, 0, 1);
+        const e = 1 - Math.pow(1 - u, 3);
+        a.style.opacity = String(e);
+        a.style.transform = `translateY(${(1 - e) * 6}px)`;
+      });
+      const ctaU = clamp((t - 0.23) / 0.19, 0, 1);
+      navCtaEl.style.clipPath = `inset(0 0 0 ${(1 - ctaU) * 100}%)`;
+
+      if (t >= 0.33 && t <= 1.33) {
+        const [fx, fy, fr] = catmull(t);
+        const fade = t <= 1.27 ? 1 : 1 - clamp((t - 1.27) / 0.06, 0, 1);
+        const sc = t <= 1.27 ? 1 : lerp(1, 0.6, (t - 1.27) / 0.06);
+        flyingArm.style.opacity = String(fade);
+        flyingArm.style.transform = `translate(${fx}px, ${fy}px) rotate(${fr}deg) scale(${sc})`;
+      } else {
+        flyingArm.style.opacity = '0';
+      }
+
+      iconEls.forEach((ic, j) => {
+        if (j === 0) {
+          ic.style.opacity = t >= 1.27 ? '1' : '0';
+          ic.style.transform = t >= 1.27 ? 'scale(1)' : 'scale(0.2)';
+        } else {
+          const iu = clamp((t - (1.27 + 0.03 + (j - 1) * 0.07)) / 0.32, 0, 1);
+          const opU = clamp((t - (1.27 + 0.03 + (j - 1) * 0.07)) / 0.12, 0, 1);
+          const sc = iu > 0 ? backOut(1.15)(iu) : 0.2;
+          ic.style.opacity = String(opU);
+          ic.style.transform = `scale(${sc})`;
+        }
+      });
+
+      /* Icon-to-letter morph 1.9s -> ~5.0s */
+      if (t >= 1.9) {
+        const total = charEls.length;
+        const shownCount = Math.min(total, Math.floor((t - 1.9) / 0.14) + 1);
+        charEls.forEach((cObj, ci) => {
+          const stepT = (t - (1.9 + ci * 0.14)) / 0.14;
+          if (stepT <= 0) {
+            cObj.el.style.opacity = '0';
+            cObj.el.style.clipPath = 'inset(0 100% 0 0)';
+          } else {
+            cObj.el.style.opacity = '1';
+            const wipe = clamp((stepT - 0.32) / 0.58, 0, 1);
+            cObj.el.style.clipPath = `inset(0 ${(1 - wipe) * 100}% 0 0)`;
+          }
+        });
+        const lettersLeft = total - shownCount;
+        const iconsKeep = Math.ceil(7 * lettersLeft / 22);
+        const consumed = 7 - iconsKeep;
+        iconEls.forEach((ic, idx) => {
+          if (idx < consumed - 1) {
+            ic.style.display = 'none';
+          } else if (idx === consumed - 1 && iconsKeep < 7) {
+            const ct = clamp(((t - 1.9) % 0.14) / 0.14, 0, 1);
+            if (ct < 0.45) {
+              const p1 = ct / 0.45;
+              ic.style.opacity = '1';
+              ic.style.transform = `scaleY(${lerp(1, 0.16, p1)}) scaleX(${lerp(1, 1.25, p1)}) rotate(${lerp(0, -28, p1)}deg)`;
+              ic.style.filter = `brightness(${lerp(1, 0.3, p1)})`;
+            } else {
+              const p2 = (ct - 0.45) / 0.55;
+              ic.style.opacity = String(1 - p2);
+              ic.style.transform = `scaleY(0.16) scaleX(1.25) rotate(${lerp(-28, -90, p2)}deg)`;
+              ic.style.filter = 'brightness(0)';
+            }
+            if (shownCount >= total) ic.style.display = 'none';
+          }
+        });
+        if (shownCount >= total) {
+          const gapEl = hlInner.querySelector('.icons-gap');
+          if (gapEl) gapEl.style.display = 'none';
+        }
+        const tagU = clamp((t - 5.2) / 0.45, 0, 1);
+        taglineEl.style.opacity = String(tagU);
+        taglineEl.style.transform = `translateY(${(1 - tagU) * 8}px)`;
+        if (t > 1.7) settledIntro = true;
+      }
+    }
+
+    /* Hero fade 1:1 on initial scroll */
+    const hlRect = hlInner.getBoundingClientRect();
+    const fadeStart = navH + 1.9 * hfs;
+    const fadeEnd = navH + 0.55 * hfs;
+    const heroAlpha = clamp((hlRect.top - fadeEnd) / Math.max(1, fadeStart - fadeEnd), 0, 1);
+    hlInner.style.opacity = String(heroAlpha);
+    taglineEl.style.opacity = String(Math.min(heroAlpha, parseFloat(taglineEl.style.opacity || '1')));
+
+    /* Wheel rotation & Card inertia */
+    const wheelP = clamp((sp - 0.41) / 0.16, 0, 1);
+    const wheelRot = -3 * eInOut(wheelP);
+    let maxErr = 0;
+    for (let i = 0; i < 12; i++) {
+      let tgt = getTargetPose(i, sp, wheelRot);
+      if (!settledIntro && sp < 0.004 && i < 6) {
+        const orderPos = cardRiseOrder.indexOf(i);
+        const rt = clamp((t - cardRiseStart[orderPos]) / 0.7, 0, 1);
+        const eo = rt > 0 ? backOut(1.15)(rt) : 0;
+        tgt = [tgt[0], lerp(H + cw * 1.2, tgt[1], eo), lerp(tgt[2] + 8, tgt[2], clamp(rt, 0, 1)), 1, rt > 0 ? 1 : 0];
+        curPoses[i] = tgt;
+      } else if (reducedMotion || sp < 0.002) {
+        curPoses[i] = tgt;
+      } else {
+        const w = 0.055 + (i % 4) * 0.008;
+        const k = 1 - Math.pow(1 - w, dtMs / 16.67);
+        for (let c = 0; c < 5; c++) curPoses[i][c] += (tgt[c] - curPoses[i][c]) * k;
+        maxErr = Math.max(maxErr, Math.abs(tgt[0] - curPoses[i][0]), Math.abs(tgt[1] - curPoses[i][1]), Math.abs(tgt[2] - curPoses[i][2]));
+      }
+      const pArr = curPoses[i];
+      cardEls[i].style.transform = `translate3d(${pArr[0].toFixed(1)}px, ${pArr[1].toFixed(1)}px, 0) rotate(${pArr[2].toFixed(2)}deg) scale(${pArr[3]})`;
+      cardEls[i].style.opacity = String(pArr[4]);
+    }
+
+    /* Process headline reveal */
+    const procOp = sp < 0.05 ? 0 : clamp((sp - 0.05) / 0.025, 0, 1);
+    procBlock.style.opacity = String(sp > 0.25 ? clamp(1 - (sp - 0.25) / 0.06, 0, 1) : procOp);
+    procBlock.classList.toggle('is-active', sp > 0.05 && sp < 0.28);
+    if (sp < 0.05) {
+      procRevDone = false;
+      procWords.forEach((w) => { w.style.opacity = '0'; w.style.transform = 'translateY(.35em)'; w.style.filter = 'blur(6px)'; });
+      procSub.style.opacity = '0'; procCta.style.opacity = '0';
+    } else if (sp > 0.078) {
+      if (!procRevDone) { procRevDone = true; procStart = now; }
+      const elap = (now - procStart) / 1000;
+      procWords.forEach((w, wi) => {
+        const u = clamp((elap - wi * 0.11) / 0.55, 0, 1);
+        w.style.opacity = String(u);
+        w.style.transform = `translateY(${(1 - u) * 0.35}em)`;
+        w.style.filter = `blur(${(1 - u) * 6}px)`;
+      });
+      const subU = clamp((elap - 0.7) / 0.5, 0, 1);
+      procSub.style.opacity = String(subU); procSub.style.transform = `translateY(${(1 - subU) * 8}px)`;
+      const ctaPU = clamp((elap - 0.85) / 0.5, 0, 1);
+      procCta.style.opacity = String(ctaPU); procCta.style.transform = `translateY(${(1 - ctaPU) * 8}px)`;
+    }
+
+    /* Ink panel gated progression */
+    const cardsSettled = wheelP >= 0.995 && maxErr < 3;
+    const panelRaw = sp >= 0.62 && cardsSettled ? clamp((sp - 0.62) / 0.12, 0, 1) : 0;
+    panelDisp += (panelRaw - panelDisp) * (reducedMotion ? 1 : clamp(0.09 * dtMs / 16.67, 0, 1));
+    if (panelDisp > 0.005) {
+      inkPanel.style.opacity = '1';
+      const pe = eInOut(panelDisp);
+      const smallW = mob ? 42 : 17, smallH = mob ? 16 : 20, smallTop = mob ? 44 - 6 : 50 - 12;
+      const top = lerp(smallTop - smallH / 2, 0, pe);
+      const bottom = lerp(100 - (smallTop + smallH / 2), 0, pe);
+      const side = lerp((100 - smallW) / 2, 0, pe);
+      const rad = lerp(14, 0, pe);
+      inkPanel.style.clipPath = `inset(${top.toFixed(2)}% ${side.toFixed(2)}% ${bottom.toFixed(2)}% ${side.toFixed(2)}% round ${rad.toFixed(1)}px)`;
+      panelInner.style.transform = `scale(${lerp(1.18, 1, pe)})`;
+      if (panelDisp > 0.25) limeShown = true;
+      drawTiles(dt);
+
+      const zoomGate = panelDisp < 0.9 ? 0 : clamp((panelDisp - 0.9) / 0.1, 0, 1);
+      const q = sp > 0.88 ? Math.pow(clamp((sp - 0.88) / 0.09, 0, 1), 1.6) * zoomGate : 0;
+      const phoneSc = lerp(0.5, 1, pe);
+      const yaw = sp >= 0.74 ? lerp(-10, 10, clamp((sp - 0.74) / 0.14, 0, 1)) : -10;
+      const bob = Math.sin(now / 1000 * 1.6) * 6;
+      phoneZoom.style.transform = `scale(${(1 + q * q * 28).toFixed(3)})`;
+      phone3d.style.transform = `scale(${phoneSc}) translateY(${bob.toFixed(1)}px) rotateY(${yaw.toFixed(2)}deg)`;
+      blackout.style.opacity = String(clamp((q - 0.45) / 0.4, 0, 1));
+
+      if (pe >= 0.98) {
+        if (!wordsRevDone) { wordsRevDone = true; panelStart = now; }
+        const pel = (now - panelStart) / 1000;
+        const times = [0, .12, .24, .45, .57, .69, .81];
+        panelWords.forEach((sw, i) => {
+          const u = clamp((pel - (times[i] || 0)) / 0.6, 0, 1);
+          sw.style.opacity = String(u);
+          sw.style.transform = `translateY(${(1 - u) * 0.3}em)`;
+          sw.style.filter = `blur(${(1 - u) * 6}px)`;
+        });
+      }
+    } else {
+      inkPanel.style.opacity = '0';
+      blackout.style.opacity = '0';
+    }
+
+    /* Dark nav + Manifesto horizontal scroll */
+    const manRect = manEl.getBoundingClientRect();
+    const insideMan = manRect.top <= navH && manRect.bottom > navH;
+    document.body.classList.toggle('dark-nav', sp > 0.985 || insideMan);
+    if (manEl.offsetHeight > H && !reducedMotion) {
+      const mp = clamp((sy - manEl.offsetTop) / (manEl.offsetHeight - H), 0, 1);
+      const trackW = manTrack.scrollWidth;
+      const tx = lerp(mob ? W * 0.08 : W * 0.06, -(trackW - W * 0.9), mp);
+      manTrack.style.transform = `translate3d(${tx.toFixed(1)}px, -50%, 0)`;
+      if (manRect.top < H * 1.2 && manRect.bottom > -H * 0.2) {
+        const trig = W * (mob ? 0.92 : 0.86);
+        manItems.forEach((it) => {
+          if (it.done) return;
+          if (it.el.getBoundingClientRect().left <= trig) {
+            it.done = true;
+            if (it.type === 'w') {
+              it.el.querySelectorAll('.mc').forEach((mc, ci) => {
+                mc.style.transition = `opacity .5s cubic-bezier(.16,1,.3,1) ${ci*35}ms, transform .5s cubic-bezier(.16,1,.3,1) ${ci*35}ms`;
+                mc.style.opacity = '1';
+                mc.style.transform = 'translateY(0) rotate(0deg)';
+              });
+            } else {
+              it.el.style.transition = 'opacity .35s ease 120ms, transform .5s cubic-bezier(.2,1.35,.4,1) 120ms';
+              it.el.style.opacity = '1';
+              it.el.style.transform = `scale(1) rotate(${it.deg}deg)`;
+            }
+          }
+        });
+      }
+    }
+
+    /* After-story reveals + process vertical fill */
+    revEls.forEach((el) => {
+      if (el.classList.contains('is-in')) return;
+      if (el.getBoundingClientRect().top <= H * 0.85) {
+        el.style.transitionDelay = (revStagger % 4) * 60 + 'ms';
+        revStagger++;
+        el.classList.add('is-in');
+      }
+    });
+    const prR = procListEl.getBoundingClientRect();
+    const prProg = clamp((H * 0.65 - prR.top) / Math.max(1, prR.height), 0, 1);
+    procFill.style.height = (prProg * 100).toFixed(1) + '%';
+    pSteps.forEach((ps) => ps.classList.toggle('is-on', ps.getBoundingClientRect().top < H * 0.62));
+
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', () => { updateScale(); resizeTileCanvas(); });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
