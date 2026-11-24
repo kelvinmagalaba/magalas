@@ -131,8 +131,11 @@ export default function Footer() {
               </li>
               <li>
                 <a href={whatsappLink()} target="_blank" rel="noopener">
-                  WhatsApp →
+                  WhatsApp ({CONTACT.phoneDisplay}) →
                 </a>
+              </li>
+              <li>
+                <a href={`tel:+${CONTACT.whatsapp}`}>Call ({CONTACT.phoneDisplay})</a>
               </li>
               <li>
                 <a href={`mailto:${CONTACT.email}`}>Email ({CONTACT.email})</a>

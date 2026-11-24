@@ -61,9 +61,9 @@ export const SITE_CONFIG = {
   // Configurable contact channels — update via env vars before production launch
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@magalas.co.tz",
   isEmailPlaceholder: !process.env.NEXT_PUBLIC_CONTACT_EMAIL,
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "255700000000",
-  phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || "+255 700 000 000",
-  isPhonePlaceholder: !process.env.NEXT_PUBLIC_PHONE_DISPLAY,
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "255650469749",
+  phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || "+255 650 469 749",
+  isPhonePlaceholder: false,
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
   defaultWhatsAppMessage:
     "Hello MAGALAS, I found your website and would like to discuss a project.",
