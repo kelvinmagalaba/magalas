@@ -2098,7 +2098,1318 @@ Build a single-file, one-screen **landing hero for a short-form video creator ma
 - Each card plays a different clip in motion, and the edge cards are taller and lean like the inside of a cylinder.
 - **Content:** no real brand logos.`;
 
+export const SOLENE_PRODUCT_MODAL_PROMPT = `# SOLÈNE — Luxury Botanical Product Modal, Hover-Lifting Key Benefits & Professional Add to Cart
+
+Build a single-file, responsive luxury botanical skincare storefront and interactive product quick-view modal called **SOLÈNE** using plain HTML, CSS, and vanilla JavaScript (no frameworks, no build step).
+
+## 1. Visual System & Typography
+- **Fonts (Google Fonts):** \`Cormorant Garamond\` (500/600 italic & regular for display headings and wordmark), \`Plus Jakarta Sans\` (500/600/700 for buttons, prices, badges and benefit titles), \`Inter\` (400/500/600 for body copy).
+- **Palette:**
+  - Page Alabaster: \`#F7F4EE\`
+  - Card Surface: \`#FDFBF7\`
+  - Espresso Ink: \`#1C1917\`
+  - Muted Stone: \`#6E675F\`
+  - Botanical Sage Accent: \`#244035\` (hover \`#193027\`)
+  - Soft Sage Hover Surface: \`#E9F0E6\`
+  - Gilded Amber Badge: \`#C49356\`
+  - Hairline: \`rgba(28, 25, 23, 0.11)\`
+
+## 2. Storefront Shelf & Sticky Navbar
+- Sticky blurred navbar (\`height: 68px\`) with \`SOLÈNE\` tracked serif wordmark, navigation links (\`Formulas\`, \`Ritual\`, \`Botanicals\`, \`Journal\`), and a dark pill **Bag** button with an amber live item count badge.
+- Three curated small-batch products in a responsive 3-column grid (1-column on \`<= 860px\`):
+  1. **No. 01 Cellular Dew Serum** ($88 · 30 ml / $128 · 50 ml)
+  2. **No. 02 Bakuchiol Night Elixir** ($112 · 30 ml / $156 · 50 ml)
+  3. **No. 03 Mineral Barrier Balm** ($74 · 50 ml / $118 · 100 ml)
+- Each card includes a handcrafted layered CSS glass apothecary bottle illustration, an **Inspect Formula** button (opens the Product Modal), and a **+ Bag** quick-add button.
+
+## 3. Product Modal & Hover-Lifting "Key Benefits" List
+- Centered 2-column modal (\`max-width: 940px\`, \`border-radius: 24px\`, blurred backdrop) displaying the large glass bottle, 5-star review pill, batch code, volume selector pills (live price update), and a 2×2 **Key Benefits** grid.
+- **Key Benefits Hover Interaction:**
+  - Apply a subtle scaling hover effect to every \`Key Benefits\` list item (\`.benefit-item\`) so each item smoothly lifts and shifts colour on hover or keyboard focus:
+  - Rest state: \`background: #F7F4EE\`, \`border: 1px solid rgba(28,25,23,0.11)\`, \`transform: translateY(0) scale(1)\`.
+  - Hover / Focus state (\`280ms cubic-bezier(0.22, 1, 0.36, 1)\`): \`transform: translateY(-4px) scale(1.024)\`, \`background-color: #E9F0E6\`, \`border-color: #244035\`, \`color: #244035\`, \`box-shadow: 0 12px 24px rgba(36, 64, 53, 0.12)\`.
+  - Inside each item, the 30×30 linear icon badge smoothly fills botanical sage (\`#244035\`) with ivory stroke and scales \`1.08\`, while the secondary line deepens to \`#2E4C40\`.
+
+## 4. Professional Add to Cart Flow & Slide-In Cart Drawer
+- **Modal Cart Bar:** Pill quantity stepper (\`− / + \`, 1–9) beside a full-width primary **Add to Bag — $XX.XX** button.
+- **Multi-Stage Feedback:**
+  1. Clicking switches the button into a \`520ms\` spinner state (\`Adding to bag…\`).
+  2. Launches a parabolic flying product dot arc from the button to the navbar Bag icon (\`640ms\`).
+  3. Button shifts to botanical confirmation (\`✓ Added to Bag\`), the navbar badge pops (\`scale 1 -> 1.42 -> 1\`), and a floating bottom toast offers 1-click **View Bag →**.
+- **Slide-In Cart Drawer:** Right-anchored \`420px\` drawer with a live **Complimentary Express Shipping** progress meter ($100 threshold), item rows with mini bottle thumbnails, volume labels, inline \`− / +\` steppers, remove controls, live shipping/subtotal calculation, and a **Proceed to Checkout** reservation state.`;
+
+export const TARGO_HERO_PROMPT = `# Prompt: Recreate the Targo hero + about sections
+
+Build a single-page site with exactly two sections. Font: **Quantico** (Google Fonts, weights 400 + 700), fallback 'Arial Narrow', sans-serif. Accent color: **#15BCDF** (hover #3fd0ef, border #0fa3c2). Page/body background: **#F2F1F0**. Text colors: headings #2b3033, nav links #3a3a3a, body gray #6b6f72. All headings uppercase, letter-spacing 0.01em, line-height 0.98.
+
+## Section 1 — Hero (min-height: 100svh, background #F2F1F0, overflow hidden)
+
+**Background video** (absolutely positioned, pointer-events none, no crop — objectFit: contain, height auto):
+\`https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260823_050407_500d0339-ab28-41c1-9688-132a74a3b5aa.mp4\`
+- Desktop: top 0, right -20%, width 99%.
+- Mobile (≤700px): top 0, left -12%, width 119%.
+- Attributes: autoplay, muted, loop, playsinline, preload auto. Robustness: retry \`video.play()\` every 1s and on first document click/touchstart (always set muted before play, swallow rejections).
+- Desktop only: a scrim overlay on the left 70% of the section, \`linear-gradient(90deg, #F2F1F0 0%, #F2F1F0 55%, rgba(242,241,240,0.85) 78%, rgba(242,241,240,0) 100%)\`, no scrim on mobile.
+
+**Navbar** (relative, flex, wrap, gap clamp(20px,5vw,56px), padding clamp(20px,3vw,38px) clamp(20px,4vw,48px) 0):
+- Logo: 38px dark (#111) circle containing a white 20×8px ellipse rotated -25°, next to lowercase word "targo" (font-size clamp(22px,5vw,30px), weight 400, color #111, letter-spacing -0.5px).
+- Links HOME / ABOUT / CONTACT US: bold 700, font-size clamp(12px,2.4vw,15px), letter-spacing 0.06em, color #3a3a3a, nowrap, gap 34px. Hidden on mobile.
+- Right-aligned "Contact us" button (desktop only): transparent, **no border**, white text, uppercase, letter-spacing 0.14em, padding 14px 26px, chamfered corners via \`clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))\`, with a white stroked mail-envelope SVG icon (17×13, stroke-width 1.4). Hover: background rgba(255,255,255,0.14).
+- Mobile: hamburger button (3 white 22×2px bars, gap 5px) replacing links + contact button; tapping toggles a stacked menu of the 3 links (dark #1a1c1e, bold, gap 18px).
+
+**Headline** (h1, 6 staircase lines, uppercase, weight 700):
+\`\`\`
+SCALING
+THE
+PLATFORM
+        FOR
+        YOUR
+        BUSINESS   ← this line in #15BCDF
+\`\`\`
+Last three lines indented by \`min(238px, 28vw)\`.
+- Desktop: padding \`min(clamp(40px,9vw,120px),9vh) 20px min(clamp(24px,4vw,44px),5vh) clamp(20px,9vw,118px)\`; font-size \`min(clamp(34px,7.6vw,80px), 9.2vh)\` (vh caps keep headline + button inside 100vh on short monitors).
+- Mobile: margin-top 360px (text sits below the video), padding \`0 20px 28px 20px\`, font-size \`clamp(34px,10vw,56px)\`.
+
+**CTA button** "GET STARTED" under the headline, left edge aligned with the FOR/YOUR/BUSINESS indent (left padding \`calc(clamp(20px,9vw,118px) + min(238px,28vw))\`, bottom padding \`min(clamp(36px,6vw,80px),7vh)\`). Style: background #15BCDF, border 1px solid #0fa3c2, dark text #1a1c1e, uppercase, weight 700, letter-spacing 0.14em, padding 18px 34px, font-size clamp(13px,2.2vw,16px), chamfered corners \`clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))\`, glow \`box-shadow: 0 0 0 1px rgba(21,188,223,0.35), 0 10px 30px -12px rgba(15,163,194,0.6)\`, trailing 22×1px dark line. Hover: background #3fd0ef, stronger glow.
+
+## Section 2 — About (flex, wrap, align center, gap 40px)
+
+Background: \`linear-gradient(180deg, #F2F1F0 0%, #F7F6F8 18%, #F7F6F8 100%)\` (smooth handoff from hero). Padding: \`clamp(60px,10vw,140px) 0 clamp(30px,5vw,70px) clamp(20px,9vw,118px)\` — **no right padding** so the media touches the right screen edge.
+
+**Left column** (flex 1 1 420px, min-width 300px):
+- h2, two staircase lines: "ABOUT" then "BUSINESS" in #15BCDF indented by \`min(160px,18vw)\`. Font-size clamp(34px,6.5vw,72px), weight 700, uppercase.
+- Paragraph (max-width 520px, margin 32px 0 0 min(160px,18vw), font-size clamp(14px,1.6vw,17px), line-height 1.7, color #6b6f72), text verbatim:
+  "Targo builds the testing infrastructure modern teams rely on. From automated pipelines to full-scale QA audits, we make sure your software ships fast and breaks nothing. Hundreds of releases, zero surprises."
+- "LEARN MORE" button, identical style to the hero CTA, margin 36px 0 0 min(160px,18vw).
+
+**Right column** (flex 1 1 360px, min-width 280px, justify-content flex-end, position relative):
+- Video, width 100%, max-width 644px, height auto, flush to the right edge:
+  \`https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260823_063501_2e2c8971-de1e-473a-8611-a0c9ae7ee186.mp4\`
+  Same attributes + autoplay-retry logic as the hero video.
+- Overlay rectangle exactly covering the video (absolute, top 0, right 0, width 100%, max-width 644px, height 100%): background **#15BCDF** with \`mix-blend-mode: hue\`, pointer-events none, z-index 1 (tints the video cyan).
+
+## Global
+- \`body { margin: 0; background: #F2F1F0; }\`; links: color #3a3a3a, no underline, hover #000.
+- Mobile breakpoint: 700px (JS-driven via window.innerWidth + resize listener, or media queries).
+- No other sections, no footer.`;
+
+export const VAULT_PASSWORD_HERO_PROMPT = `Build a password manager landing page hero section using React, TypeScript, Tailwind CSS, Framer Motion, and Lucide React icons. Here is every specification:
+
+---
+
+### Fonts
+
+- **Heading font:** "Helvetica Now Display Bold" -- load via this stylesheet in \`index.html\`:
+  \`\`\`
+  <link href="https://db.onlinewebfonts.com/c/04e6981992c0e2e7642af2074ebe3901?family=Helvetica+Now+Display+Bold" rel="stylesheet">
+  \`\`\`
+- **Body font:** "Inter" (weights 300-900) -- load via Google Fonts in \`index.css\`:
+  \`\`\`
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  \`\`\`
+
+### CSS Variables (defined in \`:root\` in \`index.css\`)
+
+\`\`\`
+--font-heading: 'Helvetica Now Display Bold', sans-serif;
+--font-body: 'Inter', sans-serif;
+--color-text: #192837;
+--color-accent: #7342E2;
+--color-login-bg: #F2F2EE;
+\`\`\`
+
+Global reset: \`* { box-sizing: border-box; }\`, body uses \`var(--font-body)\`, \`var(--color-text)\`, margin/padding 0.
+
+---
+
+### Background
+
+Full-viewport looping background video, absolutely positioned, covering the entire page with \`object-cover\`. URL:
+
+\`\`\`
+https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260606_131516_eca35265-ea66-4fbd-8d52-22aae6e1a503.mp4
+\`\`\`
+
+Attributes: \`autoPlay\`, \`muted\`, \`loop\`, \`playsInline\`. Classes: \`absolute inset-0 z-0 w-full h-full object-cover\`.
+
+---
+
+### Logo (inline SVG component)
+
+A custom geometric SVG logo, 32x32, viewBox \`0 0 256 256\`, fill \`#192837\`:
+
+\`\`\`
+M 64 128 L 64.5 128 L 32 95 L 0 64 L 0 0 L 64 0 L 128 64 L 128 64.5 L 161 32 L 192 0 L 256 0 L 256 64 L 192 128 L 128 128 L 128 192 L 96 223 L 63.5 256 L 0 256 L 0 192 Z M 256 192 L 224 223 L 191.5 256 L 128 256 L 128 192 L 192 128 L 256 128 Z
+\`\`\`
+
+---
+
+### Navbar
+
+- Max-width \`1280px\`, centered with \`margin: 0 auto\`.
+- Padding: \`px-5 sm:px-8 py-4 sm:py-5\`.
+- \`relative z-10\`, flexbox with \`justify-between\`, \`items-center\`.
+- **Left:** Logo component.
+- **Center (desktop, hidden on mobile \`md:flex\`):** 5 nav links -- "Vault", "Plans", "Install", "News", "Help". Each is \`text-sm font-medium\`, color \`var(--color-text)\`, \`transition-opacity hover:opacity-70\`, gap-8.
+- **Right (desktop, hidden on mobile \`md:flex\`):** Two pill buttons with \`gap-3\`:
+  - "Start For Free": background \`#7342E2\`, white text, \`text-sm font-semibold px-5 py-2.5 rounded-full\`, hover shadow, active scale-95.
+  - "Sign In": background \`#F2F2EE\`, text \`var(--color-text)\`, same sizing/rounding.
+- **Mobile (\`md:hidden\`):** Hamburger button using Lucide \`Menu\` icon (24px). Toggles to \`X\` icon when open.
+
+---
+
+### Mobile Menu (slide-in sheet)
+
+Uses Framer Motion \`AnimatePresence\`. Two layers:
+
+1. **Backdrop:** Fixed overlay, \`rgba(25,40,55,0.35)\` background, \`backdrop-blur(4px)\`. Fades in/out over 0.3s. Clicking dismisses the menu.
+
+2. **Sheet:** Fixed, right-aligned, \`width: min(88vw, 360px)\`, \`height: 100dvh\`, background \`#CFC8C5\`, box-shadow \`-12px 0 48px rgba(25,40,55,0.18)\`. Slides in from right with custom cubic bezier \`[0.22, 1, 0.36, 1]\` over 0.45s; exits with \`[0.55, 0, 1, 0.45]\` over 0.35s.
+
+   Contents:
+   - **Header:** Logo + circular close button (40x40, background \`rgba(25,40,55,0.1)\`, X icon 20px), with \`whileTap={{ scale: 0.9 }}\`.
+   - **Divider:** 1px line, \`rgba(25,40,55,0.12)\`, margin \`0 24px\`.
+   - **Nav links:** Each link staggers in from right (x: 24 to 0, delay \`0.18 + i * 0.07\`, duration 0.4s). Font size \`1.1rem\`, rounded-xl, hover \`bg-black/10\`.
+   - **CTA buttons:** Same "Start For Free" (\`#7342E2\`) and "Sign In" (\`#F2F2EE\`) as desktop, full-width, \`py-3.5 rounded-full\`, font size \`0.95rem\`.
+
+---
+
+### Hero Content
+
+- Centered container, max-width \`1280px\`, \`relative z-10\`.
+- Padding top: \`clamp(40px, 8vw, 72px)\`, bottom \`48px\`.
+- Inner content wrapper: max-width \`660px\`, centered.
+
+**Heading (\`<h1>\`):**
+- Font: \`var(--font-heading)\`.
+- Size: \`clamp(1.65rem, 5vw, 3rem)\`.
+- Line-height: \`1.05\`, letter-spacing: \`-0.01em\`.
+- Color: \`var(--color-text)\`.
+- Text-align: center.
+- Two lines:
+  - Line 1 (nowrap): \`Lock\` [Zap icon 24px] \`Down Your\` [LockKeyhole icon 24px] \`Passwords\`
+  - Line 2: \`with Ironclad Security\` [Fingerprint icon 24px]
+- All inline icons: color \`#192837\`, \`display: inline\`, \`verticalAlign: middle\`, \`position: relative\`, \`top: -2px\`, margin \`0 4px\` (Fingerprint has \`marginLeft: 6px\` only).
+- Animates: fade-up from \`y: 28\`, \`opacity: 0\`, duration 0.6s, ease \`[0.22, 1, 0.36, 1]\`, delay \`0 * 0.15\`.
+
+**Subtext (\`<p>\`):**
+- Font: \`var(--font-body)\`.
+- Size: \`clamp(0.9rem, 2.5vw, 1.1rem)\`.
+- Color: \`var(--color-text)\` at \`opacity: 0.8\`.
+- Max-width: \`560px\`, line-height \`1.65\`, text-align center.
+- Copy: "Zero stress, total control. Unbreakable storage, one-tap access, and pro-grade tools for your non-stop world."
+- Animates: same fade-up, delay \`1 * 0.15\`.
+
+**CTA Button:**
+- Pill button (\`borderRadius: 50px\`), background \`#7342E2\`, white text.
+- Size: \`clamp(0.9rem, 2vw, 1rem)\`, padding \`17px 24px\`, min-width \`210px\`.
+- Box-shadow: \`0 4px 24px rgba(115,66,226,0.28)\`.
+- Flexbox with \`justify-between\`, gap \`32px\`.
+- Label: "Get It Free" with \`ArrowRightCircle\` icon (20px) on right.
+- Hover: \`scale: 1.04, brightness(1.1)\`. Tap: \`scale: 0.96\`.
+- Animates: same fade-up, delay \`2 * 0.15\`.
+
+---
+
+### Animation System (Framer Motion variants)
+
+All hero elements use a shared \`fadeUp\` variant:
+\`\`\`
+hidden: { opacity: 0, y: 28 }
+visible: (i) => ({ opacity: 1, y: 0, transition: { delay: i * 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] } })
+\`\`\`
+
+---
+
+### Dependencies
+
+- \`react\`, \`react-dom\` (v18)
+- \`framer-motion\`
+- \`lucide-react\` (icons: ArrowRightCircle, Zap, LockKeyhole, Fingerprint, Menu, X)
+- Tailwind CSS 3 with default config, no custom theme extensions
+- Vite + TypeScript`;
+
+export const NOA_SEA_RING_PROMPT = `# Noa Ellsworth — Sea Ring Portfolio: exact recreation prompt
+
+Build a two-view, single-file portfolio site (one \`index.html\`, vanilla HTML/CSS/JS, no frameworks, no build step) for a fictional product engineer called **Noa Ellsworth**. View one, **Home**, is a full-screen stage: a serif sentence and three stats across the top, and below it a large rounded panel showing a looping video of a sunlit turquoise sea with white flowers, inside which a 3D cylindrical ring of 16 landscape website-preview video cards surrounds the viewer and spins with the wheel, drag and touch. View two, **Build**, is a rounded panel with the same sea video behind a centred two-line headline and a fill-in-the-blanks project brief card. A full-screen loader opens the site: the name "Noa." rises letter by letter, a percentage odometer counts up while the card posters load, the cards assemble into a small tilted ring, then the ring expands to wrap the viewer while the loader fades, the panel's clip closes to its rounded frame and "Noa." flies into the nav wordmark. Every value below is taken from the shipped source; reproduce it exactly.
+
+---
+
+## 1. Media (all remote, use these exact URLs)
+
+Image proxy wrapper used for every still image: \`https://images.higgs.ai/?default=1&output=webp&url=<URL-encoded source>&w=<width>&q=85\`.
+
+Base for generated media: \`https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/\` (call it CF). Base for preview videos: \`https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/\` (call it R2).
+
+| Asset | Source | Used as |
+|---|---|---|
+| Sea plate (still) | CF + \`hf_20261111_224417_17e8d78c-9384-4a50-93b4-92510f1957db.png\` (2688×1520, 16:9), through the proxy at w=2048 | Poster/fallback image of the scene on both views |
+| Sea loop video | CF + \`hf_20261111_232613_bf108dd9-dc98-4729-9163-748475f20b61.mp4\` (1276×720, h264, 24 fps, 5.04 s, no audio; Kling 3 loop: waves rolling, sun glitter flickering, white flowers swaying; first frame = last frame) | Scene video on both views, played over the still |
+
+The 16 ring cards, in this exact order (slot data). Poster = CF + \`<poster id>.png\` through the proxy at w=720. Video = R2 + path. Link = \`https://motionsites.ai/?prompt=<slug>\`. Ratio = native video width ÷ height.
+
+| # | Title | Slug | Video path | Poster id | Native size | World |
+|---|---|---|---|---|---|---|
+| 01 | Look Circle | look-circle | aaaf/look-circle-hero.mp4 | hf_20261111_034848_928e6733-ce60-48f4-9a65-14dc76a1d74b | 1600×900 | brand |
+| 02 | Video Studio | video-studio | aaaf/kolibrie-landing.mp4 | hf_20261110_232427_5e9a291a-5c3e-4f0e-9506-06fedc0020f4 | 1440×810 | build |
+| 03 | Balloon Drop | balloon-drop | aaaf/balloon-drop-hero-edge.mp4 | hf_20261109_030427_0961b20a-ba6b-4094-8ea2-de5916dfa0b3 | 1600×900 | brand |
+| 04 | Fox Couture | fox-couture | aaaf/fox-couture-hero.mp4 | hf_20261107_154307_13b28214-7ca8-4b2a-b8aa-a2f84e7cfcec | 1440×900 | brand |
+| 05 | Laptop Portfolio | laptop-portfolio | aaaf/laptop-portfolio.mp4 | hf_20261111_030305_aa366bc0-85e3-4f61-82c1-cbf8ae8217a3 | 1440×810 | build |
+| 06 | Ink Portfolio | ink-portfolio | aaaf/ink-portfolio.mp4 | hf_20261111_001348_8bc89068-e31a-4ccf-a6cb-893ff11c134f | 1440×810 | build |
+| 07 | Clothing Rail | clothing-rail | aaaf/clothing-rail-hero.mp4 | hf_20261108_064619_5aab2bf3-3e14-41b3-9421-250f3c9eac47 | 1500×1000 | brand |
+| 08 | Spin Product | spin-product | aaaf/spin-product-hero.mp4 | hf_20261107_113531_66f5b631-47f4-45da-8094-29dc04544d61 | 1500×1000 | brand |
+| 09 | Sphere Gallery | sphere-gallery | aaaf/sphere-gallery.mp4 | hf_20261111_011719_6594eb98-1eff-4903-9888-f4617764070d | 1440×810 | learn |
+| 10 | Video Editor | video-editor | aaaf/glaze-motion.mp4 | hf_20261110_223913_74dc89fd-5948-4da9-8749-3bcd3f40fd8d | 1440×810 | build |
+| 11 | Card Story | card-story | aaaf/kinestra-card-story-v2.mp4 | hf_20261108_020030_b8d50a01-c927-44a4-ad51-ab48c283c9d5 | 1440×900 | learn |
+| 12 | Year Recap | year-recap | aaaf/halftone-recap.mp4 | hf_20261107_001441_a517a376-cfaa-415e-95d8-ea8b61c1727c | 1440×900 | learn |
+| 13 | Future Fashion | future-fashion | aaaf/orbe-future-mode.mp4 | hf_20261106_084953_1d74b316-6fa3-4558-a532-462e7ae8d559 | 1440×900 | brand |
+| 14 | VHS Archive | vhs-archive | aaaf/vhs-arc-hero.mp4 | hf_20261105_045553_51e4ba42-a8a4-4702-ad5f-18c0e2a5ba85 | 1600×900 | learn |
+| 15 | Moss Island | moss-island | aaaf/mossline-hero.mp4 | hf_20261106_032528_99eb9a00-a553-40b6-8b97-017e918971c6 | 1600×900 | build |
+| 16 | Outfit Carousel | outfit-carousel | aaaf/try-the-look-hero.mp4 | hf_20261105_051536_4f458170-47a1-440e-a08c-8ed434394ce8 | 1600×900 | brand |
+
+The three "worlds" (one per sentence choice) and their colours:
+
+| World | Label | Colour (\`--world\`) | Text on it (\`--on\`) | Preview blurb |
+|---|---|---|---|---|
+| build | BUILD | #3AA8D0 | #04121A | Software for startups, from first sketch to a shipped product. |
+| brand | BRAND | #EEF4F6 | #0A0E11 | Showreels and launch sites for labels that want to move. |
+| learn | LEARN | #9ED8E4 | #0E2A3B | Free toolkits and breakdowns for learners, one site at a time. |
+| ai (4th choice) | NOA'S ASSISTANT | marker #9ED8E4 with #0A0E11 text; preview card #05090C | white | Answers about projects, rates and timelines, in Noa's own words. |
+
+## 2. Fonts
+
+Load from Google Fonts or self-host the latin woff2 files (the shipped standalone embeds them as base64):
+
+- **Newsreader**, variable, weight axis 300–500, normal style (\`https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK4397yjA.woff2\`). Serif for the wordmark, the sentence, stats numbers, card titles, preview text, headline, brief sentence and logos.
+- **Geist Mono**, variable 100–900 (\`https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2\`). Nav links, labels, kickers, loader caption and odometer, card chips, send button.
+- **Geist**, variable 100–900 (\`https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2\`). Body default and small preview paragraph.
+
+All with \`font-display: swap\`. Stacks: serif = "Newsreader", Georgia, serif; mono = "Geist Mono", ui-monospace, monospace; sans = "Geist", system-ui, sans-serif.
+
+## 3. Head and tokens
+
+- Title: \`Noa Ellsworth | Product engineer, site builder, creator\`. Meta description: "Noa Ellsworth builds software for startups, showreels for labels and free toolkits for learners. A ring of recent motion sites floating over a sunlit sea." Viewport \`width=device-width, initial-scale=1\`.
+- Favicon: inline SVG data URI, 32×32 rounded square (rx 8) filled #0A0E11 with a Georgia "N." 17px in #EEF4F6 centred at y 22.
+- **Dark mode.** \`html { color-scheme: dark }\`. Colour tokens: paper (page background) #0A0E11, paper-deep #111920, surface #141C22, ink (main text) #EEF4F6, ink-soft #9FB4BF, ink-muted #647C8A, line rgba(238,244,246,.14), accent (underlines, focus, links; "clay" token) #3AA8D0, button blue ("btn" token) #1E86AC (hover #2597C0), aqua ("sage" token) #9ED8E4, night #05090C, on-sky text #0E2A3B (used only where text sits directly on the bright sky image). The sea image and video are unchanged; only the UI around them is dark.
+- Main ease: cubic-bezier(.22,1,.36,1).
+- Grain: an inline SVG data URI, 160×160, \`feTurbulence type=fractalNoise baseFrequency=.9 numOctaves=3 stitchTiles=stitch\` on a full rect. Used twice: a fixed full-page overlay (\`body::before\`, inset −50%, opacity .045, blend mode screen, z 200, no pointer events) and inside each scene layer (see 6).
+- Page: background paper, text ink, Geist, antialiased. \`html, body { overflow-x: clip; max-width: 100% }\` so nothing can ever create a horizontal scrollbar. While the Home view is shown the body is \`overflow: hidden; overscroll-behavior: none; height: 100svh\` (the wheel spins the ring instead of scrolling).
+
+## 4. Scaling system
+
+One design unit: \`--u = min(100vw, 160svh) / 1440\` (a 1440×900 frame). Every desktop measurement below is "N u" = N × --u. At ≤820 px the unit becomes \`100vw / 390\` and the phone rules in section 9 apply.
+
+## 5. Nav (both views)
+
+A 92u-tall flex row, space-between, padding 0 46u 0 45u, z 50.
+
+- Left: the wordmark link "Noa Ellsworth." (href #home, goes to Home). Newsreader 40u, letter-spacing −0.02em, line-height 1. It is two inline-block spans: "Noa" (class wmFirst, the fly-in target) and "&nbsp;Ellsworth." (fades in).
+- Right: "HOME / BUILD". Geist Mono 13u, letter-spacing .1em, uppercase, ink-soft, gap 10u between items; the "/" is ink-muted. Each link has 3px bottom padding and a 1.5px accent underline (scaleX 0 → 1 from the left, .5s main ease) shown on hover and on the current page (aria-current="page"), which is also ink coloured. Home is current on load.
+- During the intro, everything except "Noa" is at opacity 0 and fades in over .9s when the intro ends; "Noa" is hidden until the flying loader name lands on it.
+
+## 6. Home view (desktop 1440×900)
+
+The stage is a flex column, height 100svh − 92u.
+
+**6a. Top row.** Grid with columns \`1fr auto\`, column gap 40u, padding 8u 46u 26u 45u, z 4.
+
+- Sentence (left): Newsreader 400, 45u, line-height 50u, letter-spacing −0.005em, max-width 800u, three lines with forced breaks: "I craft products for **startups**⁰¹," / "showreels for **labels**⁰² and free toolkits" / "for **learners**⁰³. Or just **chat with Noa**⁰⁴." Each plain word is wrapped in a word mask (inline-block, overflow hidden, 0.08em bottom padding offset by −0.08em margin) whose inner span starts at translateY(110%). The four bold items are "choices": inline, nowrap links (startups → Build view; the others stay on Home), each containing a marker (absolute, inset .1em −.12em −.02em, background = its world colour, scaleX 0 from the left), the masked words, an underline bar (absolute, bottom .02em, height max(2px, .05em), accent colour, scaleX 0 from the left), and a superscript number 01–04 (Newsreader, max(10px, .34em), vertical-align top, nudged up .05em, ink). Punctuation directly after a choice (",", ".") is placed inside that choice so it can never wrap to the start of the next line. Each word gets a stagger delay of 0.05 s + 0.035 s × its index across the whole sentence; underlines and superscripts reuse the index at that point.
+- Stats (right): a definition list with a 1px line on its left and 39u left padding; three columns, each with 28u side padding (none on the outer edges) and 1px lines between them. Each column is number above label: number Newsreader 38u, line-height 1, letter-spacing −0.02em, tabular figures; label Geist Mono 12u, letter-spacing .14em, uppercase, ink-soft, 14u gap. Values: **11.4M+** PLAYS, **38.2K** COMMUNITY, **24.9K** MEMBERS. Each column starts at opacity 0 and translateY(14px) and fades up over .9 s main ease with delays .35 s, .45 s, .55 s.
+
+**6b. World frame (the rounded scene panel).** Fills the rest of the stage: flex 1, margin 0 16u 22u, border-radius 22u, clip-path inset(0 round 22u), background paper-deep, isolation isolate. On a 1440×900 screen it runs from about y 255 to y 878. The clip-path animates over 1.1 s cubic-bezier(.5,0,.1,1). During the intro it carries an "open" state whose clip-path is a negative inset reaching the viewport edges (top/left/right/bottom distances measured in JS and set as --ft/--fl/--fr/--fb), with no rounding, so the forming ring is never clipped; at reveal the open state is removed and the clip shrinks to the rounded frame. While entering it has z 101 and a transparent background; once not open it is overflow hidden. Layers inside, back to front:
+
+1. Scene layer (z 0, inset −4%, so it can drift with the pointer): the sea still (object-fit cover, object-position 50% 62%) and over it the sea loop video (same fit and position, muted, loop, playsinline, preload none, opacity 0 → 1 over .8 s once it fires "playing"). A grain overlay sits on top (inset −4%, opacity .07, a 0.9 s steps(5) jitter loop through translate (0,0) → (−3%,2%) → (2%,−3%) → (−1%,−2%) → (3%,1%) → (0,0)).
+2. Back petals (z 1).
+3. The ring wall (z 2), see 6c.
+4. Mist layer (z 3): left/right −6%, bottom −4%, height 46%, two white radial gradients (60%×70% at 18% 100%, rgba(250,252,253,.78) fading by 70%; 55%×60% at 82% 100%, rgba(250,252,253,.7) by 72%) plus a linear gradient to top from rgba(246,250,251,.55) to transparent at 75%. It starts at opacity 0 and translateY(18%) and rises to opacity .92 over 1.6 s (opacity over .9 s) at reveal.
+5. Front petals (z 3) and light motes (z 4).
+
+The scene layers (sky, mist, both petal layers, motes) stay at opacity 0 until reveal and then fade in over .9 s.
+
+**Petals** (same data as the reference): leaf-shaped spans (border-radius 80% 0, height = 0.62 × width, opacity .85, shadow 0 1px 3px rgba(14,42,59,.18)), colours alternating white #FFFFFF and pale aqua #D6EEF3. Each item is [left %, top %, width px, duration s, delay s, layer]: back layer — [4,14,9,29,0], [14,4,7,34,−12], [24,26,8,31,−21], [36,10,6,37,−5], [46,30,9,27,−16], [56,6,7,33,−27], [66,20,8,30,−9], [76,2,6,36,−24], [86,24,9,28,−3], [94,12,7,35,−18], [30,44,6,39,−31], [60,40,7,32,−13]; front layer — [10,50,14,23,−6], [40,62,12,26,−19], [70,56,16,21,−11], [88,46,13,24,−2], [52,70,11,28,−23]. Colours by list position: white, aqua, white, aqua… (the original alternation: back items 1,3,5,7,9,11 white, 2,4,6,8,10,12 aqua; front items aqua, white, white, aqua, aqua). Every third petal (index % 3 = 0 within its layer) uses the mirrored keyframes. Drift keyframes (linear, infinite): 0% opacity 0, translate(−6vw,−12vh) rotate 0; 8% opacity .85; 50% translate(14vw,18vh) rotate 260deg; 92% opacity .85; 100% opacity 0, translate(34vw,46vh) rotate 540deg. Mirrored: 0% (6vw,−12vh); 50% (−12vw,16vh) rotate −240deg; 100% (−28vw,44vh) rotate −500deg.
+
+**Motes**: 14 round glows (radial-gradient white f2 → #bfeaf3 at 45% → transparent at 70%), items [left %, top %, size px, duration s, delay s]: [8,62,10,14,−2], [18,40,6,18,−9], [27,70,14,16,−5], [36,52,8,20,−13], [44,30,5,17,−3], [53,66,12,15,−11], [61,44,7,19,−7], [69,74,16,14,−1], [77,36,6,21,−15], [85,58,11,16,−8], [92,46,7,18,−4], [13,82,9,22,−17], [48,84,13,17,−6], [72,22,5,23,−19]. Keyframes ease-in-out infinite: 0% opacity 0 scale .6; 20% opacity .9; 50% opacity .55, translate(14px,−9vh) scale 1; 80% opacity .85; 100% opacity 0, translate(−6px,−20vh) scale .7.
+
+**Pointer parallax**: on fine pointers only (and not with reduced motion), pointer x and y are mapped to −1…1 across the window and smoothed by a spring (stiffness 40, damping 18, mass 1). Each layer is translated by (−x × depth, −y × depth × 0.5) px with depths: scene 10, back petals 22, mist 34, motes 40, front petals 48. The Build panel's scene and petals use the same parallax.
+
+**6c. The ring of cards.**
+
+Structure: the wall fills the frame (cursor grab, touch-action pinch-zoom, no text selection). Inside it a "lens" box (absolute, inset −100vh 0, carries the CSS perspective) contains the ring centre: a zero-size element at 50%/50% with preserve-3d and transform translate(--intro-x, --intro-offset) rotateZ(--intro-roll) rotateX(--intro-tilt) scale3d(s, s, --intro-sz), where s = wall-scale × --intro-scale and wall-scale = 1.1 on desktop (0.9 when the viewport is ≤760px tall, 0.8 on phones).
+
+Cards: 16 slots, one per site. Each card is an anchor (opens the motionsites link in a new tab), height 160 px and width 160 × the site's ratio (so 284 px for 16:9, 256 px for 16:10, 240 px for 3:2), positioned with its centre on the ring centre (top −80 px, left −width/2), preserve-3d, starting at opacity 0. Inside: a tilt wrapper (preserve-3d), a frame (inset −9px, 3px border in the world colour, radius 24px, glow 0 40px 80px −30px world colour, clip-path inset(0 100% 0 0 round 24px) that opens to full in .55 s on hover), and the face (radius 16px, overflow hidden, backface hidden, navy #0E2A3B fill, shadow 0 18px 36px −24px rgba(0,0,0,.45), and a reflection below it: \`-webkit-box-reflect: below 10px linear-gradient(transparent 52%, rgba(255,255,255,.32))\`). The face holds the poster image (cover), the preview video (cover, muted, loop, playsinline, preload none, opacity 0 → 1 over .4 s on "playing"), a chip at bottom-left (14px in, pill, rgba(0,0,0,.45) background, white Geist Mono 13px, a 6px dot in the world colour, text "No. 01" … "No. 16"; it fades out on hover), and a label bar (12px from left/right/bottom, padding 11px 14px, radius 12px, world colour background, \`--on\` text; contents: world label in Geist Mono 500 12px .12em tracking, the site title in Newsreader 22px truncated, and an "↗" that springs from translate(−6px,6px) to 0 over .5s cubic-bezier(.34,1.56,.64,1) with .15 s delay; the bar is revealed by clip-path from the left over .5 s with 50 ms delay on hover). A paper-coloured overlay on the face rises to opacity .6 on cards whose world is not the one currently focused by the sentence hover.
+
+Slot → site mapping: slot e shows site \`((e − a·16 + min(3, N−1)) mod N + N) mod N\`, where a = floor((360e/16 + rotation + 180) / 360) and N = 16 (with exactly 16 sites this is a stable offset of 3; during the intro rotation is treated as 0). Slot angle: \`angle(e) = ((((360e/16 + rotation + 180) mod 360) + 360) mod 360) − 180\`.
+
+Ring geometry for expansion e ∈ [0,1] (e = 0 small intro ring, e = 1 final ring):
+- tilt = −22 × (1 − e) degrees
+- radius = 460 + 1340 × e
+- anchor = −radius × sin(tilt) + 460 × sin(−22°) × (1 − e)
+- perspective = 1000 + (760 − 1000) × e (final camera distance 760)
+- roll = −20 × (1 − e) degrees
+- card scale = 0.52 + (2.3 − 0.52) × e²
+
+Card placement for a slot with angle r and formation f ∈ [0,1]: n = ((r + 180) mod 360), a = n/360, i = clamp((f − 0.7a)/0.3, 0, 1), s = 1 − (1 − i)³, yaw l = −180 + n × s, effective radius c = radius − (1 − s) × a × 24, x = −sin(l) × c, z = −cos(l) × c, appear = min(1, 2.5 i). The card transform is translate3d(x, 0, z) rotateY(l deg) scale(card scale) and its opacity = appear. A card is hidden if z × cos(tilt) ≥ perspective − 70 (behind the camera), or, once the intro is complete, if |r| > 96°. If z > radius² / perspective, the face is flipped with rotateY(180deg).
+
+Per-frame camera values (A = wall-scale × (fit + (1 − fit) × e), fit = min(1.05, (innerWidth − 32)/1240, 0.66 × innerHeight/800) ÷ wall-scale, introOff = 0.44 × innerHeight − frame centre y): --intro-offset = introOff × (1 − e) + anchor × A px; lens perspective = perspective × A px; lens perspective-origin = 50% calc(50% + introOff × (1 − e) px); --intro-tilt, --intro-roll in degrees; --intro-x = 160 × sin(roll) × A px; --intro-sz = A; --intro-scale = fit + (1 − fit) × e. (So during the intro the small ring sits centred at 44% of the viewport height, tilted and rolled, slightly to one side, and it grows into the frame.)
+
+Rotation: a target value m and a displayed value g that follows m with a spring (stiffness 150, damping 27, mass 1). Every frame (frame factor k = dt in ms ÷ 16.67, capped at 3): an easing factor E moves toward 0.2 when the mouse is over a card (checked every third frame with elementFromPoint) and toward 1 otherwise, by min(1, 0.08 k) of the gap. If not dragging, not focused inside the wall and not reduced motion, m increases by 0.3 × E × k degrees once the intro is complete; during the intro by 0.3 × (0.5 + 0.5e) × clamp((78 − m)/20, 0, 1) × E × k (so it spins until about 78° and eases off).
+- Wheel (window listener, non-passive, Home view only, ignored over inputs or with Ctrl/Meta; it always prevents page scroll): delta = the larger of deltaY/deltaX, ×16 for line mode or ×innerHeight for page mode, then m += 0.5 × clamp(delta, −480, 480). Only after the intro completes.
+- Drag (mouse button 0 on the wall, after the intro): m = start m + 0.2 × (the larger-magnitude of dx, dy); moving more than 4 px marks it a drag, and a click right after a drag (within 50 ms) is cancelled; cursor shows "grabbing".
+- Touch (one finger, not starting on a card or input): same 0.2 factor.
+- With reduced motion the spring jumps straight to the target.
+- Card hover tilt: on mouse move over a card, normalised x/y in −0.5…0.5 set targets rotateX = −20 × y, rotateY = 24 × x, translateZ = 45 px, each on its own spring (stiffness 180, damping 24); leaving resets them to 0. Applied to the tilt wrapper.
+- Videos: a card's preview video plays only when formation > 0.5, |angle| ≤ 78°, the tab is visible, the Home view is shown and reduced motion is off; its src is set the first time it needs to play; it pauses otherwise. When a slot's site changes, the video is paused, its src removed and reloaded.
+
+**6d. Sentence hover and preview card.** Only after the intro has entered. Hovering a choice marks it active and the sentence "hovering": all words drop to opacity .28 except the active choice, whose words turn the \`--on\` colour while its marker sweeps in (scaleX 0 → 1, .5 s main ease) behind it in the world colour. For build/brand/learn the stage gets a focus attribute that dims every card of another world (a page-black overlay to .6). A preview card follows the pointer: a fixed anchor translated to the pointer by springs (stiffness 260, damping 28, mass 0.6), holding a 260 px card (radius 16px, surface background #141C22, shadow 0 30px 60px −28px #000 and a 1px rgba(238,244,246,.1) ring), placed so it always stays fully on screen: by default its bottom-left corner sits 18 px right of and 22 px above the pointer; if there is not room above (it would come closer than 12 px to the top edge) it flips to 22 px below the pointer, and if there is not room on the right it flips to the left side (18 px gap); a 24 px hysteresis stops it flickering on the threshold, and the final position is clamped 12 px inside every viewport edge; its transform-origin follows the corner nearest the pointer; opacity 0/scale .85 → 1/1 (.25 s / .35 s). Its media area is 146 px tall, shows that site’s poster as its background (and as the video poster) straight away, and plays the first site of that world (Look Circle for brand, Video Studio for build, Sphere Gallery for learn); below it a meta block (12px padding 14px, 12px Geist, line-height 1.5): a Geist Mono 500 11px .1em line with an 8px world-coloured square, "BRAND · LOOK CIRCLE" style text, then the world blurb. For "chat with Noa" the card turns night (#05090C), the media hides, and it shows "Ask me anything" in Newsreader 28px white with a 2px aqua caret blinking every 1 s (step-end), label "NOA'S ASSISTANT", blurb in #9fb4bf. Leaving the sentence clears everything and pauses the preview video. Clicking "startups" opens the Build view.
+
+## 7. Build view (desktop)
+
+A flex column, min-height 100svh − 92u.
+
+- Panel: margin −15u 22u 0 24u (it starts at about y 77), height 716u, radius 24u, clip-path inset(0 round 24u), overflow hidden, background paper-deep, flex column centred. Inside: the same scene layer (sea still + sea video, object-position 50% 70%, grain, parallax depth 10) and a back petal layer containing all 17 petals.
+- Headline: two lines "I take startups" / "from sketch to ship.", centred, Newsreader weight 460, 88u, line-height 76u, letter-spacing −0.015em, colour #0E2A3B (dark navy: it sits directly on the bright sky, so it stays dark in dark mode for contrast), margin-top 86u. Each word is masked and rises from translateY(110%) over .8 s main ease with delay 0.15 s + 0.06 s × index when the view is entered. A visually hidden line reads "Build: software for startups".
+- Brief card: margin-top 60u, width 542u, padding 28u 30u 25u, radius 16u, dark glass: surface #141C22 at 86% (color-mix) with 10px backdrop blur, shadow 0 40px 80px −40px rgba(0,0,0,.8) plus an inset 1px rgba(238,244,246,.08) ring; all its text uses the light ink tokens, column gap 14u. It fades up (opacity 0, translateY 16px → 0 over .9 s, delay .45 s). Contents:
+  - Kicker "SHARE WHAT YOU'RE CREATING": Geist Mono 11u, .1em, uppercase, ink-soft.
+  - Sentence in Newsreader 25.5u, line-height 41u, three lines on desktop: "I'm creating [a booking app for gyms]" / "for [coaches in Porto], and I want it" / "[in 6 weeks] by next May / when it's ready." The blanks are text inputs styled as underlines (width = characters × 0.5em, with 23 and 17 characters; 1.5px ink-muted bottom border that turns accent on focus; placeholder ink-muted). The timeline is a radiogroup of three buttons ("in 6 weeks" checked by default, "by next May", "when it's ready", with a space before the second and " / " before the third); each button is ink-muted with a button-blue (#1E86AC) highlight behind it (inset .12em −.1em .04em, radius .22em, scaleX 0 → 1 from the left over .5 s) shown on hover and when checked, which also turns its text white; clicking selects it.
+  - Note "GOES TO ME@NOAELLSWORTH.COM. NOA REPLIES, ALWAYS." in the kicker style.
+  - Actions row (gap 14u): two 44u round ghost buttons (inset 1px line ring, ink-soft icon 20u, ring 1.5px ink on hover) — an eight-ray asterisk ("Copy this brief": copies the composed sentence to the clipboard and shows "Brief copied" in accent mono 11u for 1.6 s) and a target/orbit icon ("Share this brief": the Web Share API, or copy as a fallback) — then the send button "Send to Noa ↗": 40u tall pill, padding 0 22u, button-blue #1E86AC background (hover #2597C0), white Geist Mono 13u. The button is magnetic: on mouse move it translates by 0.3 × the x offset and 0.4 × the y offset from its centre, resetting on leave. Submitting opens \`mailto:me@noaellsworth.com\` with subject "A new brief" and body "Hi Noa, I'm creating <what> for <who>, and I want it <when>. Could we talk?" (empty blanks fall back to their placeholders).
+- Under the panel: "WORKED AT" kicker (padding 24u 53u 26u) and two wordmarks 48u apart, Newsreader 27u: a wave line icon + "Fernway" and a peak line icon + "Quill Labs" (icons 42u wide, ink-soft, 1.6px strokes). Fades up with .7 s delay.
+
+## 8. Opening sequence (Home)
+
+| Time | What happens |
+|---|---|
+| 0 | Full-screen loader (fixed, z 100, page-black #0A0E11 background, light #EEF4F6 text). Top-left (3.2vh, 4vw), "Noa." in Newsreader clamp(64px, 9vw, 150px), line-height .95, −0.03em: each letter is in a mask and rises from translateY(105%) rotate(8deg) to rest over 1 s main ease with delays 0.10 / 0.18 / 0.26 / 0.34 s. Bottom-right (4vh, 5vw): the caption types "LOADING SITES" one character every 45 ms starting at 350 ms (Geist Mono 12px, .14em, ink-soft); below it a three-digit odometer (Geist Mono clamp(80px, 12vw, 180px), −0.09em tracking, each digit a column of 0–9 that slides .7 s main ease; unused leading digits hidden) rises into its mask over .9 s with .2 s delay, followed by a small "%". Bottom-left: a 44px round skip button "↗". |
+| 0–2.6 s | Formation goes 0 → 1 linearly over 2.6 s: cards sweep around the small tilted ring one after another (placement formula above) above the loader (the wall and frame are z 101 with the frame clip open and its scene layers hidden). Meanwhile the odometer counts to (posters loaded ÷ 16) × 100, each change tweened over .65 s main ease; a 9 s failsafe forces 100%. |
+| reveal (formation done and all posters loaded) | The loader fades out over .9 s and is removed after 1 s; the odometer slides up out of its mask (.5 s, cubic-bezier(.6,0,.8,.4)); the frame drops its open clip and animates to the rounded frame (1.1 s); its scene layers fade in (.9 s) and the mist rises (1.6 s); expansion goes 0 → 1 over 1.9 s with cubic-bezier(.5,0,.15,1); the loader "Noa." flies to the nav's "Noa" over 1.3 s with cubic-bezier(.65,0,.35,1) (translate to the target's top-left and scale by the ratio of font sizes) while its "." fades out over .5 s; when it lands, the real wordmark and nav fade in and the flying copy is removed. |
+| reveal + 1.05 s | The page is marked "entered": sentence words rise (staggered), underlines draw in (1 s, delayed .35 s after each word), superscripts fade in, stats fade up. |
+| reveal + 1.9 s | Expansion complete: the ring becomes interactive (wheel, drag, hover), its slot mapping follows rotation, and the constant 0.3°/frame auto-spin starts. |
+
+Escape, Tab or the skip button (1px rgba(238,244,246,.16) ring) jumps straight to the final state. With reduced motion, or when the page is opened directly on #build, the intro is skipped entirely.
+
+## 9. Views and routing
+
+The two views are sections with ids view-home and view-build (not "home"/"build", so the #build hash never scroll-jumps). Links carry data-go="home"/"build"; clicking one shows that view, hides the other, plays a .6 s opacity fade-in on the shown one, updates aria-current in the nav, pushes #home or #build to history (back/forward work), scrolls to top, re-runs the Build entrance when entering Build, and switches the sea video so only the visible view's video plays (it starts loading the first time its view is shown). Opening the URL with #build lands on Build.
+
+## 10. Phone and tablet (≤ 820 px)
+
+Unit becomes 100vw/390. Nav 64 px tall, padding 0 16px, wordmark 24px, links 11px with 7px gap. Home: top row becomes one column (14px row gap, padding 4px 16px 16px); the sentence is clamp(26px, 7.4vw, 32px) with line-height 1.12, the forced line breaks and superscripts are removed so it reflows naturally; stats lose the outer line, columns get 16px side padding and a 6px gap, numbers 26px, labels 10px. The frame gets margin 0 10px 10px and radius 20px; the ring's wall-scale is 0.8. Build: panel margin 0 10px, auto height with min-height 100svh − 170px, bottom padding 22px, radius 20px; headline 46px/42px with 34px top margin and 12px side padding; the brief is full width minus 24px, padding 20px 18px, radius 14px, gap 12px, kicker 10px, sentence 22px/36px with its desktop line breaks removed and blanks at 0.44em per character; ghost buttons 40px (18px icons); send 40px tall, 12px text, padding 0 18px, never wrapping; "worked at" padding 18px 20px 24px, wordmarks 22px with 34px icons and 28px gap. There is no horizontal scrolling at any width from 320 px up.
+
+## 11. Reduced motion
+
+\`prefers-reduced-motion: reduce\` hides the loader, stops the petals, motes and grain jitter, shows all text instantly with no transitions on masks, underlines, markers, frames or labels, keeps the scene as the still image (videos never play), keeps the ring static at its final shape, and makes wheel/drag move it directly without the spring. Changing the setting live re-applies this.
+
+## 12. Acceptance checklist
+
+- At 1440×900 after the intro: the sentence occupies three lines between about y 100 and y 225, the stats sit at the right behind a vertical line, the frame starts near y 255, and about seven landscape cards are visible in a gently curved row over the water with reflections, the outer ones larger and cut by the frame edge.
+- The intro reads in order: name rises, count runs to 100, ring forms tilted above the loader, loader fades while the ring opens around you, the clip closes to the rounded frame and "Noa." lands in the nav.
+- Wheel and drag spin the ring with spring easing; hovering a card slows the spin, tilts the card toward the cursor and reveals its frame and label; clicking opens the motionsites page.
+- Hovering each sentence choice dims the rest, sweeps its marker, dims other worlds' cards and shows the matching preview; "chat with Noa" shows the dark assistant card.
+- Build shows the centred headline, the brief with working blanks, radio chips, copy, share, magnetic send and mailto.
+- The sea video loops on whichever view is showing; the still shows until it plays.
+- No horizontal scrollbar at any size; layouts hold at 320, 390, 768, 1024×768 and 1440×900.`;
+
+export const HINA_WARDROBE_PROMPT = `# HINA — Little Wardrobe: interactive garment-rail hero
+
+Build a single-page, full-screen hero for a fictional children's clothing label called **HINA**. The page is one quiet studio wall with a steep diagonal clothes rail running from the top-left corner down towards the centre-right. Twelve small garments hang on it; the first one hangs large at the front-left, the other eleven hang behind it on the rail at full width, each one tucked behind the piece in front so that only its right-hand side shows, and they get smaller as they recede. A thin, very airy info column sits on the right. Visitors browse the rail (wheel, arrow keys, arrow buttons, swipe), hover a piece on the rail to see it pulled out like someone lifting a hanger to look at it, click a rail piece to bring it to the front, and click the front piece to open a detail view in which the rest of the rail closes up into a soft blurred stack behind it while a detail panel with three photo tabs slides in. Everything must feel calm, soft and premium — pastel, thin type, very wide letter-spacing, slow eased motion. Use a single HTML file with inline CSS and inline JavaScript, no frameworks, no build step.
+
+## 1. Assets (use these exact URLs)
+
+All images are loaded straight from their Higgsfield result links through the images.higgs.ai proxy, which converts them to WebP. Build each proxied URL as: \`https://images.higgs.ai/?default=1&output=webp&url=\` + the URL-encoded result link + \`&w=<width>&q=85\`. Do not download, crop or re-host any of them; every piece is shown with CSS background-size and background-position crops of the sheets below.
+
+| Asset | Result link (encode it into the proxy URL) | Proxy width | Native size | What it is |
+|---|---|---|---|---|
+| Garment sprite sheet (transparent) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_121624_09fa35c4-680e-46a5-b6a9-8acd429bce67.png | 3312 | 3312 × 2480 | A 4 × 3 grid of twelve children's garments, each on a small natural-wood hanger with a silver hook, background removed (true alpha). Used for every rail piece and for the "On hanger" tab of pieces 2–12. |
+| Smock-dress detail sheet | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_121448_68442996-20c3-4f65-8f3d-56d2b6df8152.png | 2048 | 2048 × 2048 | A 2 × 2 grid of photos of piece 1 (the periwinkle smock dress): top-left back view on its hanger, top-right smocking close-up, bottom-left fabric weave macro, bottom-right a flat lay (unused). Cells are about 1007 px with ~34 px white gutters; cell origins are (0,0), (1041,0), (0,1041), (1041,1041). |
+| Fabric close-up sheet | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_132947_dc18692c-66e4-447b-a11e-167b3bcadefb.png | 3312 | 3312 × 2480 | A 4 × 3 grid of square fabric macros, one per piece, in the same order as the sprite sheet. Column x-ranges: 0–805, 836–1638, 1668–2476, 2506–3311. Row y-ranges: 0–803, 834–1633, 1664–2479. |
+| Detail close-up sheet | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_132948_27322be0-e8d1-436a-a229-09ef6371cb98.png | 3312 | 3312 × 2480 | A 4 × 3 grid of square detail close-ups (collars, buttons, frills, straps, smocking), one per piece, same order. Column x-ranges: 0–811, 842–1640, 1671–2470, 2501–3311. Row y-ranges: 0–804, 835–1635, 1668–2479. |
+
+**Sprite boxes on the garment sheet** (x, y, width, height of the visible garment including its hook, plus the x of the hook stem). Pieces are numbered in reading order, left to right, top to bottom.
+
+| # | Piece | x | y | w | h | hook x |
+|---|---|---|---|---|---|---|
+| 1 | Smock dress (periwinkle, Peter Pan collar) | 120 | 54 | 560 | 742 | 404 |
+| 2 | Muslin dress (white, flutter sleeves) | 982 | 56 | 508 | 708 | 1244 |
+| 3 | Pointelle cardigan (blush) | 1792 | 62 | 558 | 588 | 2067 |
+| 4 | Denim dungaree dress (periwinkle wash) | 2638 | 54 | 514 | 726 | 2893 |
+| 5 | Ruffle blouse (lilac grey) | 110 | 865 | 596 | 652 | 406 |
+| 6 | Broderie smock (white) | 938 | 869 | 610 | 650 | 1234 |
+| 7 | Linen pinafore (blush) | 1844 | 855 | 456 | 718 | 2067 |
+| 8 | Soft knit jumper (periwinkle) | 2614 | 861 | 570 | 630 | 2895 |
+| 9 | Frill dress (white) | 112 | 1661 | 592 | 712 | 407 |
+| 10 | Pocket pinafore (lilac grey) | 996 | 1661 | 492 | 716 | 1237 |
+| 11 | Gingham dress (blush / cream) | 1832 | 1663 | 478 | 714 | 2067 |
+| 12 | Quilted vest (pale periwinkle) | 2682 | 1673 | 434 | 630 | 2894 |
+
+## 2. Font
+
+One family only: **Noto Sans** (Google Fonts, https://fonts.google.com/specimen/Noto+Sans), the latin variable WOFF2 file covering weights 100–900: https://fonts.gstatic.com/s/notosans/v42/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2 . Declare it with @font-face (font-weight 100 900, font-display swap) and use it for everything with a system-ui fallback. Weights used: 300 for the logo and the product title, 400 for everything else. Turn on antialiased font smoothing. Almost all text is uppercase with very wide letter-spacing; only the product description and the panel caption are sentence case.
+
+## 3. Head, colours and global rules
+
+- Title "HINA — Little Wardrobe"; meta description "HINA little wardrobe: an interactive rail of soft children's clothing."; an empty data: favicon; viewport width=device-width, initial-scale=1.
+- A tiny inline script in the head adds the class \`pre\` to the html element unless the visitor prefers reduced motion (this hides elements before the entrance animation).
+- Colour tokens: wall #ECE6EB, ink #32333F (all main text and lines), muted #6A6B80 (secondary text), value #7173A6 (the spec values, a soft periwinkle-grey), periwinkle accent #9D9FE4, blush accent #E9ACA9. Main easing curve: cubic-bezier(.2,.75,.2,1).
+- box-sizing border-box everywhere, no margins; html and body full height; body background is the wall colour and on desktop the body does not scroll (overflow hidden). Buttons inherit font and colour with no background or border.
+
+## 4. Background wall
+
+A fixed full-viewport layer behind everything. Two stacked backgrounds: a radial highlight (70 % × 80 % ellipse centred at 80 % / 40 %) going from #F1EBEF to transparent at 70 %, over a horizontal linear gradient #DED7DD (0 %) → #E6E0E5 (30 %) → #ECE6EB (60 %) → #EFE9ED (100 %). The effect is a soft lilac-grey studio wall that is slightly darker on the left and lightest just right of centre. There are no props, no floor and no other scenery.
+
+## 5. Scaling system
+
+All hero content (rail, garments and info UI) lives in one fixed **1440 × 900 px frame**, absolutely positioned at 50 % / 50 % of a fixed full-viewport stage with transform-origin top-left. Every coordinate in this brief is in frame pixels. On screens wider than 820 px the frame is scaled by \`min(max(vw/1440, vh/900), vh/870, vw/1380)\` and translated by −720 × scale and −450 × scale, so it covers the viewport but never crops the UI at the edges on unusual aspect ratios. The nav is not inside the frame: it is pinned to the viewport edges with its own unit \`--ns\` = max(0.62, min(1, vw/1440)), by which its font size, offsets, gaps and the burger width are all multiplied. Recompute both on resize.
+
+## 6. Top navigation (fixed, viewport edges)
+
+Height 42 px × ns, z-index above everything except the frame UI; 10.5 px × ns, letter-spacing 0.19em, ink colour.
+- Left: the wordmark "HINA" at left 57 px × ns, top 9 px × ns, 24 px × ns, weight 300, letter-spacing 0.56em, line-height 1. It is a link to "/".
+- Centre (horizontally centred, top 14 px × ns): four links CLOTHING, ACCESSORY, JOURNAL, ABOUT, with 35 px × ns between them. CLOTHING is active, with a 1 px ink underline 2 px below the text (stopping 0.2em short of the right end). Only CLOTHING has an href; the others are plain labels.
+- Right (right 54 px × ns, top 14 px × ns): "SEARCH", then 34 px × ns gap, "MENU" followed 21 px × ns later by a three-line burger icon (25 px × ns wide, three 1 px ink lines at 0, 6 and 12 px).
+- No buttons, pills, CTAs or extra items.
+
+## 7. The rail (inside the frame)
+
+**Rail line.** The rail is a straight line through frame space with y = 5 + 0.641 × (x − 330). Draw it as an SVG polygon in a 1440 × 900 viewBox, behind the garments: a tapered tube from x = 250 to x = 1062, 18 px thick at the left end (railY − 9 to railY + 9) narrowing to about 5.4 px at the right end (railY − 2.6 to railY + 2.8, with the bottom-right corner at x 1065). Fill it with a vertical gradient #FFFFFF → #F3F1F5 (55 %) → #C9C5D0, so it reads as a white powder-coated tube catching light from above. It runs off the top-left corner of the frame.
+
+**Garment elements.** Create twelve absolutely positioned divs, one per piece, each sized to its sprite box (w × h), with the garment sheet as a non-repeating background at its native size (3312 × 2480 px) shifted by (−x, −y). Set each element's transform-origin to (hookX − x, 0), i.e. the top of its hook, so every scale and rotation pivots on the hook. Transitions on each piece: transform 0.55 s with the main easing curve, opacity 0.35 s ease, filter 0.55 s ease. Pieces never receive pointer events; all hit-testing is done mathematically (section 10).
+
+**Slots.** The piece currently shown is "cur"; each piece's slot is (index − cur) mod 12, so slot 0 is the front and slots 1–11 run back along the rail. The hook x of each slot is: 352, 440, 505, 565, 620, 670, 716, 758, 796, 831, 863, 893. Fractional and negative slots interpolate linearly (a negative slot is 352 + slot × 120). The z-index is 100 − slot, so nearer pieces cover farther ones.
+
+**Scale.** The front piece is drawn at scale 0.93. A piece behind is scaled by the hook x through this piecewise-linear table: 352 → 0.94, 435 → 0.905, 545 → 0.83, 670 → 0.70, 778 → 0.57, 878 → 0.445, 958 → 0.33, 1045 → 0.19. Scaling is uniform: never squash or skew a garment horizontally.
+
+**Placement.** For a piece at slot j with hook x X and scale S: translate it to (X − (hookX − x) + dx, railY(X) − 9 × S + dy), then rotate(rot), then scale(S). dx, dy and rot are 0 except during the hover pull-out. The hook therefore sits just on top of the rail, and each garment hangs at full width from it. Because the pieces are drawn at full width and overlap, the viewer sees the whole front piece (its left sleeve near x 100 and its hem around y 700) and only the right-hand sides and hems of the pieces behind, getting smaller up to about x 1000. Their hems may hang slightly below the front piece's hem.
+
+**Floor shadow.** A 600 × 60 px ellipse (radial gradient rgba(70,60,90,.14) fading to transparent) placed behind all pieces at x 52 and y = railY(352) + frontSpriteHeight × 0.93 − 26, so it sits under the front garment's hem.
+
+## 8. Right-hand info column (desktop)
+
+Absolutely positioned at left 1118, top 198, width 310 px. From top to bottom:
+1. Counter "01 / 12": 11 px, letter-spacing 0.18em, muted, 18 px tall.
+2. Product title in two lines (for example "SMOCK" / "DRESS"): 28 px below, 31 px, weight 300, letter-spacing 0.14em, line-height 35 px, minimum height 70 px, no wrapping.
+3. A short rule: 36 px below, 20 × 1 px, muted at 70 % opacity.
+4. Description in two lines: 24 px below, 13 px, letter-spacing 0.088em, line-height 24 px, muted, 300 px wide (for example "Soft brushed cotton with hand" / "smocking. Made for play and naps.").
+5. Spec list: 54 px below, 10 px, letter-spacing 0.16em, line-height 27 px. Three rows with no wrapping: label column 117 px wide in ink (MATERIAL, COLOUR, SIZE), value in #7173A6 with letter-spacing 0.14em.
+6. "VIEW DETAILS" button: 50 px below, 11 px, letter-spacing 0.2em, 7 px bottom padding and a 1 px ink underline, followed 14 px later by a 10 × 10 thin diagonal arrow icon (an up-right arrow, 1 px stroke).
+
+**Pager** at left 1118, top 752, 270 px wide, spread with space-between: a thin left arrow (a 36 × 12 svg with a 1 px line and open arrowhead, at 55 % opacity), the counter "01 / 12" (11 px, 0.18em), and a matching right arrow. The buttons are 38 × 24 px.
+
+**Left index** at left 40, top 250 (10 px, letter-spacing 0.18em, muted): the current number "01"; then 12 px below a 1 × 77 px track (ink at 18 %) with a solid ink fill that scales from the top to (current / 12) with the main easing over 0.55 s; then 19 px below it "12".
+
+**Footer** at left 53, top 866: "HINA · LITTLE WARDROBE | 07", 10 px, letter-spacing 0.225em, muted.
+
+**Hint** at left 723, top 866: "CLICK TO PEEK", a 20 × 10 double-headed thin arrow with 14 px margins, then "CLICK AGAIN TO FOLLOW", 9.2 px, letter-spacing 0.2em, muted.
+
+The whole UI layer sits above the garments (z-index 300) but lets clicks pass through except on its own children.
+
+## 9. Product data (12 pieces, in sprite order)
+
+| # | Title line 1 | Title line 2 | Description line 1 | Description line 2 | Material | Colour | Size |
+|---|---|---|---|---|---|---|---|
+| 1 | SMOCK | DRESS | Soft brushed cotton with hand | smocking. Made for play and naps. | ORGANIC COTTON | PERIWINKLE / BLUSH / CLOUD | 2Y / 4Y / 6Y |
+| 2 | MUSLIN | DRESS | Airy double gauze with little | flutter sleeves for warm days. | COTTON MUSLIN | CLOUD WHITE | 2Y / 4Y / 6Y |
+| 3 | POINTELLE | CARDIGAN | Fine pointelle knit with wooden | buttons. Light and easy to layer. | COTTON KNIT | BLUSH | 1Y / 2Y / 4Y |
+| 4 | DENIM | DUNGAREE | Washed soft denim with a full | skirt and adjustable straps. | COTTON DENIM | PERIWINKLE WASH | 2Y / 4Y / 6Y |
+| 5 | RUFFLE | BLOUSE | Crinkled cotton with a wide | ruffle collar and puff sleeves. | COTTON CRINKLE | LILAC GREY | 2Y / 4Y / 6Y |
+| 6 | BRODERIE | SMOCK | Broderie anglaise with frilled | shoulders and a roomy cut. | COTTON BRODERIE | CLOUD WHITE | 2Y / 4Y / 6Y |
+| 7 | LINEN | PINAFORE | Washed linen with button straps | and two deep patch pockets. | LINEN 100% | BLUSH | 2Y / 4Y / 6Y |
+| 8 | SOFT KNIT | JUMPER | Open-stitch cotton knit with a | gentle, easy round neck. | COTTON KNIT | PERIWINKLE | 1Y / 2Y / 4Y |
+| 9 | FRILL | DRESS | Pintucked cotton with frilled | shoulders and elastic cuffs. | ORGANIC COTTON | CLOUD WHITE | 2Y / 4Y / 6Y |
+| 10 | POCKET | PINAFORE | Soft twill with frilled straps | and pockets for small treasures. | COTTON TWILL | LILAC GREY | 2Y / 4Y / 6Y |
+| 11 | GINGHAM | DRESS | Smocked gingham with short | puff sleeves for sunny days. | COTTON GINGHAM | BLUSH / CREAM | 2Y / 4Y / 6Y |
+| 12 | QUILTED | VEST | Lightly quilted with wooden | buttons. Warm, never bulky. | COTTON QUILT | PALE PERIWINKLE | 1Y / 2Y / 4Y |
+
+## 10. Interactions
+
+**Browsing (next).** Triggered by a mouse wheel (deltaY + deltaX accumulated; one step each time the total passes ±40, desktop only, and the page's own scrolling is prevented), the Right or Down arrow keys, the right pager arrow, or a left swipe of more than 36 px on touch. Steps are throttled to one every 95 ms, so a fast wheel flick runs through several pieces quickly, like flicking hangers. On a step forward:
+- the front piece moves to slot −1.3 (back up the rail to the upper left, about 156 px left of the front hook) and fades to opacity 0, using its normal transitions;
+- every other piece moves one slot forward with the 0.55 s eased transform, growing as it comes forward, and the new front piece lands at scale 0.93;
+- after 360 ms the old front piece is jumped, with transitions switched off for one frame, to the last slot at the far end of the rail, then fades back in there;
+- the hover pull-out is cleared.
+
+**Browsing (previous).** Left or Up arrow keys, the left pager arrow, or a right swipe. The piece in the last slot is jumped invisibly to slot −1.3 with a z-index above everything, then on the next frame everything is laid out again: that piece slides down the rail into the front slot while fading in, and the others step back one slot.
+
+**Text swap.** On every step all changing texts (counter, both title lines, both description lines, the three spec values, the pager counter) fade out with a 5 px downward shift (opacity 0.22 s, transform 0.32 s eased). After 140 ms they are replaced and fade back up. The left index number and the index fill update at the same time.
+
+**Hover pull-out (mouse only).** Track mousemove over the stage and convert the pointer into frame coordinates (subtract the frame's on-screen left/top and divide by the frame scale). For each piece compute its span: left = hookX − (hookX − x) × S, right = hookX + (x + w − hookX) × S, top = railY(hookX) − 9 × S, bottom = top + h × S. The pointer is on the front piece if it lies between its left + 30 and right − 20 and between its top + 60 and bottom. Otherwise walk the slots from 1 to 11 and take the first piece whose right − 6 is at or past the pointer's x; that piece is hovered only if the pointer is between its top + 40 and bottom − 10 and to the right of the front piece's right − 20. The hovered rail piece is drawn pulled out: dx = 38 × S, dy = +6 px, rotate −6° (its hem swings out to the right around the hook) and scale × 1.035. Every piece behind it shifts right by 18 × its scale to make room, and the pieces in front stay still. All of this animates with the normal 0.55 s eased transitions, and moving off the pieces (or leaving the stage) settles everything back. The cursor becomes a pointer over the front piece or a hoverable rail piece. Nothing happens while the detail view is open, or on devices without hover.
+
+**Click a rail piece ("click again to follow").** Show the pull-out on that piece (this is what a tap shows on touch screens), then after 260 ms step forward as many times as its slot number, 120 ms apart, so the rail runs and that piece arrives at the front.
+
+**Click the front piece, or VIEW DETAILS: the detail view.** Add the class \`detail\` to the body. For 0.76 s every piece uses slower transitions (transform 0.7 s cubic-bezier(.65,0,.25,1), opacity 0.55 s, filter 0.55 s), then goes back to normal.
+- The front piece does not move.
+- The rail closes up behind it. Every piece behind is re-placed with its rail x compressed to 352 + (x − 352) × 0.36, scaled for that new x, and drawn at opacity 0.62 with filter blur(7px) saturate(.55) brightness(1.04). The result is a soft, blurred, faded wedge of garments hugging the right side of the front piece and receding up along the rail. Nothing flies away or disappears.
+- The rail tube is clipped from the right (clip-path inset(0 46% 0 0), 0.7 s same curve), so it ends just behind the wedge.
+- The info column and the pager slide 328 px left (0.75 s cubic-bezier(.65,0,.2,1)), and the pager widens to 596 px so its arrows sit at x 790 and about 1386 with the counter centred between them.
+- After a 0.32 s delay the detail panel fades in from 46 px to the right (opacity 0.45 s ease, transform 0.7 s eased).
+- Clicking the front piece again, the BACK TO COLLECTION button or pressing Escape reverses all of it. Browsing still works while the detail view is open: the front piece changes and the stack stays blurred.
+
+**Detail panel** at left 1098, top 118, 292 × 700 px:
+- "BACK TO COLLECTION" with a 9 × 9 thin × icon, top-right, 9.5 px, letter-spacing 0.2em, with a 12 px gap before the icon.
+- At top 52 (spanning the width minus 22 px): the tab name on the left (for example "ON HANGER") and "01 / 03" on the right, 9.5 px, letter-spacing 0.2em, muted.
+- At top 80, three equal tab buttons, 8.5 px, letter-spacing 0.16em, muted, with a 1 px ink line at 14 % along the bottom: "01 / ON HANGER", "02 / FABRIC", "03 / DETAIL". The active tab is in ink with a 1 px ink underline that stops 14 px short of the tab's right edge.
+- At top 110, a 270 × 470 px image box (full width minus 22 px) with background #F0EAF0 and hidden overflow, holding three stacked layers that cross-fade (opacity 0.45 s). The active layer also settles from scale 1.03 to 1 over 0.9 s.
+- A caption at top 596, 11 px, letter-spacing 0.06em, line-height 20 px, muted: "Hung on a little wooden hanger." / "Soft to the touch, washed for comfort." / "Small touches, sewn to last." for the three tabs.
+- A 1 × 520 px scroll track at the far right (from top 80, ink at 12 %) with a 3 × 120 px rounded thumb (ink at 45 %) that slides to top 0 / 200 / 400 for tabs 1 / 2 / 3 (0.5 s eased).
+- Opening the panel always resets it to tab 1.
+
+**What each tab shows:**
+- Piece 1, ON HANGER: the back-view cell of the smock-dress detail sheet, fitted to the box width (scale = boxWidth / 990), and the layer itself is sized to that cell's height and centred vertically so the neighbouring cell never shows. The box colour matches the photo's background.
+- Piece 1, FABRIC and DETAIL: the bottom-left (fabric weave) and top-right (smocking) cells of that sheet, each scaled to cover the box (scale = max(boxW, boxH) / 995), centred, starting 6 px inside the cell to trim the white gutters.
+- Pieces 2–12, ON HANGER: the piece's own transparent sprite, contained in 90 % of the box width and 88 % of its height, centred. The layer is sized exactly to the sprite box so no neighbouring garment ever shows.
+- Pieces 2–12, FABRIC and DETAIL: that piece's cell (column = index mod 4, row = index div 4) on the fabric and detail close-up sheets, inset 6 px from the measured gutters, scaled to cover the box and centred.
+- Recompute all of these when the panel opens, when the front piece changes, and on resize while the panel is open (the box size differs on phones).
+
+## 11. Opening animation (one Web Animations timeline, runs once)
+
+While the html element has the class \`pre\`, the garments, tube, nav, index, footer, hint, pager, rule and VIEW DETAILS are hidden, and every text line inside a reveal wrapper sits 105 % below its overflow-hidden mask. On load the script removes \`pre\` and runs these animations with fill backwards and easing cubic-bezier(.2,.75,.2,1). A 4-second failsafe removes \`pre\` regardless. With reduced motion none of it runs and everything shows at once.
+
+| Element | Keyframes | Duration | Delay |
+|---|---|---|---|
+| Rail tube | opacity 0 → 1 and clip-path inset(0 100% 0 0) → inset(0) (it draws in from the left) | 1000 ms | 100 ms |
+| Nav | opacity 0 → 1 | 900 ms | 200 ms |
+| Each garment, front first | opacity 0 → 1 while dropping from 14 px above (CSS translate) | 900 ms | 250 ms + slot × 35 ms |
+| Text lines (counter, title 1, title 2, description 1, description 2, the three spec rows), in order | translateY(105%) and opacity 0 → in place, opacity 1 (a line-by-line reveal) | 1000 ms | from 650 ms, +70 ms per line |
+| Index, rule, VIEW DETAILS, pager, footer, hint, in order | opacity 0 → 1 | 900 ms | from 900 ms, +70 ms each |
+
+## 12. Phone and small screens (≤ 820 px)
+
+- The body scrolls. The stage becomes a normal block 64vh tall (minimum 430 px) showing a cropped view of the same frame: the frame scale is stageHeight / 780 and it is shifted so the front piece and the first few rail pieces fill the width (x = min(0, max(vw − 1100 × scale, (vw − 760 × scale)/2 − 40 × scale)), y = −stageHeight/2 − 20 × scale with the frame's top at 50 %).
+- The nav is absolute and 52 px tall. The wordmark sits at 18 / 16 px, 19 px, letter-spacing 0.5em. The centre links and SEARCH are hidden; MENU and the burger sit at right 18, top 20.
+- The left index, footer and hint are hidden. The info column, pager and detail panel are moved by script into a section below the stage (padding 8 / 22 / 40 px) and flow normally there: title 26 px with line-height 30 px; tighter gaps (title 14, rule 18, description 18, specs 24, button 26, pager 34 px); the pager spans the full width.
+- In the detail view the panel opens below the pager (34 px gap) at full width, with its image box at a 4 : 5 aspect ratio, and the page smooth-scrolls to it. The scroll track is hidden.
+- On touch, swiping left or right on the stage browses, and tapping the front piece toggles the detail view. A tap on a rail piece shows its pull-out, then brings it to the front.
+- When the script moves those blocks back on resize to desktop, they return into the frame UI in their original order. Nothing may cause sideways scrolling at any width (check 390, 768 and 844 × 390 landscape).
+
+## 13. Reduced motion
+
+With prefers-reduced-motion: reduce, all CSS transitions and animations are switched off (every state change is instant), the entrance timeline is skipped, and the phone scroll to the panel is instant.
+
+## 14. Acceptance checklist
+
+- At 1440 × 900 the front smock dress fills the left 40 % of the screen. The diagonal white rail runs from the top-left corner to about (1062, 470). Eleven garments hang behind at full width, never squashed, showing only their right sides and shrinking into the distance. The info column reads 01 / 12, SMOCK DRESS, etc., in thin wide-tracked caps.
+- The wheel, arrow keys and arrows each move one piece: the front piece slides off up the rail and fades, and the next glides forward and grows. Fast wheel flicks run through several pieces.
+- Hovering a rail piece pulls it out with a small outward swing while the pieces behind make room. Clicking it runs the rail until it is at the front.
+- Clicking the front piece leaves it in place, closes the rail into a blurred, faded stack right behind it, shortens the rail, slides the text left and fades in the panel. All three tabs show sharp photos of that exact piece, with no neighbouring images visible. Clicking again, Back or Escape restores the rail.
+- No horizontal scroll on phones, and the phone detail panel is reachable by scroll.
+- No console errors. All four images load from images.higgs.ai, and the font loads.`;
+
+export const PERLE_BOUTIQUE_PROMPT = `# PERLÉ — boutique rail hero: exact recreation brief
+
+Build a single-file, one-screen fashion hero for a fictional evening-wear label called **PERLÉ**. The whole page is a photo-real blush boutique room seen straight on. A thin rose-gold clothing rail carries twelve satin and tulle dresses on wire hangers, each turned three-quarters to the side. Hovering a dress turns it to face front, pulls it forward and pushes its neighbours apart. Clicking opens a product window. "Put in bag" flies the dress, shrinking, into a glossy shopping bag that stands in the room. There is no scroll on desktop. Everything below is exact; do not add anything that is not listed.
+
+---
+
+## 1. Fonts (self-hosted latin WOFF2, or the Google Fonts equivalents)
+
+| Role | Family | Weight | Google Fonts URL |
+|---|---|---|---|
+| Headline | Anton | 400 | https://fonts.googleapis.com/css2?family=Anton&display=swap |
+| UI and body | Inter (variable) | 400–700 | https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap |
+| Wordmark "PERLÉ" | Cormorant Garamond | 500 | https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap |
+
+Use \`font-display: swap\`. Body text is Inter with \`-webkit-font-smoothing: antialiased\`.
+
+## 2. Colour tokens
+
+- \`--ink #3A2620\` (cocoa, main text and the bag pill)
+- \`--ink-2 #2B1813\` (headline)
+- \`--muted #8A6F66\` (secondary text)
+- \`--pink #F2BDB6\` (the sticker)
+- \`--rose-gold #B88068\` (the wordmark)
+- \`--line #E3CFC6\` (hairlines in the panels)
+- Darkest UI ink \`#1E1310\` (buttons, product titles, the toast, close buttons)
+- Page background behind everything \`#F2E1D8\`
+- Ease used everywhere: \`--ease: cubic-bezier(.2,.8,.2,1)\`
+
+## 3. Assets (use these direct links; never re-host or crop locally)
+
+Wrap every image as \`https://images.higgs.ai/?default=1&output=webp&url=<URL-encoded result URL>&w=<width>&q=85\`.
+
+| Asset | Result URL | Size | \`w=\` |
+|---|---|---|---|
+| Room plate (empty blush room: wall, three ceiling spotlights, satin curtains at both edges, glossy floor) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_132815_809092cb-b72d-4f4f-b41c-c1d24681acef.png | 2048×1360 | 2048 |
+| Rail (transparent PNG, full frame, rail only) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_132917_2cb0e896-2d1e-4f5b-a87a-dfee64cda3d0.png | 2048×1360 | 2048 |
+| Shopping bag (transparent PNG, full frame, bag only) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_134055_faa0ec42-af98-4a01-80bc-75e40bdfc913.png | 2048×1360 | 2048 |
+| Front-view dress sheet, white background (12 dresses in a 6×2 grid) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_132814_4a2e9efb-446a-436a-b8ae-acb9fa4959b8.png | 3504×2336 | 3504 (2400 on screens < 820 px), q=92 |
+| Front-view dress sheet, background removed | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_134057_ddd9f637-f6ca-4795-a12f-431d48a5db96.png | 3504×2336 | same, q=92 |
+| Side-view (three-quarter) dress sheet, white background | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_142625_d5ac8927-7f44-44ea-8f4f-5f2f0ca3229b.png | 3504×2336 | same, q=92 |
+| Side-view dress sheet, background removed | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_142706_368ff44a-f116-4ce4-9dd5-39f17c18c484.png | 3504×2336 | same, q=92 |
+| Model photo sheet (one model wearing each dress, 6×2 cells of 584×1168, cream backdrop) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_132918_bcc5f03d-708a-463b-9f37-f300600b9c7a.png | 3504×2336 | 3504 |
+| Model re-shot for dresses 2 and 7 (2 cells of 1024×2048) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261114_135549_9e069d90-0840-4913-b437-ab66267d0c68.png | 2048×2048 | 2048 |
+
+### Dress sprites: bounding boxes in the 3504×2336 sheets
+
+Each entry is \`[x, y, w, h, hookX]\`, where hookX is the x of the hanger hook's top pixel. The order is the same in both sheets: top row 1–6, bottom row 7–12.
+
+- Front sheet (row top 42 / 1202):
+  \`[145,43,381,1091,326] [746,42,327,835,904] [1328,42,291,1026,1470] [1877,43,297,1073,2019] [2454,43,281,1093,2582] [3006,42,335,1066,3167] [181,1202,310,849,334] [638,1203,540,1043,906] [1328,1202,295,1046,1470] [1890,1202,279,1062,2023] [2436,1191,317,1056,2531] [2993,1172,349,1093,3164]\`
+- Side sheet (row top 54 / 1192):
+  \`[231,56,264,1056,368] [808,54,221,844,915] [1368,54,215,1025,1462] [1925,54,242,1047,2049] [2489,55,227,1048,2595] [3038,54,261,1111,3157] [238,1194,243,913,363] [707,1190,425,1042,917] [1346,1192,243,1034,1464] [1926,1191,232,1038,2038] [2467,1193,268,1040,2597] [3007,1174,312,1074,3170]\`
+
+### Runtime clean-up of the cut sheets (required)
+
+The background remover leaves white inside each hanger's triangle. On load, load the white-background sheet and its cut version with \`crossOrigin="anonymous"\` into two canvases (same size), then for each sprite, only in the zone from 60 px above the sprite's top to 34% of its height (and 30 px either side):
+
+1. **Front sheet only (pockets):** flood-fill 4-connected components of pixels whose white-sheet RGB are all ≥ 253 and whose cut alpha > 0. Any component larger than \`250·f²\` px (f = loaded width / 3504) gets alpha 0.
+2. **Both sheets (haze):** four passes over the same zone. A pixel with min(RGB) ≥ 232 in the white sheet and max−min ≤ 16 gets alpha 0 if its cut alpha < 225 or any 4-neighbour already has alpha 0.
+
+Export the cleaned canvas with \`toBlob(..., "image/webp", .92)\`, put it on the root as CSS variables \`--sheet\` (front) and \`--side\` (side), and use \`var(--sheet)\` / \`var(--side)\` as each sprite's \`background-image\`. Start with the raw cut URLs and swap when ready. Wait for both (failsafe 10 s) before showing the dresses. Then preload both model sheets.
+
+## 4. Stage system (desktop, ≥ 820 px wide)
+
+All scene content lives in one \`1440×900\` px stage (\`transform-origin: 0 0\`) inside a fixed full-viewport \`.hero\` (overflow hidden). Every coordinate below is in stage px.
+
+- \`cover = max(W/1440, H/900)\`. If \`900·cover − H > 24·cover\` (a wide, short screen, where cover would crop the headline or caption), use \`u = H/888\` instead, else \`u = cover\`.
+- \`ox = (W − 1440u)/2\`, \`oy = (H − 900u)·0.4\` (when cropping vertically, 40% comes off the top). Stage transform \`translate(ox, oy) scale(u)\`.
+- Two extra copies of the plate, \`transform: scaleX(-1)\`, at \`left: -1440px\` and \`left: 1440px\`, so on wide screens the room continues past each side with mirrored curtain, wall and floor.
+- The nav sits outside the stage, pinned to the viewport with its own unit \`--n = clamp(min(W/1440, H/900), .72, 1.35)\`, offset inward by \`--nx = max(ox, 0)\` so it lines up with the stage.
+
+### Layers inside the stage, in paint order
+
+1. **Plate:** \`0, 0, 1440×900\`, stretched to fill.
+2. **Rail:** the full-frame rail cut-out at \`left 17.7, top 9.9, width 1413.8, height 902.2\` (\`max-width: none\`, pointer-events none). This places its posts at x 309 / 1350, the top bar at y ≈ 294 and the feet at y ≈ 812.
+3. **Headline** \`h1.hl\`: two block spans, "Dress up." / "Glow up.", uppercase Anton 94.5 px, line-height 83 px, colour \`--ink-2\`, at \`left 83.4, top 122.5\`. Use \`transform: scaleX(.913)\` from the top-left so the ink spans x 86–400 (line 1) and 86–386 (line 2), with caps top at y 122 and 205.
+4. **Sentence** \`p.sub\`: "Soft satin, pearl buttons and a little shine for tonight." Inter 16.3 px / 24.5 px, \`--ink\`, \`left 443, top 184.7, width 232\`, wrapping after "and".
+5. **Dresses:** see §5.
+6. **Hit columns:** one transparent \`<button>\` per dress, \`top 276, height 592\`, z 50 (see §6).
+7. **Sticker** \`button.sticker\`: "Peek at this piece", uppercase Inter 10 px weight 700, letter-spacing .11em, \`--pink\` background, \`--ink\` text, padding 7/13/6, \`box-shadow 0 3px 8px rgba(96,52,38,.18)\`, z 45. Hidden: \`opacity 0; transform: translate(-50%,0) rotate(-5deg) scale(.9)\`. Shown: \`opacity 1; scale(1)\`, transitions .16 s opacity / .2 s transform.
+8. **Bag** \`button.bag\`: hit box at \`left 84.4, top 667.7, 205.3×197.2\`, z 30, \`transform-origin: 50% 100%\`.
+   - It holds the full-frame bag cut-out at \`left -78.3, top -642.6, width 1383.2, height 891\`.
+   - A soft contact shadow \`::before\`: an ellipse 22 px tall, 6 px below the bottom, from 4% to 98% of the width, \`radial-gradient(closest-side, rgba(110,62,46,.32), transparent)\`, blur 3 px.
+   - A count badge: a 40 px circle \`#F7C9C4\` with \`--ink\` Inter 15/500 text, at \`left 182.6, top 45.3\` inside the box, \`box-shadow 0 2px 6px rgba(96,52,38,.14)\`.
+9. **Credit:** "Created by Perlé Atelier.", Inter 10.5 px, \`--ink\` at 80% opacity, right 38, top 861.
+
+### Nav (fixed, z 20, \`--n\` units)
+
+- **Wordmark** "PERLÉ": Cormorant Garamond 500, 46n px, letter-spacing .14em, \`--rose-gold\`, line-height 1, at \`left: nx + 84n, top: 32.5n\`. It is a link to \`/\`.
+- **Pill** "YOUR BAG" + count:
+  - Box: \`right: nx + 62n, top 20n, height 42n\`, fully rounded, background \`--ink\`, text \`#FBF1EC\` Inter 14n.
+  - Spacing: padding \`0 8n 0 19n\`, gap 14n.
+  - Count: a 27n circle \`#F8D3CF\`, \`--ink\`, 13n/500.
+  - Clicking it opens the bag panel.
+
+### Caption under the rail (outside the stage, positioned in stage coordinates)
+
+- Box: centred at stage x 839, top \`min(oy + 845u, H − 54u)\`, width 520, \`transform: translate(-50%,0) scale(u)\`, z 35, text centred.
+- **Line 1:** Inter 16/600 \`--ink\`, letter-spacing −.005em. Idle text "Find your after-dark slip."
+- **Line 2:** Inter 11 \`--muted\`, 3 px gap. Idle text "Hover to browse. Click to see it on." (on \`(hover: none)\` devices: "Tap to browse. Tap again to see it on.").
+- **Swapping:** add \`.swap\` (both lines fade to 0 over .14 s), change the text after 110 ms, then remove \`.swap\`.
+- **Toast** inside it, at top 16 px, centred:
+  - Look: \`#1E1310\` background, \`#FBF1EC\` Inter 12/600, padding 9×18, fully rounded.
+  - Hidden: \`opacity 0, translateY(8px)\`.
+  - Shown for 2.6 s: opacity .22 s, transform .3 s.
+
+## 5. The dresses
+
+Scale: sheet px × **S = 0.44** = stage px. The hook line is **HOOK_Y = 291**. The usable rail runs **RAIL_L = 347** for **RAIL_W = 970** px. **FLOOR = 838** is the lowest a pulled-forward hem may reach.
+
+Each dress is a zero-size wrapper \`.dress\` at \`left: cx (hook x), top: 291\`, z-index = index + 1, \`transition: left .34s var(--ease), opacity .22s linear\`. It holds two layers (\`.art\`, absolute, background from the sheet):
+
+- \`.side\`, from the side sheet with row top 54/1192:
+  - placement: \`left = −(hookX − x)·S\`, \`top = (y − rowTop)·S\`
+  - size: \`w·S × h·S\`
+  - background: \`background-size: 3504S × 2336S\`, \`background-position: −x·S −y·S\`
+  - \`transform-origin: (hookX − x)·S  −(y − rowTop)·S\`, which is the hook point
+- \`.front\`, the same construction from the front sheet with row top 42/1202.
+
+Both layers get \`filter: drop-shadow(0 7px 9px rgba(96,52,38,.16))\` and the transition \`transform .22s var(--ease), opacity .18s linear, filter .22s var(--ease)\`.
+
+- **Rest:** \`.side\` opacity 1, no transform. \`.front\` opacity 0, \`transform: scaleX(.58)\`.
+- **Hovered (\`.on\`):** wrapper z 40 (!important).
+  - \`.side\` → opacity 0, \`scale(var(--k)) scaleX(.55)\` (it squeezes out).
+  - \`.front\` → opacity 1, \`scale(var(--k))\` (it opens up into the front view and grows from the hook), shadow \`drop-shadow(0 22px 24px rgba(96,52,38,.26))\`.
+  - Per-dress \`--k = min(1.42, (838 − 291) / (frontH·S))\`, so short dresses grow 1.42× and long gowns stop with the hem at y 838.
+
+### Slots (\`place()\`)
+
+The dresses still on the rail are laid out left to right in slots:
+
+- **At rest:** every slot is \`970/n\`, and the dress sits in the slot centre: \`cx = RAIL_L + (k + .5)·step\`.
+- **One dress hovered:** its slot is \`G = min(frontW·S·k·0.8 + 28, 970·0.42)\` and the others share \`(970 − G)/(n − 1)\`. This pushes the dresses on its left further left and the ones on its right further right; the \`left\` transition animates the push.
+- The hit buttons take the same slots: \`left = slot start, width = slot width\`.
+
+### The twelve dresses (name, price, colour line, description, fabric & fit)
+
+1. Golden Hour — $128 — Peach satin — "A liquid peach slip that pools at the hem. Cowl neck, bias cut, made for long dinners." — "Heavy satin with a soft fishtail. True to size; the bias cut skims the body."
+2. Pearl Drop — $96 — Shell pink — "A shell-pink mini with pearl-strung straps and a pearl hem that catches every light." — "Satin with strung glass pearls. Fitted through the body; size up for room."
+3. Champagne Toast — $112 — Champagne — "Champagne satin gathered at one side, so the dress sits like a pour of bubbles." — "Satin with side ruching. True to size; the ruching gives a little stretch."
+4. First Light — $124 — Pearl white — "A pearl-white slip with a beaded neckline. Quiet in daylight, luminous at night." — "Silky satin, pearl-beaded straps. True to size; lightly lined."
+5. Rose Bloom — $134 — Dusty rose — "Dusty-rose satin ruched up the hip and finished with a hand-tied rosette." — "Satin with an asymmetric draped hem. Fitted; size up between sizes."
+6. Velvet Hour — $108 — Mauve taupe — "A mauve-taupe cowl slip with a long, easy line from strap to hem." — "Washed satin, bias cut. True to size with a relaxed fall."
+7. Lace Whisper — $92 — Ivory lace — "An ivory lace mini with a scalloped hem for garden parties and late cake." — "Corded lace over a soft lining. True to size."
+8. Tutu Dream — $148 — Blush tulle — "A corset bodice over clouds of blush tulle. The most dramatic piece on the rail." — "Boned satin bodice, five layers of tulle. Size to your bust."
+9. Moonbeam — $116 — Ivory gold — "A warm ivory slip with pearl straps and a glossy, moon-bright finish." — "Satin with a pearl neckline. True to size; lightly lined."
+10. Petal Pull — $126 — Rose pink — "Rose-pink satin ruched along one side with a soft rosette at the hip." — "Satin with side ruching. Fitted; size up for room."
+11. Lilac Haze — $104 — Pale lilac — "A pale lilac slip that looks pink in candlelight and silver at dawn." — "Fluid satin, bias cut. True to size."
+12. Garden Party — $98 — Cream floral — "A cream slip printed with tiny blush blooms and finished with tie straps." — "Printed satin with adjustable ties. True to size."
+
+## 6. Interactions
+
+### Hover (mouse) and first tap (touch)
+
+- \`pointerenter\` on a hit column (mouse only) → \`setHover(i)\`.
+- \`pointerleave\` on the hits container → \`setHover(-1)\`.
+- Keyboard focus on a hit also hovers.
+- \`setHover(i)\` removes \`.on\` from the previous dress, sets the new one and calls \`place()\` (the push). It then adds \`.on\` and shows the sticker:
+  - sticker \`left = cx\`, \`top = 291 + frontH·S·k − 18\`, tilted −5°
+  - caption becomes "Name · $Price" / "Colour / XS – XL"
+- \`setHover(-1)\` hides the sticker and restores the idle caption.
+- **Click:** on mouse it opens the product window. On touch/pen, the first tap on a dress that isn't hovered only hovers it, and the second tap opens it. Clicking the sticker opens the hovered dress.
+
+### Product window (\`.scrim\` + \`.pdp\`)
+
+**Open:**
+- \`body.dim\` blurs the hero and nav (\`blur(11px) saturate(.96)\`, .22 s).
+- The scrim \`rgba(58,38,32,.10)\` fades in over .2 s.
+- The panel goes from \`scale(.955)\` and opacity 0 to normal (.24 s ease / .2 s).
+- Focus moves to the close button.
+
+**Panel:** \`min(66vw,1000px) × min(78vh,640px)\`, radius 22, background \`linear-gradient(135deg,#FBF5F1,#F7ECE6 60%,#F8E3E0)\`, \`box-shadow 0 30px 80px rgba(70,35,25,.22), 0 4px 14px rgba(70,35,25,.08)\`. Two columns, 46% / 54%.
+
+**Left column, the photo:**
+- Background \`#EEE0D4\` (\`#E9DCD0\` for dresses 2 and 7).
+- "Modelled" view:
+  - one model-sheet cell, scaled to the column height and centred in a clip box as wide as the scaled cell
+  - dresses 2 and 7 use the re-shot cells 0 and 1 instead
+- "On its hanger" view: the front sprite, scaled to fit 80% of the box, centred, lifted 24 px, \`drop-shadow(0 10px 14px rgba(96,52,38,.18))\`.
+- The two views crossfade over .2 s.
+- Toggle pills, centred 18 px from the bottom: "Modelled" / "On its hanger".
+  - Size: 30 px tall, padding 0 14, Inter 11.5/600, gap 6.
+  - Active: \`#1E1310\` with \`#FBF1EC\` text. Inactive: \`#FFF8F4\` with \`--ink\` text.
+
+**Right column (padding 52/48/36/40), in order:**
+- "PERLÉ" in Cormorant 22 px, .2em, rose-gold
+- name: Inter 32/700, −.02em, 30 px gap above
+- price "$128.00": 17/600, 18 px gap above
+- description: 14/1.55, max 400 px
+- "Find your size": 12/700, 24 px gap above
+- five size chips XS S M L XL:
+  - size 42×36, 1 px \`#DCC3BA\` border, \`#FFF9F6\` background, 12.5/500, gap 8
+  - **M is preselected on every open**
+  - selected chip: \`#1E1310\` with \`#FBF1EC\` text
+- hint "Choose a size to make it yours.": 11.5 px \`--muted\` (turns \`#B4473C\` if no size is chosen)
+- "Put in bag" button: 48 px, \`#1E1310\`, uppercase 12.5/700, .12em, max 440 px
+- "Fabric & fit" disclosure:
+  - a \`<details>\` with a 6 px triangle that rotates 90° when open, a hairline above it
+  - text 12.5/1.55
+- line "Late nights deserve a soft shine.": 11.5 \`--muted\`
+
+**Close:** the round 34 px close button (\`#1E1310\`, × icon), Esc, or a click on the scrim.
+
+### Put in bag: the fly into the bag (as in the original reel)
+
+1. The button turns to "In your bag ✓" (\`#5E3A30\`). After 380 ms the window closes, with the blur and scrim fading.
+2. Disable the hit columns. Make sure the chosen dress is hovered: front-on, pulled forward, neighbours pushed. Hide the sticker. On phones, smooth-scroll the rail to \`left: 0\` so the bag is on screen.
+3. Animate the dress wrapper with Web Animations: delay 420 ms, duration 820 ms, \`cubic-bezier(.45,.05,.55,.95)\`, fill forwards.
+   - Distances: \`dx = 186 − cx\` and \`dy = 712 − 291 − frontH·S·k·0.16·0.55\`. The bag mouth is at stage (186, 712).
+   - Keyframes:
+     - 0: \`translate(0,0) scale(1)\`
+     - .2: \`translate(.06dx, −34px) scale(.92)\` (it lifts off the hook)
+     - .48: \`translate(.45dx, .2dy) scale(.6)\`
+     - .76: \`translate(.85dx, .72dy) scale(.3)\`
+     - .9: \`translate(dx, dy) scale(.16)\`
+     - 1: \`translate(dx, dy + 46px) scale(.144)\`
+   - At 55% of the flight add \`.flying\` (z 26, below the bag's z 30), so it drops in behind the bag's front.
+4. **On finish:**
+   - Bag dip-and-settle, 420 ms ease-out: \`translateY(0) scale(1,1)\` → (.35) \`translateY(4px) scale(1.05,.95)\` → (.7) \`translateY(-2px) scale(.98,1.02)\` → none.
+   - Bag count pop: scale 1 → 1.35 → 1 over 380 ms.
+   - Hide the dress (\`.gone\`, with transitions off for one frame so it doesn't flash back), clear the hover, cancel the animation and re-enable the hits.
+   - Then mark it off the rail, call \`place()\` so the gap closes (.34 s), update both counts and show the toast "<Name> is in your bag."
+
+### Bag panel
+
+The bag or the pill opens it (any product window closes first). Same scrim and blur.
+
+- **Panel:** \`min(430px,92vw) × min(86vh,720px)\`, padding 40/30/26.
+- **Title:** "Your pearl-pink picks.", Inter 27/600, −.025em.
+- **Rows:**
+  - a 62×80 thumbnail (\`#F3E6DE\`, radius 10, the front sprite fitted to 54×70)
+  - name 14/600
+  - "Colour · Size M" 12 \`--muted\`
+  - price 13.5/600
+  - an underlined "Remove" 11.5 \`--muted\`, which puts the dress back on the rail and calls \`place()\`
+  - hairlines \`--line\`
+- **Empty state:** "Nothing on hold yet. Pick a dress from the rail."
+- **Footer:** "Subtotal" with a bold 19 px total.
+
+## 7. Load sequence (one timeline, run once)
+
+The root starts with class \`js-intro\`, which hides the headline spans, sentence, dresses, bag, logo, pill and caption. On the first frame, remove it and run Web Animations with \`fill: backwards\` and the ease \`cubic-bezier(.2,.8,.2,1)\`:
+
+| Element | Keyframes | Duration | Delay |
+|---|---|---|---|
+| Logo | opacity 0 → 1, translateY(−8px) → 0 | 700 ms | 60 ms |
+| Pill | opacity 0 → 1, translateY(−8px) → 0 | 700 ms | 120 ms |
+| Each headline line | from opacity 0, translateY(38%), \`clip-path: inset(0 0 100% 0)\` to fully shown | 950 ms | 140 ms + 120 ms per line |
+| Sentence | opacity 0 → 1, translateY(10px) → 0 | 900 ms | 380 ms |
+| Bag | opacity 0 → 1, translateY(10px) → 0 | 800 ms | 520 ms |
+| Caption | opacity 0 → 1 | 700 ms | 800 ms |
+| Dresses (once both cleaned sheets are ready) | opacity 0 → 1, translateY(−14px) → 0 | 760 ms | 45 ms per dress |
+
+Failsafe: remove \`js-intro\` after 2.6 s regardless.
+
+## 8. Phones and small screens (< 820 px)
+
+- The body scrolls vertically. The hero is in normal flow (min-height 100svh) on \`radial-gradient(130% 55% at 50% 0%, #F6E5D9, transparent 70%), #EED7C9\`. The room image appears only once, inside the rail strip.
+- **Nav:**
+  - It sits absolutely at the top.
+  - Wordmark at left 20 / top 22, 27 px.
+  - Pill at right 16 / top 14: 38 px tall, 12.5 px text, gap 10, padding 0 6 0 15, a 26 px count.
+- **Copy block** (padding 92/20/6), replacing the in-stage headline and sentence:
+  - headline: Anton \`clamp(56px,17vw,84px)\` / .87, −.3px
+  - sentence: 15.5/1.48, max 300 px, 14 px gap
+- **Rail strip** \`.rack\`:
+  - Height: start from \`min(64svh,560px)\` to get \`u = max(height/684, W/1148)\`, then set its height to \`684u\`.
+  - The track is \`1440u\` wide with overflow hidden, so you swipe through one room only. The mirrored plates are hidden.
+  - Stage transform \`translate(0, −200u) scale(u)\` (it shows stage y 200–884).
+  - Horizontal swipe only (\`overflow-x: auto\`, no scrollbar, \`overscroll-behavior-x: contain\`), starting at \`scrollLeft = 292u\` (the rail start). Swipe left for the bag.
+  - Edges: \`mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% − 36px), transparent 100%)\`, so the strip fades into the page colour with no seam.
+- **Caption:** in flow below the strip (padding 4/20/26, min-height 92), toast at top 52.
+- **Product window and bag panel:** full screen (100vw × 100dvh, no radius). The product window stacks the photo (47dvh) above the details (padding 24/22/30, title 27 px).
+- **Taps:** the first tap previews (turns the dress front-on and pushes its neighbours), the second opens it.
+
+## 9. Reduced motion
+
+Under \`prefers-reduced-motion: reduce\`, turn off all transitions and animations. The intro is skipped (the dresses just appear once the sheets are ready), and Put in bag bags the dress immediately with no flight.`;
+
+export const STRIDE_PROTEIN_PROMPT = `# Stride — plant protein bar site with one travelling 3D bar
+
+Build a single-file, four-section landing page for a fictional plant protein bar brand called **Stride**. The page sells five bar flavours. Its centrepiece is a real-time 3D bar wrapper (Three.js / WebGL). Every bar on the hero arc is 3D. The bar you pick in the hero then travels down the page as one object:
+- It flies into a pinned "what's inside" section and flips 180° at every step.
+- It spins through a storm of its own ingredients.
+- It lands exactly on its own card in the shop grid.
+
+The background of the hero and section 2 always takes the active flavour's colour. When the flavour changes, the new colour grows out as a circle from behind the centre bar.
+
+Recreate the page exactly as described below: every element, value, asset URL, font, animation and interaction.
+
+---
+
+## 1. Assets
+
+Every image and video is a direct Higgsfield result link. Images go through the images.higgs.ai resizer. Do not re-host, crop or slice any asset into separate files. Small items are shown as CSS \`background-position\` crops of one sheet, and as WebGL texture crops of that same sheet.
+
+| Asset | URL | How it is used |
+|---|---|---|
+| Wrapper + ingredient sheet (transparent PNG, 2688 × 1520 source px) | \`https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_132032_30242d8c-5062-4d60-8a3d-238f0a2ff788.png&w=2200&q=85\` (raw result: \`https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261116_132032_30242d8c-5062-4d60-8a3d-238f0a2ff788.png\`) | Set as the CSS custom property \`--sheet\` on \`:root\` (\`url("…")\`). Every \`.spr\` element uses it as \`background-image\`. The same URL is loaded once more as an \`Image\` with \`crossOrigin="anonymous"\` to build the WebGL textures (the server sends \`Access-Control-Allow-Origin: *\`). |
+| Intro clip (Kling 3.0, MP4, 1280 px wide) | \`https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261116_131908_b6239896-c077-450c-ad91-575153973fcf.mp4\` | Full-screen intro video. Bar chunks, oats and berries burst toward the camera on a lilac background. |
+| Three.js 0.160.0 | \`https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js\` | Loaded through an import map as \`three\`. |
+| RoomEnvironment | \`https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js\` | Import map prefix \`three/addons/\` → \`https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/\`. Used for soft reflections on the foil. |
+
+### Crop boxes on the sheet (source pixels, \`[x, y, w, h]\`)
+
+All five wrappers sit upright in one row. Each one has crimped seals at the top and bottom (about 6% of its height each). The wrapper colour matches its flavour. The art reads STRIDE / flavour name / ingredient photo / "PLANT PROTEIN BAR" / "12G PROTEIN".
+
+| # | Flavour | Wrapper box | Flavour colour | Ingredient bit used |
+|---|---|---|---|---|
+| 0 | Peanut Cocoa | 98, 145, 403, 849 | \`#b79474\` | bit 1 |
+| 1 | Berry Oat | 620, 145, 402, 849 | \`#ab9ac4\` | bit 0 |
+| 2 | Salted Caramel | 1137, 145, 402, 849 | \`#d1ad6c\` | bit 2 |
+| 3 | Mint Chip | 1661, 145, 402, 849 | \`#94bdb4\` | bit 3 |
+| 4 | Strawberry | 2184, 145, 403, 849 | \`#d396a7\` | bit 4 |
+
+The ingredient bits sit in a second row below the wrappers:
+
+| Bit | Box | Content |
+|---|---|---|
+| 0 | 650, 1090, 340, 305 | blueberries and raspberry |
+| 1 | 110, 1125, 280, 255 | chocolate chunks and peanuts |
+| 2 | 1175, 1110, 320, 285 | salted caramel cube |
+| 3 | 1680, 1085, 380, 305 | mint leaves and dark chocolate |
+| 4 | 2280, 1095, 250, 295 | half strawberry |
+
+**CSS sprite crop.** For a box \`(x, y, w, h)\` with optional padding \`pad\`, first enlarge it: x − pad, y − pad, w + 2·pad, h + 2·pad. Then set:
+- \`background-size\`: \`SW/w × 100%\` horizontally and \`SH/h × 100%\` vertically, where SW = 2688 and SH = 1520.
+- \`background-position\`: \`x/(SW − w) × 100%\` horizontally and \`y/(SH − h) × 100%\` vertically.
+
+Wrappers always use pad = 4. Bits use pad = 0.
+
+## 2. Fonts
+
+Self-host the latin WOFF2 files. In the standalone file they are base64 data URIs.
+
+| Family | Weights | Source | Role |
+|---|---|---|---|
+| Archivo Black | 400 | Google Fonts | Display caps: hero title, section headlines, outline numbers, card names, builder headline. Class \`.disp\`: uppercase, letter-spacing −0.01em, line-height 0.92. |
+| Inter (variable) | 100–900 | Google Fonts | UI text: nav, brand wordmark (800, tracking 0.06em), buttons. |
+| DM Mono | 400, 500 | Google Fonts | Captions, the "Autoplay" label, the Skip pill, the shop caption, the builder price and the count markers. |
+
+All four use \`font-display: swap\`. Before the bar backs are drawn on canvas, the code awaits \`document.fonts.load\` for Archivo Black 400, DM Mono 400 and 500, and Inter 700.
+
+## 3. Head, tokens and scaling
+
+- **Head:** title "Stride: Plant Protein Bars"; meta description "Five bold flavours of plant protein bar. Pressed, not baked."; viewport \`width=device-width, initial-scale=1, viewport-fit=cover\`.
+- **Colour tokens:**
+  - \`--ink\` \`#1c1a1f\` (text)
+  - \`--cream\` \`#f0e8e0\` (page and shop background)
+  - \`--dark\` \`#191a1e\` (builder background)
+  - \`--flav\` (the live flavour colour, default \`#ab9ac4\`)
+- **Ease token:** \`--ease: cubic-bezier(.22,.8,.24,1)\`.
+- **Scaling:**
+  - Hero unit: \`--u = min(100vw/1440, 100vh/900)\`. The hero is laid out on a 1440 × 900 frame centred in the viewport.
+  - Scrolling sections use a width unit: \`--w = 100vw/1440\`.
+  - Nav unit: \`--n = min(100vw/1440, 1px)\`.
+  - Section 2 uses a fixed 1440 × 900 frame (390 × 780 on phones), scaled with \`transform: translate(-50%,-50%) scale(k)\` from the centre of the viewport. Desktop k = min(vw/1440, vh/900); phone k = min(vw/390, vh/780).
+  - Below 820 px wide, a separate phone layout applies.
+- **Body:** \`overflow-x: hidden\`. While the intro plays, the body has class \`locked\`, which sets \`overflow: hidden\`.
+
+## 4. Layering (important)
+
+There is one \`<canvas id="gl">\`, the first element in \`<body>\`:
+- Styles: \`position: fixed; inset 0; width 100vw; height = innerHeight px; z-index: 2; pointer-events: none\`.
+- Every 3D bar on the page is drawn into it.
+- Section backgrounds are not positioned with a z-index, so they paint underneath the canvas.
+
+What sits above the canvas:
+- hero title (z 60), next button (z 60), Autoplay button (z 60)
+- nav (z 50)
+- intro (z 100)
+- section 2's front layer: a separate \`position: fixed\` element at z-index 3, described in §8
+
+What sits under the canvas:
+- hero counter (z 1), rings, floating bits
+- section 2's big outline number
+- everything in the shop and the builder
+
+The hero must not use \`isolation\` or create any other stacking context, or the title would fall under the canvas.
+
+## 5. The 3D bar
+
+### Geometry: one shared shape for every flavour
+
+The wrapper is 1 unit wide and BH = (849 + 8)/(403 + 8) ≈ 2.085 units tall (the aspect of the padded art crop). It is made of two surfaces, a front and a back. Each is a \`PlaneGeometry(1, BH, 30, 64)\`, with every vertex pushed out along z.
+
+For a vertex with plane UV (u, v):
+- ex = |2u − 1| (0 at the centre line, 1 at the side edges)
+- ev = min(v, 1 − v) (0 at the top and bottom ends)
+- crimp band CR = 0.062
+
+How far each vertex is pushed out:
+- **Inside the crimp band (ev < CR):** a flat seal with vertical crimp teeth. z = 0.006 + 0.006·|sin(u·π·34)|.
+- **Everywhere else:** a puffed pillow.
+  - across = (max(0, 1 − ex^2.6))^0.62
+  - along = (clamp((ev − CR)/0.11, 0, 1))^0.7
+  - z = 0.012 + 0.118·across·along + 0.004·sin(23u + 31v)·across (the last term is a faint crinkle)
+
+The front surface uses +z. The back surface uses −z, with u mirrored in its UVs (u → 1 − u) and every triangle's winding reversed so it faces outward. Recompute the normals for both.
+
+### Textures, per flavour
+
+**Front:** the wrapper's padded crop from the sheet, drawn into a canvas.
+- Canvas width = round((w + 8)·1.5·0.75); height = width·BH.
+- Source rect = box ± 4 px, multiplied by \`naturalWidth/2688\`, because the resizer serves a 2200 px wide image.
+
+**Back:** drawn in code inside the same silhouette.
+1. Draw the crop mirrored horizontally.
+2. With \`source-atop\`, fill the body between the seal bands with the flavour colour at 0.9 alpha. Fill both seal bands (each 7.5% of the height) at 0.35 alpha.
+3. Lay a horizontal sheen gradient over the body (0: rgba(0,0,0,.10), 0.28: rgba(255,255,255,.14), 0.5: transparent, 0.8: rgba(0,0,0,.04), 1: rgba(0,0,0,.14)).
+4. Draw STRIDE, "<FLAVOUR> · 50 G", white 92% rounded nutrition panel (Calories 210 / Protein 12 g / Total fat 9 g / Carbohydrate 22 g / Fibre 6 g / Sugars 8 g / Salt 0.2 g), INGREDIENTS wrapped list, seeded barcode card, and "PRESSED, NOT BAKED".
+
+Both textures use \`CanvasTexture\`, \`colorSpace = SRGB\`, \`anisotropy = 8\`.
+
+### Materials, lighting and camera
+
+- \`MeshPhysicalMaterial\`: \`transparent: true\`, \`alphaTest: 0.5\`, \`roughness 0.45\`, \`metalness 0\`, \`clearcoat 0.5\`, \`clearcoatRoughness 0.32\`, \`envMapIntensity 0.42\`.
+- Environment: \`PMREMGenerator.fromScene(new RoomEnvironment(), 0.04)\`, Ambient 0.55, Directional key 1.1 from (−0.6, 0.9, 1.4).
+- Soft contact shadow plane (1.25 × 1.04·BH) behind each bar with radial gradient, \`depthWrite: false\`, \`renderOrder −1\`, width scaled by \`max(0.3, |cos(ry)|)\`.
+- Camera: \`D = clamp(1500·min(vw/1440, vh/900), 1000, 2200)\`, \`PerspectiveCamera\` at (0, 0, D), \`fov = 2·atan((vh/2)/D)\`, near 10, far 4D.
+
+## 6. Section 1 — Hero carousel (\`#flavors\`)
+
+- Height 100svh (min 300px), \`overflow: hidden\`, background \`var(--flav)\`.
+- Arc slots: |k|=0 (0, 0, 430u, 0°, 0°), |k|=1 (245u, 24u, 330u, 4°, 16°), |k|=2 (452u, 44u, 312u, 8°, 26°), |k|=3 (660u, 80u, 296u, 12°, 34°), |k|=4 (860u, 118u, 280u, 15°, 40°). Depth \`z = −|k|·34u\`.
+- Pool of 11 bars + 1 traveller bar; idle float \`b = sin(now/4600·2π + 1.37j)\`.
+- Drag with velocity flicks, raycast click, →/← keys, Next button, Autoplay every 3200 ms, feathered radial circle colour reveal (420 ms), per-letter rising title, soft crossfade counter, desktop smooth wheel scroll.
+
+## 7. Intro → hero entrance
+
+- Full-screen Kling 3.0 video (\`0.55 s\` to \`4.6 s\`), Skip intro pill, cream STRIDE logo stamp pop (380 ms + 650 ms hold), 9 s failsafe.
+- Entrance sweeps \`pos\` from −2.6 to 1 (Berry Oat, counter "02") over 1700 ms with \`cubic-bezier(.16,1,.3,1)\`.
+
+## 8. Section 2 — "Inside" (\`#inside\`), pinned, with the bar flipping
+
+- 500vh sticky section + separate fixed \`#inFront\` layer at z 3 above \`#gl\`.
+- 4 steps (01 REAL FOOD, FIRST / 02 PRESSED, NOT BAKED / 03 WRAPPED SAME DAY / 04 selected flavour name), time-based 720 ms sine flip per 180°, clickable step icons, 20-piece single-wave ingredient storm (q from 0.76 to 1.0) with 720° spin and dark overlay.
+
+## 9. Section 3 — Grab a bag (\`#shop\`)
+
+- Cream background, line-masked "GRAB / A BAG" reveal, DM Mono caption, 5-column tilted cards (\`perspective 1200px\`), press scale 0.97, bar click squash poke, "+" fly-to-cart.
+
+## 10. The traveller: one bar, hero → section 2 → its card
+
+- Blends A (hero) → B (\`#inBar\`) via \`easeInOut(p1)\` → C (live shop card \`.pk\`) via \`easeInOut(p3)\`. Hides flat sprite on live card (\`.gl .card.live .pk { visibility: hidden }\`).
+
+## 11. Section 4 — Build your 3 pack (\`#range\`)
+
+- Dark \`#191a1e\` section, "BUILD YOUR / [3] PACK & / SAVE $1.49", pulsing flavour radial glow with 3 slots, 5 thumbnails with ✓/count rings, auto-fills on first 30% view, Buy pill ("$7.48") flies all 3 bars to the nav basket chip with badge bounce.
+
+## 12. Nav, Phone (< 820 px), Landscape & Reduced Motion
+
+- Fixed frosted pill nav with sliding active highlight, \`% OFF\`, basket + badge, and \`First dibs\`; moves pill to bottom on < 820 px; supports ≤ 359 px, landscape, short desktop, and \`prefers-reduced-motion: reduce\`.`;
+
+export const EMBERS_FOUNDRY_PROMPT = `# Embers Foundry: recreation prompt
+
+Build a single-file, two-state landing page called "Embers Foundry". It is a dark, cinematic, full-viewport page with no document scroll. The first state is a hero: a straight-on view of an iron gate in a stone courtyard, with a giant word "Embers" behind two charcoal rock mounds. The second state ("section 2") shows the same courtyard from a three-quarter angle, with a title, a paragraph and three image cards. One wheel tick, swipe or key press switches between the states. Between them, a pre-rendered camera-move video is scrubbed from a frame cache while the text animates with masks. Every timing below was measured frame by frame from the reference reel. Copy the numbers exactly.
+
+## 1. Assets (use these exact URLs; do not re-host)
+
+Every image goes through the Higgsfield image proxy. The pattern is https://images.higgs.ai/?default=1&output=webp&url=ENCODED_RESULT_URL&w=WIDTH&q=85.
+
+| Role | Exact URL used in the page | Notes |
+|---|---|---|
+| Hero background plate (straight-on view, no UI, no word, no mounds) | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061107_c3030a30-c49e-4b74-be3f-c8a0750c193b.png&w=1344&q=85 | 1344×752 source. Dark stone courtyard, black iron torii-style gate with a glowing molten copper disc behind its bars, two braziers with flames, warm skylight slit at the top, wet reflective floor, dark red tree at the right edge. |
+| Section 2 background plate (three-quarter view of the same courtyard) | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061140_af2262a5-c52c-472a-be3c-ccfbdf621c3a.png&w=1344&q=85 | 1344×752. Gate on the right two-thirds, skylight running diagonally, dark rock in the bottom-left foreground. |
+| Rock mounds cut-out (transparent PNG) | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_071757_11ac0e5d-35f5-4e49-bdab-2cee6a7a2ae3.png&w=1344&q=85 | 1344×752 with alpha. Two charcoal rock mounds with an orange rim light. Left half and right half clipped from the same image. Load with crossorigin="anonymous". |
+| Card art sheet (2×2 grid) | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061140_b66e0e91-d128-4f2f-9076-3a6fee12924e.png&w=1024&q=85 | 1024×1024. Top-left: forge hall. Top-right: workshop. Bottom-left: anvil. Bottom-right: iron gate. background-size 200% 200%. |
+| Camera-move video (Kling 3.0, 5 s, 24 fps, 121 frames, 1280×716, H.264, no audio) | https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261123_061238_19527355-b1cd-46dc-b72e-6eb7e0efd788.mp4 | Continuous camera arc from hero plate to section 2 plate. Fetch with mode "cors". |
+
+## 2. Fonts
+
+- "Archivo Wide" (Archivo variable, latin subset): https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdnoLg.woff2 (font-weight 300 600, font-stretch 62% 125%, font-display swap).
+- "Onest" (latin): https://fonts.gstatic.com/s/onest/v11/gNMKW3F-SZuj7xmf-HY.woff2 (font-weight 400 500, font-display swap).
+
+## 3. Tokens & Units
+
+- --deep #121110, --dark #1F1815, --accent #5D3827, --soft #C5794B, --light #EDE3DA.
+- --u = min(100vw / 1440, 100vh / 810), --s = 100vw / 1440, --ease-out = cubic-bezier(.16,1,.3,1).
+
+## 4. Structure, Mounds Clean-Up & Frame Cache
+
+- Layers: Hero plate, Section 2 plate, 1280×720 Camera canvas, vertical shade, Foreground box ("Embers" giant word in 6 italic letter elements behind left & right clipped mounds), Nav (56×56 emblem SVG, Forges/Halls/Relics/Braziers/Ashes links, Menu icon), 7-icon Glyph column, Hero section (masked title, masked body, 164u×114u video card with #play triangle, 4 masked captions 01–04), Section 2 ("Unveiling / deep halls / of the forge.", 7-line paragraph, 26×26 up-right arrow, 3 "Exploring" cards).
+- Runtime mounds green-edge cleanup: m = max(r, b), d = (g − m) / 255; if d > 0 multiply alpha by (1 − smoothstep(.10, .38, d)) and set g = min(g, m × .96).
+- 1.2s after start, fetch MP4 as ArrayBuffer, hand-parse moov/avcC/sample tables, decode with WebCodecs VideoDecoder to 1280×720 JPEG blobs (quality .86, fallback via requestVideoFrameCallback), scrub with up to 6 frames lookahead (max 4 decodes in flight) and ease-out cubic 1 − (1 − x)³.
+
+## 5. Measured Load Sequence & Transitions
+
+- Load sequence (QOUT / COUT / CIN): hero plate 1.3→1 (1350ms), right/left mounds ±45%→0 (1700ms), nav links staggered 100..500ms, hero title down / body up, Embers letters in order 1,2,5,4,3,6 (630 + [0,100,270,240,200,370]), captions 730/870/970/1000ms.
+- Wheel/swipe/keys switch states with commitStyles + cancel, 55-keyframe 1800ms glide-then-settle curve (f(t) = 1 − 1.506t for t < 0.47s, then 0.293·e^(−(t−0.47)/0.232)), camera arc forward (550ms delay, 1700ms) / backward (200ms delay, 1700ms), responsive phone/portrait-tablet/short-landscape layouts and prefers-reduced-motion support.`;
+
+export const ORVANTE_AGENCY_PROMPT = `# Prompt: Orvante branding-agency page (three sections)
+
+Build a single-file, three-section landing page for a fictional branding agency, **Orvante**. Use plain HTML, CSS and vanilla JS, with no framework and no build step. The look is a strict monochrome editorial layout. A light grey hero with a large black-and-white photo of an Asian man seen from behind is followed by a black manifesto section whose words fill from grey to white, then a bordered "Trusted by" panel with stat cards.
+
+## Media (exact URLs, all on Higgsfield CloudFront)
+
+- **Hero photo:** https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/7dc8b8f3-4ccb-4599-8ce4-7f7c7881bad9.webp
+- **230+ card photo:** https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/a9d3641f-d629-46e5-8d2d-5f75386b803d.webp
+- **Q Industrial card:** https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/9340eb08-877d-4d08-91fb-b70754541d98.webp
+- **Portrait card:** https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/addecc7d-666f-4342-8290-ed7f7cbbffd6.webp
+- **Avatars 1–8:**
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/300f41b1-3de5-4153-afde-06e15e753ad0.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/bfff4cdf-4fda-4491-ada6-62f3b6236492.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/943b121e-fe72-479f-93ae-aa8cd1650f69.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/c673306f-2b81-4c3d-a7d2-3df61d481abb.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2e4fcf11-d0fc-4f31-8f7a-dfe751777141.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/ab458fcd-4c2c-426f-8213-21cc3c7274be.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/c1fcd833-5ac9-41e9-9352-fead7e64fa24.webp
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4c2b3307-e555-4633-949c-efd3b7e09d82.webp
+- **Fonts:** Inter Tight (100–900) and Archivo (wdth 62–125, wght 100–900) via Google Fonts.
+
+## Scale, Colours & Three Sections
+
+- \`u = min(100vw / 1440, 1.333px)\`. Hero paper \`#dadada\`, ink \`#111\`, lower sections \`#000\`, text \`#f4f4f4\`, statement grey \`#6f6f6f\` filling to \`#f4f4f4\`.
+- **Hero (1440 × 938u):** masked portrait photo (764 × 1024u at 338u, −86u), white segmented sliding nav pill (Home/Studio/Works/Blog), date + Contact Us, "PURE / DESIGN" (Archivo wdth 104, 640, 90u) + "(’25)", ● (ABOUT) + Book A Call, 400+ & 230+ stats frame with 6 fictional partner glyphs (Halcyon, Ostra, Fenwick, Monolo, Kitefly, Arbor), frosted ORVANTE glass brand plate over jacket, Lumon · Paperfold · Northwind wordmarks, True Growth pill, availability, and Out Now Q Industrial [2025] card with zooming image and rotating arrow.
+- **Bar & Statement:** 111u black bar (EST 2019 / SCROLL DOWN / LIVE IN DETAILS), centred 830u 5-line manifesto whose word spans fill from #6f6f6f to #f4f4f4 with a 3-word soft edge on scroll, plus 23u sub-line.
+- **Trust Panel (1302 × 429u):** bordered rounded panel with "Trusted by / Hundreds of / Growing / Businesses", 2 frosted 88u glass icon tiles, 56M+ 8-avatar card, 10+ Industry Awards card with SVG laurel badge, and right-clipped Portrait card.
+- **Motion, ?rec=1 Recorder Mode, Phone (≤ 760px) & Reduced Motion:** Web Animations load choreography, 0.12× photo scroll parallax, IntersectionObserver count-ups & avatar pop-ins, timed ?rec=1 recorder mode, single-column phone layout (u = 100vw / 390), and prefers-reduced-motion support.`;
+
+export const DISTILL_READABILITY_PROMPT = `# Prompt: Distill, "Built for people. Read by machines." comparison section
+
+Build a full-viewport **comparison hero** for a fictional AI-readability product called Distill. Use plain HTML, CSS and vanilla JavaScript in one file, with no framework and no libraries.
+
+- **Top:** a nav bar and a two-column hero. On the left, a serif headline, "Built for people. / *Read by machines.*". On the right, a paragraph and an orange pill button.
+- **Below:** a **conveyor belt** of rounded website cards, real mini web pages of a fictional materials company called Kessler built in HTML/CSS, drifts continuously to the left.
+- **The scanner:** at the horizontal centre of the screen stands a glowing orange vertical **scanner line**. Right of the line the cards look like a real website; at the line each card dissolves into a dense cloud of orange pixel particles on a 2D canvas; left of the line the exact same card area shows that page's plain HTML source in grey monospace fading out towards the left edge.
+- **The counter:** a floating "Token reduction" pill rides on top of the scanner line counting down tokens removed ("−48,193") and percentage ("91% less").
+- **Interaction:** hovering slows the belt to 35%; dragging scrubs it with inertia (dragging right rebuilds the card from its code pixel by pixel); horizontal wheel adds velocity.
+
+## Media (exact Higgsfield CDN URLs)
+
+- dunes: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/0e201fcd-ffc0-46a0-bd06-faa07bf0e84b.webp
+- foundry: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e80ba08d-d7b6-4b27-b0cd-8d0ad09c788c.webp
+- mineral: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2bebad68-8177-446a-9550-d64074166364.webp
+- mesa: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/62b0d7c1-3eb7-44bd-9b19-57b975fb250f.webp
+- fire: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/156ff74d-ee37-4443-8f3a-11ae2095ed4c.webp
+- saltflat: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/7b6ad638-89ec-4dec-be74-d36fbff3ea53.webp
+
+## Fonts, Tokens & Motion
+
+- Inter (300/400/500/600), Newsreader (400 & 400 italic), IBM Plex Mono (400/500).
+- Tokens: \`--bg #EEF0F2\`, \`--ink #0F1115\`, \`--body #2A2E35\`, \`--muted #8B9098\`, \`--code #7A7F88\`, \`--comment #B3B8BF\`, \`--hot #FF5A1F\`, \`--hot-soft #FFE1D3\`, \`--cw 46vw\`, \`--ch 52vh\`, \`--gap 4.75vw\`, \`--top 40.2vh\`.
+- Six cqw-scaled Kessler cards (home 91%, price 88%, case 94%, vision 85%, alloy 91%, journal 84%) + exact twin HTML & meta comment blocks.
+- 2D canvas dissolve: 150px orange haze, 3px card-local dithered pixel grid (32-bit hash, 9Hz twinkle, 7-colour white-hot edge palette), and free drifting ember sparks; responsive ≤767px layout and reduced-motion support.`;
+
 export const WEBSITE_PROMPTS: WebsitePromptEntry[] = [
+  {
+    slug: "distill-ai-readability",
+    title: "Distill — AI Readability Scanner Hero",
+    author: "Created by MAGALAS",
+    category: "Landing Pages",
+    summary:
+      "Full-viewport AI-readability comparison hero with a continuous conveyor belt of 6 cqw-scaled Kessler mini-websites dissolving across a glowing #FF5A1F scanner beam into a 2D canvas pixel cloud and synchronized token-light HTML source code.",
+    highlights: [
+      "Real-time 2D canvas 3px card-local pixel dissolve, 9Hz twinkle & ember sparks",
+      "6 real HTML/CSS Kessler mini-websites using container-type: inline-size (cqw)",
+      "Synchronized clipped twin HTML & token metadata reveal with edge fade mask",
+      "Live 'Token reduction' counter badge tracking each crossing card & % saved",
+      "Hover slowdown (35%), pointer inertia drag scrub & responsive <=767px mobile",
+    ],
+    demoUrl: "/demos/distill-ai-readability/index.html",
+    prompt: DISTILL_READABILITY_PROMPT,
+  },
+  {
+    slug: "orvante-agency",
+    title: "Orvante — Monochrome Branding Agency",
+    author: "Created by MAGALAS",
+    category: "Business",
+    summary:
+      "Strict monochrome editorial three-section agency page on a 1440u artboard: #dadada hero with masked portrait, sliding segmented nav pill, frosted ORVANTE glass plate, 400+/230+ partner cards & Q Industrial spotlight, followed by a scroll-filled black manifesto and bordered 56M+/10+ trust panel.",
+    highlights: [
+      "1440u precision editorial artboard in Inter Tight + variable-width Archivo",
+      "Sliding black nav pill, frosted ORVANTE jacket plate & Q Industrial zoom card",
+      "Word-by-word scroll-filling manifesto (#6f6f6f → #f4f4f4, 3-word soft edge)",
+      "Bordered Trust panel with frosted glass tiles, 8-avatar pop-in & SVG laurel badge",
+      "Timed ?rec=1 recorder mode, single-column <=760px mobile & reduced motion",
+    ],
+    demoUrl: "/demos/orvante-agency/index.html",
+    prompt: ORVANTE_AGENCY_PROMPT,
+  },
+  {
+    slug: "embers-foundry",
+    title: "Embers Foundry — Two-State Camera Courtyard",
+    author: "Created by MAGALAS",
+    category: "Creative",
+    summary:
+      "Dark cinematic full-viewport two-state experience with straight-on & three-quarter forge courtyard views, giant masked 'Embers' typography behind green-cleaned charcoal mounds, hand-parsed MP4 WebCodecs frame-cache camera scrub, and frame-measured 55-keyframe glide-then-settle transitions.",
+    highlights: [
+      "Hand-parsed MP4 moov + WebCodecs VideoDecoder 121-frame camera scrub cache",
+      "Runtime pixel-level green-edge mound cleanup & dual-half clip compositing",
+      "Frame-measured intro timeline (letters E,m,b,e,r,s in 1-2-5-4-3-6 order)",
+      "55-keyframe exponential glide-then-settle Section 2 transitions (1800ms)",
+      "Responsive desktop, mobile, portrait tablet & short-landscape layouts",
+    ],
+    demoUrl: "/demos/embers-foundry/index.html",
+    prompt: EMBERS_FOUNDRY_PROMPT,
+  },
+  {
+    slug: "perle-boutique-rail",
+    title: "PERLÉ — Boutique Rail Hero",
+    author: "Created by MAGALAS",
+    category: "Business",
+    summary:
+      "Photo-real blush boutique room with a rose-gold clothing rail carrying 12 satin and tulle dresses that turn front-on and part neighbours on hover, runtime canvas hanger-triangle cleanup, Modelled/Hanger product window, and Web Animations flight into the glossy shopping bag.",
+    highlights: [
+      "1440×900 responsive boutique stage + mirrored side wings",
+      "Runtime canvas flood-fill & haze alpha cleanup on both 3504×2336 dress sheets",
+      "3/4 side-to-front hover morph + neighbour parting & Peek sticker",
+      "Product window with Modelled / On its hanger crossfade & size M preselect",
+      "Web Animations dress-into-bag flight, bag dip-and-settle & interactive bag drawer",
+    ],
+    demoUrl: "/demos/perle-boutique-rail/index.html",
+    prompt: PERLE_BOUTIQUE_PROMPT,
+  },
+  {
+    slug: "stride-protein-bar",
+    title: "Stride — Travelling 3D Protein Bar",
+    author: "Created by MAGALAS",
+    category: "Creative",
+    summary:
+      "Four-section Three.js / WebGL plant protein bar experience where a single real-time 3D pillow-and-crimp bar wrapper sweeps into the hero arc, flips 180° to reveal its procedural nutrition panel in a pinned story, spins through a 20-piece ingredient storm, lands on its live tilted shop card, and powers a 3-pack builder.",
+    highlights: [
+      "Real-time Three.js 0.160.0 3D crimped bar geometry + RoomEnvironment clearcoat",
+      "Procedural canvas back texture with nutrition facts, ingredients & seeded barcode",
+      "Kling 3.0 intro clip, STRIDE stamp, draggable 3D arc & feathered colour circle reveal",
+      "Pinned 500vh Inside story with fixed #inFront z-layer, 180° flips & 20-piece storm",
+      "Seamless 3D traveller A→B→C handoff to shop card + 3-pack builder fly-to-cart",
+    ],
+    demoUrl: "/demos/stride-protein-bar/index.html",
+    prompt: STRIDE_PROTEIN_PROMPT,
+  },
+  {
+    slug: "hina-wardrobe",
+    title: "HINA — Little Wardrobe Garment Rail",
+    author: "Created by MAGALAS",
+    category: "Business",
+    summary:
+      "Calm pastel studio garment-rail hero with 12 transparent children's pieces hanging along a diagonal white rail, mathematical hover pull-out, click-to-follow stepping, and a 3-tab blurred-stack detail panel.",
+    highlights: [
+      "12 sprite garments hanging at full width on diagonal rail",
+      "Mathematical hover pull-out swing + neighbour parting",
+      "Blurred wedge detail view with 3 photo tabs (Hanger/Fabric/Detail)",
+      "Noto Sans light wide-tracked editorial typography",
+      "Responsive <=820px mobile stage + touch swipe & flow panel",
+    ],
+    demoUrl: "/demos/hina-wardrobe/index.html",
+    prompt: HINA_WARDROBE_PROMPT,
+  },
+  {
+    slug: "noa-sea-ring",
+    title: "Noa Ellsworth — Sea Ring Portfolio",
+    author: "Created by MAGALAS",
+    category: "Creative",
+    summary:
+      "Two-view single-file dark portfolio with an odometer intro loader, flying wordmark, looping sunlit turquoise sea panel, 3D cylindrical ring of 16 motion preview cards, sentence-hover video card and fill-in-the-blanks Build brief.",
+    highlights: [
+      "3D cylindrical 16-card ring with spring wheel/drag & reflections",
+      "Full-screen loader with odometer, card formation & flying Noa.",
+      "Sentence choice hover dimming + spring-following preview card",
+      "Build view with fill-in-the-blanks brief & magnetic Send button",
+      "Looping turquoise sea video, floating petals, motes & parallax",
+    ],
+    demoUrl: "/demos/noa-sea-ring/index.html",
+    prompt: NOA_SEA_RING_PROMPT,
+  },
+  {
+    slug: "vault-password-hero",
+    title: "Vault — Password Manager Security Hero",
+    author: "Created by MAGALAS",
+    category: "Systems",
+    summary:
+      "Password manager landing hero with full-viewport looping video, Helvetica Now Display Bold headline with inline Lucide Zap/LockKeyhole/Fingerprint icons, #7342E2 pill CTAs, and animated #CFC8C5 mobile slide-in sheet.",
+    highlights: [
+      "Full-viewport object-cover looping video backdrop",
+      "Helvetica Now Display Bold headline + inline Lucide icons",
+      "Custom geometric SVG vault mark & #7342E2 accent CTAs",
+      "Staggered fadeUp motion & responsive #CFC8C5 mobile sheet",
+      "Clean React / TypeScript / Tailwind / Framer Motion prompt",
+    ],
+    demoUrl: "/demos/vault-password-hero/index.html",
+    prompt: VAULT_PASSWORD_HERO_PROMPT,
+  },
+  {
+    slug: "targo-hero",
+    title: "Targo — Hero + About Video Landing",
+    author: "Created by MAGALAS",
+    category: "Landing Pages",
+    summary:
+      "Two-section futuristic infrastructure landing page in Quantico type and #15BCDF cyan accent featuring full-bleed autoplay background video with left scrim, 6-line staircase headline, chamfered CTAs and cyan hue-tinted About video.",
+    highlights: [
+      "Quantico uppercase staircase hero & cyan #15BCDF accent",
+      "Autoplay looping hero & hue-tinted right-flush About video",
+      "Chamfered polygon CTAs & transparent Contact button",
+      "Smooth hero-to-about gradient handoff (#F2F1F0 -> #F7F6F8)",
+      "Responsive <=700px mobile video positioning & hamburger menu",
+    ],
+    demoUrl: "/demos/targo-hero/index.html",
+    prompt: TARGO_HERO_PROMPT,
+  },
+  {
+    slug: "solene-product-modal",
+    title: "SOLÈNE — Product Modal, Key Benefits & Cart",
+    author: "Created by MAGALAS",
+    category: "Business",
+    summary:
+      "Luxury botanical skincare storefront featuring a quick-view product modal with subtle scaling & colour-lifting 'Key Benefits' hover cards, multi-stage arc-flight Add to Bag, and a slide-in cart drawer with free-shipping progress meter.",
+    highlights: [
+      "Subtle scaling, lift & colour-shift hover on Key Benefits items",
+      "Multi-stage Add to Bag spinner, arc flight & bag pop",
+      "Slide-in Cart Drawer with live $100 free-shipping meter",
+      "Dynamic volume selector (30 ml / 50 ml) & qty stepper",
+      "Self-contained single-file HTML/CSS/JS with mobile layout",
+    ],
+    demoUrl: "/demos/solene-product-modal/index.html",
+    prompt: SOLENE_PRODUCT_MODAL_PROMPT,
+  },
   {
     slug: "reelmark-hero",
     title: "Reelmark — Snackable Reels Hero",

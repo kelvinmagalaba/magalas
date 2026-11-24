@@ -84,19 +84,13 @@ export default function Footer() {
             <ul className="footer__links">
               <li>
                 <Link href="/services/website-design-development">
-                  Web Development
+                  Website Design &amp; Development
                 </Link>
               </li>
               <li>
                 <Link href="/services/business-management-systems">
-                  Software &amp; Systems
+                  Software &amp; Business Systems
                 </Link>
-              </li>
-              <li>
-                <Link href="/services/ui-ux-design">UI/UX Design</Link>
-              </li>
-              <li>
-                <Link href="/services/business-automation">Automation</Link>
               </li>
               <li>
                 <Link href="/services/graphic-design-branding">
@@ -104,8 +98,23 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/services/digital-products-platforms">
+                  Digital Products &amp; Platforms
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/digital-marketing-seo">
+                  Digital Marketing &amp; Growth
+                </Link>
+              </li>
+              <li>
                 <Link href="/services/business-hardware-it">
-                  Hardware &amp; IT Solutions
+                  IT &amp; Technology Solutions
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/business-automation">
+                  Automation &amp; Digital Transformation
                 </Link>
               </li>
             </ul>
@@ -115,7 +124,10 @@ export default function Footer() {
             <p className="footer__h">{t.footer.colConnect}</p>
             <ul className="footer__links">
               <li>
-                <Link href="/contact">{t.footer.contact}</Link>
+                <Link href="/contact?type=project">Contact MAGALAS</Link>
+              </li>
+              <li>
+                <Link href="/contact?type=consultation">Book a Consultation</Link>
               </li>
               <li>
                 <a href={whatsappLink()} target="_blank" rel="noopener">

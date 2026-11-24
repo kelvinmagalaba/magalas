@@ -36,16 +36,14 @@ export default async function CaseStudyPage({
     <>
       <section className="phero">
         <div className="container">
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <p className="eyebrow">{project.category}</p>
-            <span className={`tag tag--${project.tag}`}>{project.tag}</span>
+            <span className={`tag tag--${project.tag}`}>{project.statusLabel}</span>
           </div>
           <h1 className="phero__title">
             <Lines lines={[project.title]} />
           </h1>
-          <p className="lead phero__intro">
-            {project.summary}
-          </p>
+          <p className="lead phero__intro">{project.summary}</p>
         </div>
       </section>
 
@@ -57,29 +55,27 @@ export default async function CaseStudyPage({
 
           <dl className="cs-overview mt-l" data-reveal="">
             <div>
+              <dt>Status</dt>
+              <dd>{project.statusLabel}</dd>
+            </div>
+            <div>
               <dt>Industry</dt>
               <dd>{project.industry}</dd>
             </div>
             <div>
-              <dt>Services</dt>
+              <dt>Key Features</dt>
               <dd>{project.services.join(" · ")}</dd>
             </div>
             <div>
-              <dt>Type</dt>
-              <dd>
-                {project.type} ({project.tag})
-              </dd>
-            </div>
-            <div>
-              <dt>Year</dt>
-              <dd>{project.year}</dd>
+              <dt>Technologies</dt>
+              <dd>{project.technologies.join(" · ")}</dd>
             </div>
           </dl>
 
           <div className="cs-block split">
             <div>
               <p className="eyebrow" data-reveal="">
-                The Challenge
+                Problem &amp; Context
               </p>
               <h2 className="h3 mt-s" data-reveal="">
                 What needed to change
@@ -93,20 +89,41 @@ export default async function CaseStudyPage({
           <div className="cs-block split">
             <div>
               <p className="eyebrow" data-reveal="">
-                The Solution
+                Solution &amp; Design Approach
               </p>
               <h2 className="h3 mt-s" data-reveal="">
-                How we designed & built it
+                How MAGALAS structured the build
               </h2>
             </div>
             <div>
               <p className="lead" data-reveal="">
                 {project.solution}
               </p>
-              <div className="mt-m" data-reveal="">
-                <Link href="/start" className="btn btn--primary">
-                  Request a Similar Solution <Arrow />
+              <p className="muted mt-s" style={{ fontSize: 14 }}>
+                Project Status: <strong>{project.statusLabel}</strong>. Detailed client
+                outcomes and production rollout metrics are added only once verified in
+                live operation.
+              </p>
+              <div className="mt-m" style={{ display: "flex", flexWrap: "wrap", gap: 10 }} data-reveal="">
+                <Link
+                  href={`/contact?type=project&service=${encodeURIComponent(
+                    project.category === "Websites"
+                      ? "Website Design & Development"
+                      : project.category === "Digital Products"
+                      ? "Digital Products & Platforms"
+                      : project.category === "Creative Design"
+                      ? "Creative Design & Branding"
+                      : "Software & Business Systems"
+                  )}`}
+                  className="btn btn--primary"
+                >
+                  Have a Similar Project? <Arrow />
                 </Link>
+                {project.exploreUrl && (
+                  <Link href={project.exploreUrl} className="btn btn--outline">
+                    Open Live Showcase
+                  </Link>
+                )}
               </div>
             </div>
           </div>

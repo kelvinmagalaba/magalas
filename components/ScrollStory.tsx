@@ -3,19 +3,124 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 
-const STORY_CARDS = [
-  { img: "/images/websites/web-hotel.jpg", label: "Coral House", href: "/websites" },
-  { img: "/images/projects/proj-joyvite.jpg", label: "JoyVite", href: "/work/joyvite-event-platform" },
-  { img: "/images/websites/web-saas.jpg", label: "Ledgerly OS", href: "/websites" },
-  { img: "/images/projects/proj-seating.jpg", label: "Seating System", href: "/work/seating-management-system" },
-  { img: "/images/websites/web-architecture.jpg", label: "Atelier Nuru", href: "/websites" },
-  { img: "/images/projects/proj-messaging.jpg", label: "Bulk SMS", href: "/work/bulk-sms-messaging-system" },
-  { img: "/images/websites/web-coffee.jpg", label: "Kilele Coffee", href: "/websites" },
-  { img: "/images/projects/proj-websites.jpg", label: "Template Hub", href: "/work/website-template-platform" },
-  { img: "/images/websites/web-3d.jpg", label: "Orbit 3D", href: "/websites" },
-  { img: "/images/projects/proj-graphic.jpg", label: "Brand Craft", href: "/inspiration" },
-  { img: "/images/industries/hospitality.jpg", label: "Hospitality", href: "/industries/hospitality-tourism" },
-  { img: "/images/industries/retail.jpg", label: "Commerce", href: "/industries/retail-ecommerce" },
+const STORY_CARDS: {
+  label: string;
+  tag: string;
+  href: string;
+  img?: string;
+  bg: string;
+  fg: string;
+  accent: string;
+  kicker?: string;
+}[] = [
+  {
+    label: "Distill",
+    tag: "AI Scanner",
+    href: "/websites/distill-ai-readability",
+    bg: "#EEF0F2",
+    fg: "#0F1115",
+    accent: "#FF5A1F",
+    kicker: "Built for people. Read by machines.",
+  },
+  {
+    label: "Orvante",
+    tag: "Agency",
+    href: "/websites/orvante-agency",
+    img: "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/7dc8b8f3-4ccb-4599-8ce4-7f7c7881bad9.webp",
+    bg: "#DADADA",
+    fg: "#111111",
+    accent: "#000000",
+  },
+  {
+    label: "Embers Foundry",
+    tag: "Cinematic",
+    href: "/websites/embers-foundry",
+    img: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061107_c3030a30-c49e-4b74-be3f-c8a0750c193b.png&w=720&q=85",
+    bg: "#121110",
+    fg: "#EDE3DA",
+    accent: "#C5794B",
+  },
+  {
+    label: "PERLÉ",
+    tag: "Boutique",
+    href: "/websites/perle-boutique-rail",
+    img: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261114_135549_9e069d90-0840-4913-b437-ab66267d0c68.png&w=720&q=85",
+    bg: "#F2E1D8",
+    fg: "#3A2620",
+    accent: "#B88068",
+  },
+  {
+    label: "Stride",
+    tag: "3D Bar",
+    href: "/websites/stride-protein-bar",
+    bg: "#ab9ac4",
+    fg: "#1c1a1f",
+    accent: "#f0e8e0",
+    kicker: "PLANT PROTEIN BAR",
+  },
+  {
+    label: "HINA",
+    tag: "Wardrobe",
+    href: "/websites/hina-wardrobe",
+    img: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261113_121448_68442996-20c3-4f65-8f3d-56d2b6df8152.png&w=720&q=85",
+    bg: "#ECE6EB",
+    fg: "#32333F",
+    accent: "#9D9FE4",
+  },
+  {
+    label: "Noa Ellsworth",
+    tag: "Sea Ring",
+    href: "/websites/noa-sea-ring",
+    img: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261111_224417_17e8d78c-9384-4a50-93b4-92510f1957db.png&w=720&q=85",
+    bg: "#0A0E11",
+    fg: "#EEF4F6",
+    accent: "#3AA8D0",
+  },
+  {
+    label: "Vault",
+    tag: "Security",
+    href: "/websites/vault-password-hero",
+    bg: "#ECEAE4",
+    fg: "#192837",
+    accent: "#7342E2",
+    kicker: "Lock Down Your Passwords",
+  },
+  {
+    label: "targo",
+    tag: "Platform",
+    href: "/websites/targo-hero",
+    bg: "#F2F1F0",
+    fg: "#2B3033",
+    accent: "#15BCDF",
+    kicker: "SCALING FOR BUSINESS",
+  },
+  {
+    label: "SOLÈNE",
+    tag: "Commerce",
+    href: "/websites/solene-product-modal",
+    bg: "#F7F4EE",
+    fg: "#1C1917",
+    accent: "#244035",
+    kicker: "Key Benefits · Cart",
+  },
+  {
+    label: "Reelmark",
+    tag: "Video",
+    href: "/websites/reelmark-hero",
+    img: "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b7ebb74a-8c8a-4f7e-8f80-55e2d74ecd05.webp",
+    bg: "#F5F8EF",
+    fg: "#101410",
+    accent: "#08482D",
+  },
+  {
+    label: "ostra · Noor",
+    tag: "Editorial",
+    href: "/websites/ostra-for-noor",
+    img: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261112_214908_8a37af35-014e-49a3-9484-2ce21afdd77f.png&w=720&q=85",
+    bg: "#E4DED3",
+    fg: "#1B1815",
+    accent: "#8A0B12",
+  },
 ];
 
 // 7 crisp 9x9 pixel icons for MAGALAS (k=#172923, b=#B9E769, w=#F5F4EF, s=#69766F)
@@ -1022,11 +1127,11 @@ export default function ScrollStory() {
             <div ref={heroMetaRef} className="tstory__hero-meta">
               <p>Websites, software &amp; digital craft.</p>
               <div className="tstory__hero-ctas">
-                <Link href="#selected-work" className="btn btn--primary btn--sm">
-                  View Work →
+                <Link href="/contact?type=project" className="btn btn--primary btn--sm">
+                  Start a Project →
                 </Link>
-                <Link href="/start" className="btn btn--outline btn--sm">
-                  Start Project
+                <Link href="/work" className="btn btn--outline btn--sm">
+                  Explore Our Work
                 </Link>
               </div>
             </div>
@@ -1083,7 +1188,7 @@ export default function ScrollStory() {
                   }}
                   className="tstory__pword tchip"
                   style={{
-                    backgroundImage: `url("/images/websites/web-hotel.jpg")`,
+                    backgroundImage: `url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261111_224417_17e8d78c-9384-4a50-93b4-92510f1957db.png&w=400&q=85")`,
                   }}
                   aria-hidden="true"
                 />
@@ -1152,7 +1257,7 @@ export default function ScrollStory() {
             </Link>
           </div>
 
-          {/* 12 Real Image Cards Layer */}
+          {/* 12 Real MAGALAS Website Design Cards Layer */}
           <div className="tstory__cards">
             {STORY_CARDS.map((c, idx) => (
               <Link
@@ -1162,9 +1267,73 @@ export default function ScrollStory() {
                 }}
                 href={c.href}
                 className="tstory__card"
-                style={{ backgroundImage: `url(${c.img})` }}
-                aria-label={c.label}
+                style={{
+                  backgroundColor: c.bg,
+                  backgroundImage: c.img ? `url(${c.img})` : undefined,
+                  color: c.fg,
+                }}
+                aria-label={`${c.label} — ${c.tag}`}
               >
+                {!c.img && (
+                  <span
+                    className="tstory__card-design"
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      height: "100%",
+                      padding: "14px 12px 34px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                        fontSize: 9,
+                        fontWeight: 700,
+                        letterSpacing: "0.12em",
+                        textTransform: "uppercase",
+                        opacity: 0.72,
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 7,
+                          height: 7,
+                          borderRadius: "50%",
+                          background: c.accent,
+                        }}
+                      />
+                      {c.tag}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontWeight: 800,
+                        fontSize: 16,
+                        lineHeight: 1.05,
+                        letterSpacing: "-0.02em",
+                      }}
+                    >
+                      {c.label}
+                      {c.kicker && (
+                        <span
+                          style={{
+                            display: "block",
+                            marginTop: 6,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            color: c.accent,
+                            letterSpacing: "0.02em",
+                          }}
+                        >
+                          {c.kicker}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                )}
                 <span className="tstory__card-cap">{c.label}</span>
               </Link>
             ))}

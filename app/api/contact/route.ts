@@ -6,8 +6,11 @@ type RateBucket = {
 };
 
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_REQUESTS = 5;
+const MAX_REQUESTS = 8;
+const DEDUP_WINDOW_MS = 30 * 1000;
+
 const rateStore = new Map<string, RateBucket>();
+const recentSubmissions = new Map<string, { referenceNumber: string; expiresAt: number }>();
 
 function getClientIp(request: NextRequest): string {
   const fwd = request.headers.get("x-forwarded-for");
@@ -25,11 +28,20 @@ function isRateLimited(ip: string): boolean {
     rateStore.set(ip, { count: 1, resetAt: now + WINDOW_MS });
     return false;
   }
-  if (entry.count >= MAX_REQUESTS) {
-    return true;
-  }
+  if (entry.count >= MAX_REQUESTS) return true;
   entry.count += 1;
   return false;
+}
+
+function str(val: unknown, maxLen = 4000): string {
+  return typeof val === "string" ? val.trim().slice(0, maxLen) : "";
+}
+
+function generateReference(kind: "project" | "consultation"): string {
+  const prefix = kind === "consultation" ? "CNS" : "MGL";
+  const stamp = Date.now().toString(36).toUpperCase().slice(-4);
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 6);
+  return `${prefix}-${stamp}${rand}`;
 }
 
 export async function POST(request: NextRequest) {
@@ -38,43 +50,67 @@ export async function POST(request: NextRequest) {
     payload = (await request.json()) as Record<string, unknown>;
   } catch {
     return Response.json(
-      { ok: false, error: "Invalid request payload." },
+      { ok: false, error: "Invalid JSON payload." },
       { status: 400 }
     );
   }
 
-  // Honeypot field: silently discard automated submissions
-  const honeypot =
-    typeof payload.company_website === "string" ? payload.company_website.trim() : "";
+  // Honeypot spam trap — silently succeed without processing
+  const honeypot = str(payload.company_website, 200);
   if (honeypot.length > 0) {
     return Response.json({
       ok: true,
-      id: "accepted",
+      referenceNumber: "MGL-ACCEPTED",
       receivedAt: new Date().toISOString(),
+      storedInDatabase: false,
+      emailDelivered: false,
     });
   }
 
   const ip = getClientIp(request);
   if (isRateLimited(ip)) {
     return Response.json(
-      { ok: false, error: "rate_limited" },
+      {
+        ok: false,
+        error: "Too many submissions in a short time. Please wait a few minutes or message us on WhatsApp.",
+      },
       { status: 429 }
     );
   }
 
-  const name = typeof payload.name === "string" ? payload.name.trim() : "";
-  const email = typeof payload.email === "string" ? payload.email.trim() : "";
-  const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
-  const timeline =
-    typeof payload.timeline === "string" ? payload.timeline.trim() : "";
-  const message = typeof payload.message === "string" ? payload.message.trim() : "";
-  const services = Array.isArray(payload.services)
-    ? payload.services.filter((s): s is string => typeof s === "string")
-    : [];
+  const kind: "project" | "consultation" =
+    payload.kind === "consultation" ? "consultation" : "project";
 
-  if (!name) {
+  // Accept both new structured keys and legacy StartBriefForm keys
+  const fullName = str(payload.full_name ?? payload.name, 140);
+  const email = str(payload.email, 180);
+  const phone = str(payload.phone, 60);
+  const companyName = str(payload.company_name ?? payload.company, 140);
+  const serviceCategory =
+    str(payload.service_category, 120) ||
+    (Array.isArray(payload.services)
+      ? payload.services.filter((s): s is string => typeof s === "string").join(", ")
+      : "");
+  const projectDescription = str(
+    payload.project_description ?? payload.message,
+    4000
+  );
+  const budgetRange = str(payload.budget_range ?? payload.budget, 100);
+  const timeline = str(payload.timeline, 100);
+  const source = str(payload.source, 100);
+  const referenceUrl = str(payload.reference_url, 500);
+  const consent = payload.consent === undefined ? true : Boolean(payload.consent);
+
+  // Consultation-specific fields
+  const meetingTopic = str(payload.meeting_topic, 240);
+  const preferredDate = str(payload.preferred_date, 40);
+  const preferredTimeWindow = str(payload.preferred_time_window, 80);
+  const timezone = str(payload.timezone, 80);
+  const meetingMethod = str(payload.meeting_method, 60);
+
+  if (!fullName) {
     return Response.json(
-      { ok: false, field: "name", error: "Please enter your name." },
+      { ok: false, field: "full_name", error: "Please enter your full name." },
       { status: 400 }
     );
   }
@@ -86,34 +122,230 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const submission = {
-    id: `mgl_${Date.now().toString(36)}`,
-    receivedAt: new Date().toISOString(),
-    name,
+  if (kind === "project") {
+    if (!serviceCategory) {
+      return Response.json(
+        {
+          ok: false,
+          field: "service_category",
+          error: "Please select the service you are interested in.",
+        },
+        { status: 400 }
+      );
+    }
+    if (!projectDescription || projectDescription.length < 10) {
+      return Response.json(
+        {
+          ok: false,
+          field: "project_description",
+          error: "Please briefly describe your project or idea (at least 10 characters).",
+        },
+        { status: 400 }
+      );
+    }
+  } else {
+    if (!meetingTopic) {
+      return Response.json(
+        {
+          ok: false,
+          field: "meeting_topic",
+          error: "Please share a brief topic for the discovery consultation.",
+        },
+        { status: 400 }
+      );
+    }
+    if (!preferredDate) {
+      return Response.json(
+        {
+          ok: false,
+          field: "preferred_date",
+          error: "Please select a preferred date.",
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  if (!consent) {
+    return Response.json(
+      {
+        ok: false,
+        field: "consent",
+        error: "Please confirm privacy consent so we can respond to your request.",
+      },
+      { status: 400 }
+    );
+  }
+
+  // Duplicate submission prevention
+  const now = Date.now();
+  const dedupKey = `${ip}|${kind}|${email.toLowerCase()}|${(projectDescription || meetingTopic).slice(0, 60)}`;
+  const existing = recentSubmissions.get(dedupKey);
+  if (existing && existing.expiresAt > now) {
+    return Response.json({
+      ok: true,
+      duplicate: true,
+      id: existing.referenceNumber,
+      referenceNumber: existing.referenceNumber,
+      receivedAt: new Date().toISOString(),
+      storedInDatabase: false,
+      emailDelivered: false,
+    });
+  }
+
+  const nowIso = new Date().toISOString();
+  const referenceNumber = generateReference(kind);
+  recentSubmissions.set(dedupKey, {
+    referenceNumber,
+    expiresAt: now + DEDUP_WINDOW_MS,
+  });
+
+  const record = {
+    reference_number: referenceNumber,
+    kind,
+    full_name: fullName,
     email,
     phone,
-    services,
+    company_name: companyName,
+    service_category:
+      kind === "consultation" ? `Consultation: ${meetingMethod || "Discovery"}` : serviceCategory,
+    project_description:
+      kind === "consultation"
+        ? `Topic: ${meetingTopic} | Preferred Date: ${preferredDate}${preferredTimeWindow ? ` (${preferredTimeWindow})` : ""} | Timezone: ${timezone || "Not specified"} | Method: ${meetingMethod || "Google Meet"}`
+        : projectDescription,
+    budget_range: budgetRange,
     timeline,
-    message,
+    source,
+    attachment_urls: referenceUrl ? [referenceUrl] : [],
+    consent,
+    status: "New",
+    created_at: nowIso,
+    updated_at: nowIso,
   };
 
-  // Optional webhook relay when deployed with CONTACT_WEBHOOK_URL configured
+  let storedInDatabase = false;
+  let emailDelivered = false;
+
+  // 1. Optional Supabase persistence (server-side service role only, never exposed to client)
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (supabaseUrl && supabaseKey) {
+    try {
+      const dbRes = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/project_inquiries`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify(record),
+      });
+      if (dbRes.ok) storedInDatabase = true;
+    } catch {
+      storedInDatabase = false;
+    }
+  }
+
+  // 2. Optional Resend transactional email notifications (only report success if provider confirms)
+  const resendKey = process.env.RESEND_API_KEY;
+  const notifyTo = process.env.CONTACT_TO_EMAIL;
+  const fromEmail = process.env.CONTACT_FROM_EMAIL || "MAGALAS <onboarding@resend.dev>";
+
+  if (resendKey && notifyTo) {
+    try {
+      const studioSubject =
+        kind === "consultation"
+          ? `New Consultation Request — ${fullName}`
+          : `New Project Inquiry — ${fullName}`;
+      const studioBody = [
+        `Reference: ${referenceNumber}`,
+        `Type: ${kind}`,
+        `Name: ${fullName}`,
+        `Email: ${email}`,
+        phone ? `Phone / WhatsApp: ${phone}` : null,
+        companyName ? `Company: ${companyName}` : null,
+        `Service: ${record.service_category}`,
+        budgetRange ? `Budget: ${budgetRange}` : null,
+        timeline ? `Timeline: ${timeline}` : null,
+        source ? `Source: ${source}` : null,
+        `Submitted: ${nowIso}`,
+        "",
+        "Details:",
+        record.project_description,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const studioRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${resendKey}`,
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [notifyTo],
+          reply_to: email,
+          subject: studioSubject,
+          text: studioBody,
+        }),
+      });
+
+      const clientRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${resendKey}`,
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [email],
+          subject:
+            kind === "consultation"
+              ? "We Received Your Consultation Request — MAGALAS"
+              : "We Received Your Project Inquiry — MAGALAS",
+          text: [
+            "Thank you for reaching out to MAGALAS.",
+            "",
+            kind === "consultation"
+              ? "We have received your discovery consultation request and will follow up to confirm your meeting time."
+              : "We have received your project inquiry and will review the information you shared. Our team will contact you to discuss the next steps.",
+            "",
+            `Your reference is: ${referenceNumber}`,
+            "",
+            "Technology Designed Around Your Business.",
+          ].join("\n"),
+        }),
+      });
+
+      emailDelivered = studioRes.ok && clientRes.ok;
+    } catch {
+      emailDelivered = false;
+    }
+  }
+
+  // 3. Optional generic webhook relay
   const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
   if (webhookUrl) {
     try {
-      await fetch(webhookUrl, {
+      const whRes = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(submission),
+        body: JSON.stringify(record),
       });
+      if (whRes.ok && !storedInDatabase) storedInDatabase = true;
     } catch {
-      // Do not block inquiry acknowledgement if external webhook is unreachable
+      // Do not fail inquiry acknowledgement if optional webhook fails
     }
   }
 
   return Response.json({
     ok: true,
-    id: submission.id,
-    receivedAt: submission.receivedAt,
+    id: referenceNumber,
+    referenceNumber,
+    receivedAt: nowIso,
+    storedInDatabase,
+    emailDelivered,
   });
 }

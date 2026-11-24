@@ -5,6 +5,16 @@ import Link from "next/link";
 import type { WebsitePromptEntry } from "@/lib/website-prompts";
 
 export const CARD_META: Record<string, { shortTitle: string; tag: string }> = {
+  "distill-ai-readability": { shortTitle: "Distill", tag: "AI Scanner" },
+  "orvante-agency": { shortTitle: "Orvante", tag: "Agency" },
+  "embers-foundry": { shortTitle: "Embers Foundry", tag: "Cinematic" },
+  "perle-boutique-rail": { shortTitle: "PERLÉ", tag: "Boutique" },
+  "stride-protein-bar": { shortTitle: "Stride", tag: "3D Bar" },
+  "hina-wardrobe": { shortTitle: "HINA", tag: "Wardrobe" },
+  "noa-sea-ring": { shortTitle: "Noa Ellsworth", tag: "Portfolio" },
+  "vault-password-hero": { shortTitle: "Vault", tag: "Security" },
+  "targo-hero": { shortTitle: "targo", tag: "Platform" },
+  "solene-product-modal": { shortTitle: "SOLÈNE", tag: "Commerce" },
   "reelmark-hero": { shortTitle: "Reelmark", tag: "Video" },
   "ostra-for-noor": { shortTitle: "ostra · Noor", tag: "Editorial" },
   "folio-room": { shortTitle: "Folio Room", tag: "Library" },
@@ -34,10 +44,21 @@ export default function LiveWebsiteCard({
 }: LiveWebsiteCardProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState({ vw: 1280, vh: 820, scale: 0.34 });
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { rootMargin: "220px 0px" }
+    );
+    io.observe(el);
 
     const update = () => {
       const rect = el.getBoundingClientRect();
@@ -54,6 +75,7 @@ export default function LiveWebsiteCard({
     ro.observe(el);
     window.addEventListener("resize", update);
     return () => {
+      io.disconnect();
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener("resize", update);
@@ -70,20 +92,40 @@ export default function LiveWebsiteCard({
       ref={frameRef}
       className={`vgcard__frame${tall ? " vgcard__frame--tall" : ""}`}
     >
-      <iframe
-        src={item.demoUrl}
-        title={`${meta.shortTitle} live preview`}
-        className="vgcard__iframe"
-        style={{
-          width: `${dims.vw}px`,
-          height: `${dims.vh}px`,
-          maxWidth: "none",
-          transform: `scale(${dims.scale})`,
-        }}
-        tabIndex={-1}
-        aria-hidden="true"
-        loading="lazy"
-      />
+      {inView ? (
+        <iframe
+          src={item.demoUrl}
+          title={`${meta.shortTitle} live preview`}
+          className="vgcard__iframe"
+          style={{
+            width: `${dims.vw}px`,
+            height: `${dims.vh}px`,
+            maxWidth: "none",
+            transform: `scale(${dims.scale})`,
+          }}
+          tabIndex={-1}
+          aria-hidden="true"
+          loading="lazy"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "grid",
+            placeItems: "center",
+            background: "linear-gradient(135deg, #172923 0%, #24352f 100%)",
+            color: "rgba(245, 244, 239, 0.52)",
+            fontSize: "12px",
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+          }}
+        >
+          {meta.shortTitle}
+        </div>
+      )}
       <span className="vgcard__hoverpill" aria-hidden="true">
         Open live ↗
       </span>

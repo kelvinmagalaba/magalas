@@ -27,7 +27,7 @@ export default function ServicesShowcasePage() {
             <h1 className="chead__title">Technology scoped around how your business runs.</h1>
           </div>
           <div className="chead__actions">
-            <Link href="/start" className="btn btn--primary btn--sm">
+            <Link href="/contact?type=project" className="btn btn--primary btn--sm">
               Start a Project <Arrow />
             </Link>
           </div>
@@ -75,9 +75,19 @@ export default function ServicesShowcasePage() {
                   <h2>{current.title}</h2>
                 </div>
                 <p className="cpanel__lead">{current.intro}</p>
+                <div className="cpanel__split">
+                  <div className="cpanel__box">
+                    <span>BUSINESS PROBLEM</span>
+                    <p>{current.problem}</p>
+                  </div>
+                  <div className="cpanel__box">
+                    <span>OUR SOLUTION</span>
+                    <p>{current.solution}</p>
+                  </div>
+                </div>
                 <div className="cpanel__box">
-                  <span>OPERATIONAL PROBLEM WE SOLVE</span>
-                  <p>{current.problem}</p>
+                  <span>SUITABLE CLIENTS</span>
+                  <p>{current.suitableFor}</p>
                 </div>
                 <div className="cpanel__chips">
                   {current.includes.map((inc) => (
@@ -86,10 +96,16 @@ export default function ServicesShowcasePage() {
                 </div>
                 <div className="cpanel__cta">
                   <Link
-                    href={`/services/${current.slug}`}
+                    href={`/contact?type=project&service=${encodeURIComponent(current.title)}`}
                     className="btn btn--primary btn--sm"
                   >
-                    Division Details <ArrowUpRight size={15} />
+                    Discuss Your Project <Arrow />
+                  </Link>
+                  <Link
+                    href={`/services/${current.slug}`}
+                    className="btn btn--outline btn--sm"
+                  >
+                    Full Scope <ArrowUpRight size={15} />
                   </Link>
                   <button
                     type="button"
@@ -171,8 +187,12 @@ export default function ServicesShowcasePage() {
               ))}
             </ul>
             <div className="bsheet__actions">
-              <Link href="/start" className="btn btn--primary btn--sm" onClick={() => setSheetService(null)}>
-                Request Scope <Arrow />
+              <Link
+                href={`/contact?type=project&service=${encodeURIComponent(sheetService.title)}`}
+                className="btn btn--primary btn--sm"
+                onClick={() => setSheetService(null)}
+              >
+                Discuss Your Project <Arrow />
               </Link>
             </div>
           </div>

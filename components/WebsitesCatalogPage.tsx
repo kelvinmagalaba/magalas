@@ -17,6 +17,11 @@ export default function WebsitesCatalogPage() {
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [likes, setLikes] = useState<Record<string, number>>({
+    "hina-wardrobe": 122,
+    "noa-sea-ring": 114,
+    "vault-password-hero": 102,
+    "targo-hero": 96,
+    "solene-product-modal": 91,
     "reelmark-hero": 84,
     "ostra-for-noor": 79,
     "folio-room": 72,

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Arrow, ArrowUpRight, Lines } from "./ui";
+import { whatsappLink } from "@/lib/data";
+import { ArrowUpRight, Lines, WhatsAppIcon } from "./ui";
 
 export default function FinalCtaSection() {
   return (
@@ -15,7 +16,7 @@ export default function FinalCtaSection() {
       <div className="container final-cta__inner">
         <div className="final-cta__copy">
           <p className="eyebrow" data-reveal="">
-            Build. Innovate. Grow.
+            Technology Designed Around Your Business
           </p>
           <h2
             id="final-cta-title"
@@ -24,24 +25,29 @@ export default function FinalCtaSection() {
           >
             <Lines
               lines={[
-                "Technology should",
+                "Have an idea? Let's build",
                 <span key="w">
-                  make business <em className="serif-accent">better.</em>
+                  something <em className="serif-accent">meaningful.</em>
                 </span>,
               ]}
             />
           </h2>
           <p className="lead muted final-cta__sub" data-reveal="">
-            Let&apos;s build for your business.
+            Share your goals, explore your options, or start directly on WhatsApp.
           </p>
 
           <div className="final-cta__actions" data-reveal="">
-            <Link href="/start" className="btn btn--primary">
+            <Link href="/contact?type=project" className="btn btn--primary">
               Start a Project <ArrowUpRight size={17} />
             </Link>
-            <Link href="/contact" className="btn btn--outline">
-              Talk to MAGALAS <Arrow size={16} />
-            </Link>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener"
+              className="btn btn--outline"
+            >
+              <WhatsAppIcon size={17} /> Talk to Us on WhatsApp
+            </a>
           </div>
         </div>
       </div>

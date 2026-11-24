@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Embers Foundry</title>
+  <style>
+    @font-face {
+      font-family: "Archivo Wide";
+      font-style: normal;
+      font-weight: 300 600;
+      font-stretch: 62% 125%;
+      font-display: swap;
+      src: url("https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdnoLg.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Onest";
+      font-style: normal;
+      font-weight: 400 500;
+      font-display: swap;
+      src: url("https://fonts.gstatic.com/s/onest/v11/gNMKW3F-SZuj7xmf-HY.woff2") format("woff2");
+    }
+
+    :root {
+      --deep: #121110;
+      --dark: #1F1815;
+      --accent: #5D3827;
+      --soft: #C5794B;
+      --light: #EDE3DA;
+      --u: min(calc(100vw / 1440), calc(100vh / 810));
+      --s: calc(100vw / 1440);
+      --mb: 0px;
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+      --cards-sheet: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061140_b66e0e91-d128-4f2f-9076-3a6fee12924e.png&w=1024&q=85");
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--deep);
+      color: var(--light);
+      font-family: "Onest", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      overscroll-behavior: none;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ── Stage ──────────────────────────────────────────────── */
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--deep);
+    }
+
+    /* 1 & 2. Plates */
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform-origin: center center;
+      user-select: none;
+      pointer-events: none;
+      display: block;
+    }
+    .plate-s2 {
+      opacity: 0;
+    }
+
+    /* 3. Camera Canvas */
+    .cam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .stage.cam-on .cam {
+      opacity: 1;
+    }
+
+    /* 4. Shade */
+    .shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(18, 17, 16, .72) 0%,
+        rgba(18, 17, 16, .18) 22%,
+        rgba(18, 17, 16, 0) 40%,
+        rgba(18, 17, 16, 0) 75%,
+        rgba(18, 17, 16, .35) 100%
+      );
+    }
+
+    /* 5. Foreground box (big word + rock mounds) */
+    .fg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(810 * var(--s));
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .word {
+      position: absolute;
+      left: calc(-44 * var(--s));
+      top: calc(452 * var(--s));
+      font-family: "Archivo Wide", sans-serif;
+      font-stretch: 125%;
+      font-weight: 600;
+      font-size: calc(340.6 * var(--s));
+      line-height: 1;
+      letter-spacing: -0.035em;
+      color: var(--light);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .word > span {
+      display: inline-block;
+      transform: scaleX(1.05);
+      transform-origin: 0 0;
+    }
+    .word i {
+      display: inline-block;
+      font-style: normal;
+      will-change: transform, opacity;
+    }
+    .mounds {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(810 * var(--s) * 0.64 + var(--mb));
+      object-fit: fill;
+      user-select: none;
+      pointer-events: none;
+      display: block;
+      will-change: transform;
+    }
+    .mound-l {
+      clip-path: inset(0 50% 0 0);
+    }
+    .mound-r {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    /* 6. Nav */
+    .nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(86 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 calc(30 * var(--u)) 0 calc(26 * var(--u));
+      z-index: 5;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .logo svg {
+      width: max(40px, calc(52 * var(--u)));
+      height: max(40px, calc(52 * var(--u)));
+      display: block;
+    }
+    .nav-links {
+      position: absolute;
+      left: calc(436 * var(--u));
+      top: 50%;
+      transform: translateY(-50%);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: calc(80 * var(--u));
+    }
+    .nav-links li {
+      overflow: hidden;
+    }
+    .nav-links a {
+      display: inline-block;
+      padding: 6px 0;
+      line-height: 14px;
+      font-size: max(11px, calc(12.5 * var(--u)));
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      opacity: 0.92;
+      transition: opacity .3s ease;
+    }
+    .nav-links a:hover {
+      opacity: 0.6;
+    }
+    .menu-btn {
+      width: max(28px, calc(32 * var(--u)));
+      height: max(28px, calc(24 * var(--u)));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: max(6px, calc(9 * var(--u)));
+    }
+    .menu-btn span {
+      display: block;
+      width: 100%;
+      height: 1.5px;
+      background: var(--light);
+    }
+
+    /* 7. Glyph column */
+    .glyphs {
+      position: absolute;
+      left: calc(32 * var(--u));
+      top: calc(211 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(13.8 * var(--u));
+      z-index: 4;
+      pointer-events: none;
+      color: rgba(237, 227, 218, .8);
+    }
+    .glyphs svg {
+      width: max(11px, calc(17 * var(--u)));
+      height: max(11px, calc(17 * var(--u)));
+      display: block;
+    }
+
+    /* 8. Hero section (.h1) */
+    .h1 {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .h1-title {
+      position: absolute;
+      left: calc(38 * var(--u));
+      top: calc(93 * var(--u));
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      font-family: "Archivo Wide", sans-serif;
+      font-stretch: 100%;
+      font-weight: 400;
+      font-size: calc(48.4 * var(--u));
+      line-height: 1.2;
+      letter-spacing: -0.012em;
+      word-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .h1-title > span {
+      display: block;
+      will-change: transform;
+    }
+    .h1-body {
+      position: absolute;
+      left: calc(1210 * var(--u));
+      top: calc(99 * var(--u));
+      width: calc(194 * var(--u));
+      overflow: hidden;
+      font-size: max(11px, calc(12.6 * var(--u)));
+      line-height: 1.36;
+      color: rgba(237, 227, 218, .86);
+      pointer-events: auto;
+    }
+    .h1-body > span {
+      display: block;
+      will-change: transform;
+    }
+    .vcard {
+      position: absolute;
+      left: calc(92 * var(--u));
+      top: calc(206 * var(--u));
+      width: calc(164 * var(--u));
+      height: calc(114 * var(--u));
+      border: 1px solid rgba(237, 227, 218, .18);
+      background-color: var(--dark);
+      background-image: var(--cards-sheet);
+      background-size: 200% 200%;
+      background-position: 100% 100%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+    }
+    .vcard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 17, 16, .18);
+      transition: background .3s ease;
+    }
+    .vcard:hover::before {
+      background: rgba(18, 17, 16, .06);
+    }
+    #play {
+      position: relative;
+      z-index: 1;
+      width: max(16px, calc(26 * var(--u)));
+      height: max(16px, calc(26 * var(--u)));
+      display: block;
+    }
+
+    .caps {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(14 * var(--u));
+      height: calc(40 * var(--u));
+      pointer-events: auto;
+    }
+    .cap {
+      position: absolute;
+      bottom: 0;
+      overflow: hidden;
+    }
+    .cap-1 { left: calc(37 * var(--u)); }
+    .cap-2 { left: calc(411 * var(--u)); }
+    .cap-3 { left: calc(786 * var(--u)); }
+    .cap-4 { left: calc(1173 * var(--u)); }
+    .mi {
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+      will-change: transform;
+    }
+    .cap-num {
+      font-family: "Archivo Wide", sans-serif;
+      font-stretch: 104%;
+      font-weight: 300;
+      font-size: calc(33.3 * var(--u));
+      line-height: 1;
+      color: var(--light);
+    }
+    .cap-txt {
+      border-left: 1px solid rgba(237, 227, 218, .4);
+      padding-left: calc(12 * var(--u));
+      font-size: max(11px, calc(11.6 * var(--u)));
+      line-height: 1.3;
+      color: rgba(237, 227, 218, .82);
+      white-space: pre-line;
+    }
+
+    /* 9. Section 2 (.s2) */
+    .s2 {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .s2-el {
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .s2-title {
+      position: absolute;
+      left: calc(74 * var(--u));
+      top: calc(124 * var(--u));
+      font-family: "Archivo Wide", sans-serif;
+      font-stretch: 90%;
+      font-weight: 400;
+      font-size: calc(37.7 * var(--u));
+      line-height: calc(43 * var(--u));
+      text-transform: uppercase;
+      white-space: pre-line;
+    }
+    .s2-body {
+      position: absolute;
+      left: calc(74 * var(--u));
+      top: calc(289 * var(--u));
+      width: calc(246 * var(--u));
+      font-size: max(11px, calc(14.2 * var(--u)));
+      line-height: 1.5;
+      color: rgba(237, 227, 218, .86);
+    }
+    .s2-arrow {
+      position: absolute;
+      left: calc(73 * var(--u));
+      top: calc(472 * var(--u));
+      width: max(24px, calc(26 * var(--u)));
+      height: max(24px, calc(26 * var(--u)));
+      display: block;
+    }
+    .s2-cards {
+      position: absolute;
+      left: calc(704 * var(--u));
+      top: calc(480 * var(--u));
+      display: flex;
+      gap: calc(19 * var(--u));
+    }
+    .s2-card {
+      position: relative;
+      display: block;
+      width: calc(216 * var(--u));
+      height: calc(246 * var(--u));
+      background: var(--dark);
+      border: 1px solid rgba(237, 227, 218, .12);
+      overflow: hidden;
+    }
+    .card-img {
+      position: absolute;
+      inset: 0;
+      background-image: var(--cards-sheet);
+      background-size: 200% 200%;
+      transition: transform .9s var(--ease-out);
+    }
+    .s2-card:nth-child(1) .card-img { background-position: 0% 0%; }
+    .s2-card:nth-child(2) .card-img { background-position: 100% 0%; }
+    .s2-card:nth-child(3) .card-img { background-position: 0% 100%; }
+    .s2-card:hover .card-img {
+      transform: scale(1.05);
+    }
+    .s2-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18, 17, 16, 0) 55%, rgba(18, 17, 16, .55) 100%);
+      pointer-events: none;
+    }
+    .card-lbl {
+      position: absolute;
+      left: calc(16 * var(--u));
+      bottom: calc(14 * var(--u));
+      z-index: 1;
+      font-size: max(11px, calc(16.5 * var(--u)));
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--light);
+    }
+
+    /* ── Pre-intro & Section 2 Steady States ─────────────────── */
+    .stage.pre .plate-h1 {
+      transform: scale(1.3);
+    }
+    .stage.pre .fg,
+    .stage.pre .h1,
+    .stage.pre .nav-links,
+    .stage.pre .menu-btn,
+    .stage.pre .glyphs {
+      opacity: 0;
+    }
+
+    .stage.is-s2 .plate-s2 {
+      opacity: 1;
+    }
+    .stage.is-s2 .h1 {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .stage.is-s2 .h1 * {
+      pointer-events: none;
+    }
+    .stage.is-s2 .s2 {
+      pointer-events: auto;
+    }
+    .stage.is-s2 .s2-el {
+      opacity: 1;
+      transform: none;
+    }
+    .stage.rm.is-s2 .fg {
+      opacity: 0;
+    }
+
+    /* ── Small Screens (≤820px or portrait) ──────────────────── */
+    @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+      :root {
+        --u: calc(100vw / 390);
+        --mb: 96px;
+      }
+      .nav {
+        height: auto;
+        padding: 16px 18px 0;
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+      .logo svg {
+        width: 42px;
+        height: 42px;
+      }
+      .menu-btn {
+        width: 30px;
+        height: 28px;
+        gap: 7px;
+      }
+      .nav-links {
+        position: static;
+        transform: none;
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .nav-links a {
+        font-size: 11px;
+      }
+      .shade {
+        background: linear-gradient(
+          180deg,
+          rgba(18, 17, 16, .9) 0%,
+          rgba(18, 17, 16, .62) 30%,
+          rgba(18, 17, 16, .25) 48%,
+          rgba(18, 17, 16, 0) 60%,
+          rgba(18, 17, 16, .45) 100%
+        );
+      }
+      .glyphs {
+        left: 18px;
+        top: 94px;
+        flex-direction: row;
+        gap: 12px;
+      }
+      .glyphs svg {
+        width: 13px;
+        height: 13px;
+      }
+      .h1-title {
+        left: 18px;
+        right: 18px;
+        top: 118px;
+        white-space: normal;
+        font-size: min(26px, 6.4vw);
+        line-height: 1.2;
+      }
+      .h1-body {
+        left: 18px;
+        top: calc(118px + 3 * 1.2 * min(26px, 6.4vw) + 14px);
+        width: min(300px, 60vw);
+        font-size: 12.5px;
+      }
+      .vcard {
+        left: auto;
+        right: 18px;
+        top: calc(118px + 3 * 1.2 * min(26px, 6.4vw) + 14px);
+        width: min(120px, 26vw);
+        height: min(84px, 18vw);
+      }
+      .caps {
+        left: 18px;
+        right: 18px;
+        bottom: 16px;
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .cap {
+        position: static;
+      }
+      .mi {
+        gap: 10px;
+      }
+      .cap-num {
+        font-size: 22px;
+      }
+      .cap-txt {
+        font-size: 11px;
+        padding-left: 8px;
+      }
+      .fg {
+        height: calc(100vw * 810 / 1440 + 192px);
+      }
+      @media (max-height: 660px) {
+        .fg {
+          height: min(calc(100vw * 810 / 1440 + 96px), 48vh);
+        }
+        .word {
+          top: auto;
+          bottom: calc(var(--mb) * 0.45);
+          font-size: calc(250 * var(--s));
+        }
+      }
+      .s2-title {
+        left: 18px;
+        right: 18px;
+        top: 118px;
+        font-size: min(24px, 6vw);
+        line-height: 1.28;
+      }
+      .s2-body {
+        left: 18px;
+        top: calc(118px + 3 * 1.28 * min(24px, 6vw) + 18px);
+        width: min(330px, calc(100vw - 36px));
+        font-size: 12.5px;
+      }
+      .s2-cards {
+        left: 18px;
+        right: 18px;
+        top: auto;
+        bottom: 20px;
+        gap: 8px;
+      }
+      .s2-card {
+        width: calc((100vw - 52px) / 3);
+        height: calc((100vw - 52px) / 3 * 246 / 216);
+      }
+      .card-lbl {
+        left: 10px;
+        bottom: 10px;
+        font-size: 11px;
+      }
+      .s2-arrow {
+        left: 18px;
+        top: auto;
+        bottom: calc((100vw - 52px) / 3 * 246 / 216 + 34px);
+      }
+    }
+
+    /* ── Portrait Tablets (≥600px and portrait) ──────────────── */
+    @media (min-width: 600px) and (max-aspect-ratio: 1/1) {
+      :root {
+        --u: calc(100vw / 760);
+        --mb: 76px;
+      }
+      .nav {
+        height: 82px;
+        padding: 0 26px;
+        flex-wrap: nowrap;
+      }
+      .nav-links {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: auto;
+        margin-top: 0;
+        gap: 36px;
+      }
+      .nav-links a {
+        font-size: 12px;
+      }
+      .h1-title {
+        left: 26px;
+        right: 26px;
+        top: 130px;
+        font-size: min(40px, 5.4vw);
+      }
+      .h1-body {
+        left: 26px;
+        top: calc(130px + 3 * 1.2 * min(40px, 5.4vw) + 16px);
+        width: 300px;
+        font-size: 14px;
+      }
+      .vcard {
+        right: 26px;
+        top: calc(130px + 3 * 1.2 * min(40px, 5.4vw) + 16px);
+        width: 200px;
+        height: 140px;
+      }
+      .glyphs {
+        left: 26px;
+        top: 100px;
+      }
+      .caps {
+        left: 26px;
+        right: 26px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .fg {
+        height: calc(100vw * 810 / 1440 + 152px);
+      }
+      .s2-title {
+        left: 26px;
+        top: 130px;
+        font-size: min(34px, 4.6vw);
+      }
+      .s2-body {
+        left: 26px;
+        top: calc(130px + 3 * 1.28 * min(34px, 4.6vw) + 20px);
+        width: 340px;
+        font-size: 14px;
+      }
+      .s2-cards {
+        left: 32px;
+        right: 32px;
+        gap: 14px;
+      }
+      .s2-card {
+        width: calc((100vw - 92px) / 3);
+        height: calc((100vw - 92px) / 3 * 246 / 216);
+      }
+      .s2-arrow {
+        left: 32px;
+        bottom: calc((100vw - 92px) / 3 * 246 / 216 + 38px);
+      }
+    }
+
+    /* ── Short Landscape Phones (height ≤520px & landscape) ──── */
+    @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+      :root {
+        --u: calc(100vh / 470);
+        --mb: 36px;
+      }
+      .nav {
+        height: 54px;
+        padding: 0 18px;
+        flex-wrap: nowrap;
+      }
+      .logo svg { width: 36px; height: 36px; }
+      .nav-links {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: auto;
+        margin-top: 0;
+        gap: 22px;
+      }
+      .nav-links a { font-size: 11px; }
+      .h1-title {
+        left: 18px;
+        right: auto;
+        top: 62px;
+        width: 58vw;
+        white-space: normal;
+        font-size: clamp(15px, 2.6vw, 22px);
+        line-height: 1.15;
+      }
+      .h1-body {
+        left: auto;
+        right: 18px;
+        top: 64px;
+        width: 34vw;
+        font-size: 11px;
+        line-height: 1.32;
+      }
+      .vcard,
+      .glyphs,
+      .s2-arrow {
+        display: none;
+      }
+      .caps {
+        left: 18px;
+        right: 18px;
+        bottom: 8px;
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .cap { position: static; }
+      .mi { gap: 8px; }
+      .cap-num { font-size: 18px; }
+      .cap-txt { font-size: 11px; padding-left: 7px; }
+      .fg {
+        height: calc(100vw * 810 / 1440 + 36px);
+      }
+      .s2-title {
+        left: 18px;
+        top: 64px;
+        font-size: clamp(16px, 2.4vw, 22px);
+        line-height: 1.18;
+      }
+      .s2-body {
+        left: 18px;
+        top: 146px;
+        width: 36vw;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .s2-cards {
+        left: auto;
+        right: 18px;
+        top: auto;
+        bottom: 14px;
+        gap: 10px;
+      }
+      .s2-card {
+        width: min(150px, 15vw);
+        height: calc(min(150px, 15vw) * 246 / 216);
+      }
+      .card-lbl { font-size: 11px; left: 8px; bottom: 8px; }
+    }
+
+    /* ── Reduced Motion ──────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .card-img { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage pre" id="stage">
+    <!-- 1. Hero plate -->
+    <img
+      class="plate plate-h1"
+      id="plateH1"
+      src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061107_c3030a30-c49e-4b74-be3f-c8a0750c193b.png&w=1344&q=85"
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    />
+
+    <!-- 2. Section 2 plate -->
+    <img
+      class="plate plate-s2"
+      id="plateS2"
+      src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061140_af2262a5-c52c-472a-be3c-ccfbdf621c3a.png&w=1344&q=85"
+      alt=""
+      decoding="async"
+    />
+
+    <!-- 3. Camera scrub canvas -->
+    <canvas class="cam" id="cam" width="1280" height="720"></canvas>
+
+    <!-- 4. Shade -->
+    <div class="shade" aria-hidden="true"></div>
+
+    <!-- 5. Foreground box: giant Embers word behind left & right mounds -->
+    <div class="fg" id="fg">
+      <div class="word" id="word" aria-hidden="true">
+        <span><i>E</i><i>m</i><i>b</i><i>e</i><i>r</i><i>s</i></span>
+      </div>
+      <img
+        class="mounds mound-l"
+        id="moundL"
+        crossorigin="anonymous"
+        src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_071757_11ac0e5d-35f5-4e49-bdab-2cee6a7a2ae3.png&w=1344&q=85"
+        alt=""
+      />
+      <img
+        class="mounds mound-r"
+        id="moundR"
+        crossorigin="anonymous"
+        src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_071757_11ac0e5d-35f5-4e49-bdab-2cee6a7a2ae3.png&w=1344&q=85"
+        alt=""
+      />
+    </div>
+
+    <!-- 6. Nav -->
+    <header class="nav">
+      <a href="#forges" class="logo" id="logoLink" aria-label="Embers Foundry home">
+        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <circle cx="28" cy="28" r="26" stroke="#EDE3DA" stroke-width="1.6" />
+          <circle cx="28" cy="28" r="21" stroke="#EDE3DA" stroke-width="0.8" stroke-dasharray="1.5 3" />
+          <path d="M28 12.5c2.4 4.2 7.2 7.8 7.2 14.1 0 4.3-3.2 7.6-7.2 7.6s-7.2-3.3-7.2-7.6c0-2.6 1.1-5.1 2.7-7.1-.2 2.1.7 3.6 2 4.3-.4-3.7 1.1-7.8 2.5-11.3Z" fill="#EDE3DA" />
+          <line x1="17" y1="41" x2="39" y2="41" stroke="#EDE3DA" stroke-width="1.6" stroke-linecap="round" />
+          <line x1="20" y1="45" x2="36" y2="45" stroke="#EDE3DA" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#forges" data-go="0">Forges</a></li>
+        <li><a href="#halls" data-go="1">Halls</a></li>
+        <li><a href="#relics" data-go="1">Relics</a></li>
+        <li><a href="#braziers" data-go="1">Braziers</a></li>
+        <li><a href="#ashes" data-go="1">Ashes</a></li>
+      </ul>
+
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu">
+        <span></span>
+        <span></span>
+      </button>
+    </header>
+
+    <!-- 7. Glyph column -->
+    <div class="glyphs" id="glyphs" aria-hidden="true">
+      <!-- 1. Dagger cross -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+        <line x1="8" y1="1.5" x2="8" y2="14.5" />
+        <line x1="4.5" y1="5" x2="11.5" y2="5" />
+      </svg>
+      <!-- 2. Diamond outline -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+        <polygon points="8,2 14,8 8,14 2,8" />
+      </svg>
+      <!-- 3. Plus -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+        <line x1="8" y1="2.5" x2="8" y2="13.5" />
+        <line x1="2.5" y1="8" x2="13.5" y2="8" />
+      </svg>
+      <!-- 4. Four dots around centre dot -->
+      <svg viewBox="0 0 16 16" fill="currentColor">
+        <circle cx="8" cy="8" r="1.4" />
+        <circle cx="8" cy="3" r="1.2" />
+        <circle cx="8" cy="13" r="1.2" />
+        <circle cx="3" cy="8" r="1.2" />
+        <circle cx="13" cy="8" r="1.2" />
+      </svg>
+      <!-- 5. Eight-spoke asterisk -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1">
+        <line x1="8" y1="1.5" x2="8" y2="14.5" />
+        <line x1="1.5" y1="8" x2="14.5" y2="8" />
+        <line x1="3.4" y1="3.4" x2="12.6" y2="12.6" />
+        <line x1="12.6" y1="3.4" x2="3.4" y2="12.6" />
+      </svg>
+      <!-- 6. Filled four-point star -->
+      <svg viewBox="0 0 16 16" fill="currentColor">
+        <path d="M8 1.5L9.8 6.2L14.5 8L9.8 9.8L8 14.5L6.2 9.8L1.5 8L6.2 6.2Z" />
+      </svg>
+      <!-- 7. Triangle with bar inside -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
+        <polygon points="8,2.2 14,13.2 2,13.2" />
+        <line x1="5.2" y1="9.6" x2="10.8" y2="9.6" />
+      </svg>
+    </div>
+
+    <!-- 8. Hero section -->
+    <section class="h1" aria-label="Hero">
+      <h1 class="h1-title"><span id="h1Title">Forging ancient fire into lasting wisdom.</span></h1>
+      <p class="h1-body"><span id="h1Body">A timeless craft, where heat and patience shape something greater than metal.</span></p>
+      <a href="#halls" class="vcard" id="vcard" aria-label="Play film">
+        <svg id="play" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 4L19 12L7 20Z" stroke="#EDE3DA" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <div class="caps">
+        <div class="cap cap-1"><div class="mi"><span class="cap-num">01</span><span class="cap-txt">Ancient techniques,&#10;modern purpose.</span></div></div>
+        <div class="cap cap-2"><div class="mi"><span class="cap-num">02</span><span class="cap-txt">Crafted by fire,&#10;refined by time.</span></div></div>
+        <div class="cap cap-3"><div class="mi"><span class="cap-num">03</span><span class="cap-txt">More than metal,&#10;enduring legacy.</span></div></div>
+        <div class="cap cap-4"><div class="mi"><span class="cap-num">04</span><span class="cap-txt">The forge lives&#10;in what we build.</span></div></div>
+      </div>
+    </section>
+
+    <!-- 9. Section 2 -->
+    <section class="s2" aria-label="Unveiling deep halls of the forge">
+      <h2 class="s2-title s2-el" id="s2Title">Unveiling&#10;deep halls&#10;of the forge.</h2>
+      <p class="s2-body s2-el" id="s2Body">Step into the heart of the foundry, where stone and fire work together. Here, ancient craftsmanship meets enduring purpose, and every corner holds a story of resilience, skill and the timeless pursuit of something lasting.</p>
+      <svg class="s2-arrow s2-el" id="s2Arrow" viewBox="0 0 26 26" fill="none" stroke="#EDE3DA" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+        <line x1="3" y1="23" x2="23" y2="3" />
+        <polyline points="8,3 23,3 23,18" />
+      </svg>
+
+      <div class="s2-cards">
+        <a href="#forges" class="s2-card s2-el" data-card="0">
+          <span class="card-img"></span>
+          <span class="card-lbl">Exploring</span>
+        </a>
+        <a href="#halls" class="s2-card s2-el" data-card="1">
+          <span class="card-img"></span>
+          <span class="card-lbl">Exploring</span>
+        </a>
+        <a href="#relics" class="s2-card s2-el" data-card="2">
+          <span class="card-img"></span>
+          <span class="card-lbl">Exploring</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const MOUNDS_URL =
+        "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_071757_11ac0e5d-35f5-4e49-bdab-2cee6a7a2ae3.png&w=1344&q=85";
+      const VIDEO_URL =
+        "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261123_061238_19527355-b1cd-46dc-b72e-6eb7e0efd788.mp4";
+
+      const QOUT = "cubic-bezier(.25, 1, .5, 1)";
+      const COUT = "cubic-bezier(.33, 1, .68, 1)";
+      const CIN = "cubic-bezier(.32, 0, .67, 0)";
+      const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const stage = document.getElementById("stage");
+      const plateH1 = document.getElementById("plateH1");
+      const plateS2 = document.getElementById("plateS2");
+      const camCanvas = document.getElementById("cam");
+      const camCtx = camCanvas.getContext("2d");
+      const fgEl = document.getElementById("fg");
+      const wordEl = document.getElementById("word");
+      const letters = [...wordEl.querySelectorAll("i")];
+      const moundL = document.getElementById("moundL");
+      const moundR = document.getElementById("moundR");
+      const navLinkAnchors = [...document.querySelectorAll("#navLinks a")];
+      const menuBtn = document.getElementById("menuBtn");
+      const glyphsEl = document.getElementById("glyphs");
+      const h1Title = document.getElementById("h1Title");
+      const h1Body = document.getElementById("h1Body");
+      const vcard = document.getElementById("vcard");
+      const playSvg = document.getElementById("play");
+      const capRows = [...document.querySelectorAll(".cap .mi")];
+
+      const s2Title = document.getElementById("s2Title");
+      const s2Body = document.getElementById("s2Body");
+      const s2Arrow = document.getElementById("s2Arrow");
+      const s2Cards = [...document.querySelectorAll(".s2-card")];
+
+      const LETTER_STAGGER = [0, 100, 270, 240, 200, 370];
+      const CAP_DELAYS = [730, 870, 970, 1000];
+
+      let state = 0; // 0 = hero, 1 = section 2
+      let locked = true;
+      let activeAnims = [];
+      let camRaf = 0;
+      let camDelayTimer = 0;
+      let finishTimer = 0;
+
+      // ── Helpers ──────────────────────────────────────────────
+      const smoothstep = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      function trackAnim(el, kf, opts) {
+        const a = el.animate(kf, { fill: "both", ...opts });
+        activeAnims.push(a);
+        return a;
+      }
+
+      function commitAndClearAnims() {
+        for (const a of activeAnims) {
+          try {
+            if (a.playState !== "idle") a.commitStyles();
+          } catch (_) {}
+          try {
+            a.cancel();
+          } catch (_) {}
+        }
+        activeAnims = [];
+      }
+
+      // 55-keyframe glide-then-settle curve (1800ms)
+      function buildS2Keyframes(entering) {
+        const vh = window.innerHeight;
+        const frames = [];
+        for (let k = 0; k <= 54; k++) {
+          const offset = k / 54;
+          const t = offset * 1.8;
+          let f;
+          if (k === 54) {
+            f = 0;
+          } else if (t < 0.47) {
+            f = 1 - 1.506 * t;
+          } else {
+            f = 0.293 * Math.exp(-(t - 0.47) / 0.232);
+          }
+          const frac = entering ? f : 1 - f;
+          frames.push({
+            offset,
+            transform: `translateY(${(frac * vh).toFixed(2)}px)`,
+            opacity: 1,
+          });
+        }
+        return frames;
+      }
+
+      // ── 5. Mounds Runtime Green-Fringe Clean-up ──────────────
+      function cleanMounds() {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            try {
+              const c = document.createElement("canvas");
+              c.width = img.naturalWidth;
+              c.height = img.naturalHeight;
+              const ctx = c.getContext("2d", { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0);
+              const id = ctx.getImageData(0, 0, c.width, c.height);
+              const d = id.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const a = d[i + 3];
+                if (a === 0) continue;
+                const r = d[i];
+                const g = d[i + 1];
+                const b = d[i + 2];
+                const m = r > b ? r : b;
+                const diff = (g - m) / 255;
+                if (diff > 0) {
+                  d[i + 3] = Math.round(a * (1 - smoothstep(0.1, 0.38, diff)));
+                  d[i + 1] = Math.min(g, Math.round(m * 0.96));
+                }
+              }
+              ctx.putImageData(id, 0, 0);
+              c.toBlob((blob) => {
+                if (!blob) return resolve();
+                const url = URL.createObjectURL(blob);
+                moundL.src = url;
+                moundR.src = url;
+                Promise.allSettled([moundL.decode(), moundR.decode()]).then(() => resolve());
+              }, "image/png");
+            } catch (_) {
+              resolve();
+            }
+          };
+          img.onerror = () => resolve();
+          img.src = MOUNDS_URL;
+        });
+      }
+
+      // ── 6. Camera Clip Frame Cache (Hand-parsed MP4 + WebCodecs + rVFC fallback) ─
+      let frameBlobs = [];
+      const bitmapCache = new Map();
+      const pendingDecodes = new Set();
+      let lastDrawnIdx = -1;
+
+      function readU32(view, off) {
+        return view.getUint32(off, false);
+      }
+      function readStr(view, off) {
+        return String.fromCharCode(
+          view.getUint8(off),
+          view.getUint8(off + 1),
+          view.getUint8(off + 2),
+          view.getUint8(off + 3)
+        );
+      }
+
+      function parseMp4VideoTrack(buffer) {
+        const view = new DataView(buffer);
+        const bytes = new Uint8Array(buffer);
+        const containers = new Set(["moov", "trak", "mdia", "minf", "stbl"]);
+        const tracks = [];
+
+        function walk(start, end, ctx) {
+          let p = start;
+          while (p + 8 <= end) {
+            let size = readU32(view, p);
+            const type = readStr(view, p + 4);
+            let hdr = 8;
+            if (size === 1 && p + 16 <= end) {
+              const hi = readU32(view, p + 8);
+              const lo = readU32(view, p + 12);
+              size = hi * 4294967296 + lo;
+              hdr = 16;
+            } else if (size === 0) {
+              size = end - p;
+            }
+            if (size < hdr || p + size > end) break;
+            const body = p + hdr;
+            const boxEnd = p + size;
+
+            if (type === "trak") {
+              const tr = {
+                isVideo: false,
+                timescale: 24000,
+                avcC: null,
+                codec: null,
+                stsz: [],
+                stsc: [],
+                stco: [],
+                stss: new Set(),
+                stts: [],
+                ctts: [],
+              };
+              tracks.push(tr);
+              walk(body, boxEnd, tr);
+            } else if (containers.has(type)) {
+              walk(body, boxEnd, ctx);
+            } else if (ctx) {
+              if (type === "hdlr" && body + 12 <= boxEnd) {
+                if (readStr(view, body + 8) === "vide") ctx.isVideo = true;
+              } else if (type === "mdhd" && body + 24 <= boxEnd) {
+                const ver = view.getUint8(body);
+                ctx.timescale = ver === 1 ? readU32(view, body + 20) : readU32(view, body + 12);
+              } else if (type === "stsd" && body + 16 <= boxEnd) {
+                let sp = body + 8;
+                const entryCount = readU32(view, body + 4);
+                for (let e = 0; e < entryCount && sp + 8 <= boxEnd; e++) {
+                  const esize = readU32(view, sp);
+                  const etype = readStr(view, sp + 4);
+                  if ((etype === "avc1" || etype === "avc3") && sp + 86 <= boxEnd) {
+                    let cp = sp + 86;
+                    const eEnd = Math.min(sp + esize, boxEnd);
+                    while (cp + 8 <= eEnd) {
+                      const csize = readU32(view, cp);
+                      const ctype = readStr(view, cp + 4);
+                      if (csize < 8) break;
+                      if (ctype === "avcC") {
+                        const desc = bytes.slice(cp + 8, cp + csize);
+                        ctx.avcC = desc;
+                        const hex = (n) => n.toString(16).padStart(2, "0");
+                        ctx.codec = `avc1.${hex(desc[1])}${hex(desc[2])}${hex(desc[3])}`;
+                        break;
+                      }
+                      cp += csize;
+                    }
+                  }
+                  sp += esize || boxEnd - sp;
+                }
+              } else if (type === "stsz" && body + 12 <= boxEnd) {
+                const sampleSize = readU32(view, body + 4);
+                const count = readU32(view, body + 8);
+                if (sampleSize > 0) {
+                  ctx.stsz = Array(count).fill(sampleSize);
+                } else {
+                  ctx.stsz = [];
+                  for (let i = 0; i < count; i++) {
+                    ctx.stsz.push(readU32(view, body + 12 + i * 4));
+                  }
+                }
+              } else if (type === "stsc" && body + 8 <= boxEnd) {
+                const count = readU32(view, body + 4);
+                for (let i = 0; i < count; i++) {
+                  const o = body + 8 + i * 12;
+                  ctx.stsc.push({
+                    firstChunk: readU32(view, o),
+                    samplesPerChunk: readU32(view, o + 4),
+                  });
+                }
+              } else if (type === "stco" && body + 8 <= boxEnd) {
+                const count = readU32(view, body + 4);
+                for (let i = 0; i < count; i++) {
+                  ctx.stco.push(readU32(view, body + 8 + i * 4));
+                }
+              } else if (type === "co64" && body + 8 <= boxEnd) {
+                const count = readU32(view, body + 4);
+                for (let i = 0; i < count; i++) {
+                  const hi = readU32(view, body + 8 + i * 8);
+                  const lo = readU32(view, body + 12 + i * 8);
+                  ctx.stco.push(hi * 4294967296 + lo);
+                }
+              } else if (type === "stss" && body + 8 <= boxEnd) {
+                const count = readU32(view, body + 4);
+                for (let i = 0; i < count; i++) {
+                  ctx.stss.add(readU32(view, body + 8 + i * 4) - 1);
+                }
+              } else if (type === "stts" && body + 8 <= boxEnd) {
+                const count = readU32(view, body + 4);
+                for (let i = 0; i < count; i++) {
+                  ctx.stts.push([
+                    readU32(view, body + 8 + i * 8),
+                    readU32(view, body + 12 + i * 8),
+                  ]);
+                }
+              } else if (type === "ctts" && body + 8 <= boxEnd) {
+                const ver = view.getUint8(body);
+                const count = readU32(view, body + 4);
+                for (let i = 0; i < count; i++) {
+                  const sc = readU32(view, body + 8 + i * 8);
+                  const so = ver === 1 ? view.getInt32(body + 12 + i * 8, false) : readU32(view, body + 12 + i * 8);
+                  ctx.ctts.push([sc, so]);
+                }
+              }
+            }
+            p = boxEnd;
+          }
+        }
+
+        walk(0, buffer.byteLength, null);
+        const tr = tracks.find((t) => t.isVideo && t.avcC && t.stsz.length > 0);
+        if (!tr) return null;
+
+        // Expand timestamps
+        const dtsArr = [];
+        let curDts = 0;
+        for (const [c, dur] of tr.stts) {
+          for (let i = 0; i < c; i++) {
+            dtsArr.push({ dts: curDts, dur });
+            curDts += dur;
+          }
+        }
+        const ctoArr = [];
+        for (const [c, off] of tr.ctts) {
+          for (let i = 0; i < c; i++) ctoArr.push(off);
+        }
+
+        // Build chunk -> sample offsets
+        const samples = [];
+        let sIdx = 0;
+        for (let ch = 0; ch < tr.stco.length && sIdx < tr.stsz.length; ch++) {
+          let spc = 1;
+          for (let i = 0; i < tr.stsc.length; i++) {
+            if (tr.stsc[i].firstChunk <= ch + 1) spc = tr.stsc[i].samplesPerChunk;
+            else break;
+          }
+          let off = tr.stco[ch];
+          for (let k = 0; k < spc && sIdx < tr.stsz.length; k++) {
+            const sz = tr.stsz[sIdx];
+            const timing = dtsArr[sIdx] || { dts: sIdx * 1000, dur: 1000 };
+            const pts = timing.dts + (ctoArr[sIdx] || 0);
+            samples.push({
+              data: bytes.subarray(off, off + sz),
+              key: tr.stss.size === 0 ? sIdx === 0 : tr.stss.has(sIdx),
+              ts: Math.round((pts / tr.timescale) * 1e6),
+              dur: Math.round((timing.dur / tr.timescale) * 1e6),
+            });
+            off += sz;
+            sIdx++;
+          }
+        }
+        return { codec: tr.codec, description: tr.avcC, samples };
+      }
+
+      async function buildCacheWebCodecs() {
+        if (typeof VideoDecoder === "undefined") throw new Error("No WebCodecs");
+        const res = await fetch(VIDEO_URL, { mode: "cors" });
+        if (!res.ok) throw new Error("Fetch failed");
+        const buf = await res.arrayBuffer();
+        const parsed = parseMp4VideoTrack(buf);
+        if (!parsed || parsed.samples.length < 20) throw new Error("Parse failed");
+
+        const offCvs = document.createElement("canvas");
+        offCvs.width = 1280;
+        offCvs.height = 720;
+        const offCtx = offCvs.getContext("2d");
+        const rawFrames = [];
+        const encodePromises = [];
+
+        const decoder = new VideoDecoder({
+          output: (frame) => {
+            const ts = frame.timestamp;
+            offCtx.drawImage(frame, 0, 0, 1280, 720);
+            frame.close();
+            encodePromises.push(
+              new Promise((resolve) => {
+                offCvs.toBlob(
+                  (blob) => {
+                    if (blob) rawFrames.push({ ts, blob });
+                    resolve();
+                  },
+                  "image/jpeg",
+                  0.86
+                );
+              })
+            );
+          },
+          error: () => {},
+        });
+
+        decoder.configure({
+          codec: parsed.codec,
+          description: parsed.description,
+          optimizeForLatency: false,
+        });
+
+        for (const s of parsed.samples) {
+          decoder.decode(
+            new EncodedVideoChunk({
+              type: s.key ? "key" : "delta",
+              timestamp: s.ts,
+              duration: s.dur,
+              data: s.data,
+            })
+          );
+        }
+        await decoder.flush();
+        decoder.close();
+        await Promise.all(encodePromises);
+
+        rawFrames.sort((a, b) => a.ts - b.ts);
+        if (rawFrames.length > 20) {
+          frameBlobs = rawFrames.map((f) => f.blob);
+        }
+      }
+
+      function buildCacheFallbackVideo() {
+        return new Promise((resolve) => {
+          const vid = document.createElement("video");
+          vid.crossOrigin = "anonymous";
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = "auto";
+          vid.src = VIDEO_URL;
+          const offCvs = document.createElement("canvas");
+          offCvs.width = 1280;
+          offCvs.height = 720;
+          const offCtx = offCvs.getContext("2d");
+          const list = [];
+          const enc = [];
+
+          const finish = () => {
+            Promise.all(enc).then(() => {
+              list.sort((a, b) => a.ts - b.ts);
+              if (list.length > 20) frameBlobs = list.map((f) => f.blob);
+              resolve();
+            });
+          };
+
+          if (!("requestVideoFrameCallback" in HTMLVideoElement.prototype)) {
+            resolve();
+            return;
+          }
+
+          const grab = (_, meta) => {
+            offCtx.drawImage(vid, 0, 0, 1280, 720);
+            const ts = meta.mediaTime;
+            enc.push(
+              new Promise((r) => {
+                offCvs.toBlob(
+                  (blob) => {
+                    if (blob) list.push({ ts, blob });
+                    r();
+                  },
+                  "image/jpeg",
+                  0.86
+                );
+              })
+            );
+            if (!vid.ended) vid.requestVideoFrameCallback(grab);
+          };
+
+          vid.addEventListener("ended", finish, { once: true });
+          vid.addEventListener("error", () => resolve(), { once: true });
+          vid.requestVideoFrameCallback(grab);
+          vid.play().catch(() => resolve());
+        });
+      }
+
+      setTimeout(() => {
+        if (REDUCED) return;
+        buildCacheWebCodecs().catch(() => buildCacheFallbackVideo());
+      }, 1200);
+
+      function evictBitmaps(center) {
+        if (bitmapCache.size <= 24) return;
+        for (const [idx, bmp] of bitmapCache.entries()) {
+          if (Math.abs(idx - center) > 10) {
+            try { bmp.close(); } catch (_) {}
+            bitmapCache.delete(idx);
+          }
+        }
+      }
+
+      function requestDecode(idx) {
+        if (idx < 0 || idx >= frameBlobs.length) return;
+        if (bitmapCache.has(idx) || pendingDecodes.has(idx)) return;
+        if (pendingDecodes.size >= 4) return;
+        pendingDecodes.add(idx);
+        createImageBitmap(frameBlobs[idx])
+          .then((bmp) => {
+            bitmapCache.set(idx, bmp);
+          })
+          .catch(() => {})
+          .finally(() => {
+            pendingDecodes.delete(idx);
+          });
+      }
+
+      function paintScrubFrame(p, dir) {
+        const total = frameBlobs.length;
+        if (total <= 20) return;
+        const target = Math.round(Math.max(0, Math.min(1, p)) * (total - 1));
+
+        // Pre-decode up to 6 frames ahead in direction of travel
+        requestDecode(target);
+        for (let step = 1; step <= 6; step++) {
+          requestDecode(target + dir * step);
+        }
+
+        // Draw nearest already-decoded frame at or behind target
+        let drawIdx = -1;
+        for (let off = 0; off < total; off++) {
+          const cand = target - dir * off;
+          if (cand >= 0 && cand < total && bitmapCache.has(cand)) {
+            drawIdx = cand;
+            break;
+          }
+          const alt = target + dir * off;
+          if (alt >= 0 && alt < total && bitmapCache.has(alt)) {
+            drawIdx = alt;
+            break;
+          }
+        }
+        if (drawIdx >= 0 && drawIdx !== lastDrawnIdx) {
+          camCtx.drawImage(bitmapCache.get(drawIdx), 0, 0, 1280, 720);
+          lastDrawnIdx = drawIdx;
+        }
+        evictBitmaps(target);
+      }
+
+      function runCamera(forward, delay, duration) {
+        clearTimeout(camDelayTimer);
+        cancelAnimationFrame(camRaf);
+        lastDrawnIdx = -1;
+
+        if (REDUCED || frameBlobs.length <= 20) {
+          trackAnim(
+            plateS2,
+            [{ opacity: forward ? 0 : 1 }, { opacity: forward ? 1 : 0 }],
+            { delay, duration, easing: COUT }
+          );
+          return;
+        }
+
+        camDelayTimer = setTimeout(() => {
+          stage.classList.add("cam-on");
+          const start = performance.now();
+          const dir = forward ? 1 : -1;
+          paintScrubFrame(forward ? 0 : 1, dir);
+
+          const step = (now) => {
+            const x = Math.max(0, Math.min(1, (now - start) / duration));
+            const eased = 1 - Math.pow(1 - x, 3);
+            const p = forward ? eased : 1 - eased;
+            paintScrubFrame(p, dir);
+            if (x < 1) {
+              camRaf = requestAnimationFrame(step);
+            } else {
+              plateS2.style.opacity = forward ? "1" : "0";
+              if (!forward) stage.classList.remove("cam-on");
+            }
+          };
+          camRaf = requestAnimationFrame(step);
+        }, delay);
+      }
+
+      // ── 7. Load Sequence ─────────────────────────────────────
+      let introStarted = false;
+
+      function playHeroIn(baseOffset, includeChrome) {
+        if (includeChrome) {
+          trackAnim(plateH1, [{ transform: "scale(1.3)" }, { transform: "none" }], {
+            delay: baseOffset,
+            duration: 1350,
+            easing: QOUT,
+          });
+        }
+
+        trackAnim(moundR, [{ transform: "translateX(45%)" }, { transform: "none" }], {
+          delay: baseOffset,
+          duration: 1700,
+          easing: QOUT,
+        });
+        trackAnim(moundL, [{ transform: "translateX(-45%)" }, { transform: "none" }], {
+          delay: baseOffset + 40,
+          duration: 1700,
+          easing: QOUT,
+        });
+
+        if (includeChrome) {
+          navLinkAnchors.forEach((a, i) => {
+            trackAnim(a, [{ transform: "translateY(-110%)" }, { transform: "none" }], {
+              delay: baseOffset + 100 + i * 100,
+              duration: 300,
+              easing: COUT,
+            });
+          });
+          trackAnim(menuBtn, [{ opacity: 0 }, { opacity: 1 }], {
+            delay: baseOffset + 530,
+            duration: 200,
+            easing: "linear",
+          });
+          trackAnim(
+            glyphsEl,
+            [
+              { opacity: 0, transform: "translateX(10px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { delay: baseOffset + 600, duration: 400, easing: COUT }
+          );
+        }
+
+        trackAnim(h1Title, [{ transform: "translateY(-100%)" }, { transform: "none" }], {
+          delay: baseOffset + 390,
+          duration: 950,
+          easing: COUT,
+        });
+        trackAnim(h1Body, [{ transform: "translateY(100%)" }, { transform: "none" }], {
+          delay: baseOffset + 450,
+          duration: 900,
+          easing: COUT,
+        });
+        trackAnim(vcard, [{ opacity: 0 }, { opacity: 1 }], {
+          delay: baseOffset + 570,
+          duration: 260,
+          easing: "linear",
+        });
+
+        letters.forEach((el, i) => {
+          trackAnim(
+            el,
+            [
+              { opacity: 0, transform: "translateY(.06em)" },
+              { opacity: 1, transform: "none" },
+            ],
+            {
+              delay: baseOffset + 630 + LETTER_STAGGER[i],
+              duration: 450,
+              easing: COUT,
+            }
+          );
+        });
+
+        trackAnim(playSvg, [{ opacity: 0 }, { opacity: 1 }], {
+          delay: baseOffset + 970,
+          duration: 230,
+          easing: "linear",
+        });
+
+        capRows.forEach((row, i) => {
+          trackAnim(row, [{ transform: "translateY(100%)" }, { transform: "none" }], {
+            delay: baseOffset + CAP_DELAYS[i],
+            duration: 220,
+            easing: COUT,
+          });
+        });
+      }
+
+      function startIntro() {
+        if (introStarted) return;
+        introStarted = true;
+        stage.classList.remove("pre");
+
+        if (REDUCED) {
+          stage.classList.add("rm");
+          locked = false;
+          return;
+        }
+
+        playHeroIn(0, true);
+        finishTimer = setTimeout(() => {
+          locked = false;
+        }, 1450);
+      }
+
+      // Wait for fonts + hero plate + cleaned mounds, then 2 rAFs (2500ms failsafe)
+      const introFailsafe = setTimeout(startIntro, 2500);
+      Promise.allSettled([
+        document.fonts.ready,
+        plateH1.decode ? plateH1.decode() : Promise.resolve(),
+        cleanMounds(),
+      ]).then(() => {
+        clearTimeout(introFailsafe);
+        requestAnimationFrame(() => requestAnimationFrame(startIntro));
+      });
+
+      // ── 8 & 9. State Transitions (Hero <-> Section 2) ────────
+      function goToState(next) {
+        if (locked || next === state) return;
+        if (REDUCED) {
+          state = next;
+          stage.classList.toggle("is-s2", next === 1);
+          plateS2.style.opacity = next === 1 ? "1" : "0";
+          return;
+        }
+
+        locked = true;
+        clearTimeout(finishTimer);
+        commitAndClearAnims();
+
+        if (next === 1) {
+          // Hero -> Section 2
+          state = 1;
+          stage.classList.remove("is-s2");
+
+          // Hero out
+          trackAnim(h1Title, [{ transform: "none" }, { transform: "translateY(-100%)" }], {
+            delay: 0,
+            duration: 280,
+            easing: CIN,
+          });
+          trackAnim(h1Body, [{ transform: "none" }, { transform: "translateY(100%)" }], {
+            delay: 50,
+            duration: 250,
+            easing: CIN,
+          });
+          capRows.forEach((row, i) => {
+            trackAnim(row, [{ transform: "none" }, { transform: "translateY(100%)" }], {
+              delay: i * 20,
+              duration: 260,
+              easing: CIN,
+            });
+          });
+          trackAnim(vcard, [{ opacity: 1 }, { opacity: 0 }], {
+            delay: 350,
+            duration: 130,
+            easing: "linear",
+          });
+
+          const fgRect = fgEl.getBoundingClientRect();
+          const wRect = wordEl.getBoundingClientRect();
+          const dropD = Math.max(80, fgRect.bottom - wRect.top + 8);
+          letters.forEach((el, i) => {
+            trackAnim(el, [{ transform: "none" }, { transform: `translateY(${dropD.toFixed(1)}px)` }], {
+              delay: i * 65,
+              duration: 450,
+              easing: CIN,
+            });
+          });
+
+          trackAnim(moundL, [{ transform: "none" }, { transform: "translateX(-51%)" }], {
+            delay: 20,
+            duration: 560,
+            easing: CIN,
+          });
+          trackAnim(moundR, [{ transform: "none" }, { transform: "translateX(51%)" }], {
+            delay: 150,
+            duration: 450,
+            easing: CIN,
+          });
+
+          // Section 2 in (55-keyframe glide-then-settle curve, 180ms base + lags)
+          const kfIn = buildS2Keyframes(true);
+          const s2Items = [
+            [s2Title, 0],
+            [s2Body, 100],
+            [s2Arrow, 100],
+            [s2Cards[0], 0],
+            [s2Cards[1], 150],
+            [s2Cards[2], 300],
+          ];
+          s2Items.forEach(([el, lag]) => {
+            trackAnim(el, kfIn, { delay: 180 + lag, duration: 1800, easing: "linear" });
+          });
+
+          // Camera forward: 550ms delay, 1700ms duration
+          runCamera(true, 550, 1700);
+
+          finishTimer = setTimeout(() => {
+            stage.classList.add("is-s2");
+            stage.classList.remove("cam-on");
+            plateS2.style.opacity = "1";
+            locked = false;
+          }, 2300);
+        } else {
+          // Section 2 -> Hero
+          state = 0;
+          stage.classList.remove("is-s2");
+
+          // Section 2 out (mirrored curve, reversed lags, no base delay)
+          const kfOut = buildS2Keyframes(false);
+          const s2OutItems = [
+            [s2Title, 100],
+            [s2Body, 0],
+            [s2Arrow, 0],
+            [s2Cards[0], 300],
+            [s2Cards[1], 150],
+            [s2Cards[2], 0],
+          ];
+          s2OutItems.forEach(([el, lag]) => {
+            trackAnim(el, kfOut, { delay: lag, duration: 1800, easing: "linear" });
+          });
+
+          // Camera back: 200ms delay, 1700ms duration
+          runCamera(false, 200, 1700);
+
+          // Hero entrance replay with 800ms base offset (excluding nav, menu, glyphs & zoom)
+          playHeroIn(800, false);
+
+          finishTimer = setTimeout(() => {
+            stage.classList.remove("cam-on");
+            plateS2.style.opacity = "0";
+            locked = false;
+          }, 2300);
+        }
+      }
+
+      // ── Triggers (Wheel, Touch Swipe, Keyboard, Nav Clicks) ──
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          if (Math.abs(e.deltaY) <= 4) return;
+          if (e.deltaY > 0) goToState(1);
+          else goToState(0);
+        },
+        { passive: false }
+      );
+
+      let touchY = null;
+      window.addEventListener(
+        "touchstart",
+        (e) => {
+          touchY = e.touches[0]?.clientY ?? null;
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          e.preventDefault();
+          if (touchY === null) return;
+          const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+          if (Math.abs(dy) > 30) {
+            touchY = null;
+            if (dy > 0) goToState(1);
+            else goToState(0);
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener(
+        "touchend",
+        () => {
+          touchY = null;
+        },
+        { passive: true }
+      );
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goToState(1);
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          goToState(0);
+        }
+      });
+
+      document.getElementById("logoLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        goToState(0);
+      });
+      navLinkAnchors.forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          goToState(Number(a.dataset.go));
+        });
+      });
+      vcard.addEventListener("click", (e) => {
+        e.preventDefault();
+        goToState(1);
+      });
+      s2Cards.forEach((card) => {
+        card.addEventListener("click", (e) => {
+          e.preventDefault();
+          goToState(0);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

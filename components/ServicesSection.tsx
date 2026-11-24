@@ -180,8 +180,11 @@ export default function ServicesSection() {
                           >
                             Details <ArrowUpRight size={14} />
                           </Link>
-                          <Link href="/start" className="link">
-                            Start Project <Arrow size={14} />
+                          <Link
+                            href={`/contact?type=project&service=${encodeURIComponent(service.title)}`}
+                            className="link"
+                          >
+                            Discuss This Service <Arrow size={14} />
                           </Link>
                         </div>
                       </div>
@@ -229,8 +232,8 @@ export default function ServicesSection() {
           <Link href="/services" className="btn btn--primary btn--sm">
             View All Services <Arrow />
           </Link>
-          <Link href="/start" className="btn btn--outline btn--sm">
-            Discuss Project <Arrow />
+          <Link href="/contact?type=project" className="btn btn--outline btn--sm">
+            Discuss Your Project <Arrow />
           </Link>
         </div>
       </div>

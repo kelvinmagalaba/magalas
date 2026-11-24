@@ -8,9 +8,9 @@ import { ProjectCard } from "./ProjectMock";
 const CATEGORIES: ("All" | ProjectCategory)[] = [
   "All",
   "Websites",
-  "Systems",
-  "Design",
-  "Case Studies",
+  "Software & Systems",
+  "Digital Products",
+  "Creative Design",
 ];
 
 export default function WorkGrid() {

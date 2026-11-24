@@ -9,87 +9,122 @@
 
 import {
   BLENDY_SMOOTHIE_PROMPT,
+  DISTILL_READABILITY_PROMPT,
+  EMBERS_FOUNDRY_PROMPT,
   FOLIO_ROOM_PROMPT,
+  HINA_WARDROBE_PROMPT,
   HIVEN_HONEY_PROMPT,
   MAGALAS_SCROLL_STORY_PROMPT,
   MAISON_VERREL_PROMPT,
+  NOA_SEA_RING_PROMPT,
   NOWHERE_LOOKBOOK_PROMPT,
+  ORVANTE_AGENCY_PROMPT,
   OSTRA_FOR_NOOR_PROMPT,
+  PERLE_BOUTIQUE_PROMPT,
   REELMARK_HERO_PROMPT,
+  SOLENE_PRODUCT_MODAL_PROMPT,
+  STRIDE_PROTEIN_PROMPT,
+  TARGO_HERO_PROMPT,
+  VAULT_PASSWORD_HERO_PROMPT,
 } from "./website-prompts";
 
+import { SITE_CONFIG, buildWhatsAppUrl } from "./config";
+
 export const CONTACT = {
-  email: "hello@magalas.co.tz",
-  phoneDisplay: "+255 700 000 000",
-  whatsapp: "255700000000",
-  location: "Tanzania · Working internationally",
-  socials: [
-    { label: "Instagram", href: "https://instagram.com" },
-    { label: "LinkedIn", href: "https://linkedin.com" },
-    { label: "X", href: "https://x.com" },
-    { label: "Behance", href: "https://behance.net" },
-  ],
+  email: SITE_CONFIG.email,
+  phoneDisplay: SITE_CONFIG.phoneDisplay,
+  whatsapp: SITE_CONFIG.whatsappNumber,
+  location: SITE_CONFIG.location,
+  socials: SITE_CONFIG.socials,
 };
 
-export const whatsappLink = (
-  text = "Hello MAGALAS, I'd like to discuss a project."
-) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
+export const whatsappLink = buildWhatsAppUrl;
 
 export const NAV = [
-  { label: "Websites", href: "/websites", hasMega: "websites" as const },
-  { label: "Tools", href: "/tools", hasMega: "tools" as const },
-  { label: "Work", href: "/work" },
+  { label: "Home", href: "/" },
   { label: "Services", href: "/services", hasMega: "services" as const },
+  { label: "Work", href: "/work", hasMega: "work" as const },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
+];
+
+export const WORK_DROPDOWN = [
+  {
+    title: "Selected Work & Products",
+    href: "/work",
+    tag: "Portfolio",
+  },
+  {
+    title: "Live Website Builds",
+    href: "/websites",
+    tag: "18 Live",
+  },
+  {
+    title: "Software & Business Systems",
+    href: "/work?category=Software+%26+Systems",
+    tag: "Systems",
+  },
+  {
+    title: "Creative Tools Lab",
+    href: "/tools",
+    tag: "Tools",
+  },
 ];
 
 export const SERVICES_MEGA = [
   {
     num: "01",
     slug: "website-design-development",
-    title: "Digital Experiences",
-    desc: "Business websites, landing pages and tailored e-commerce platforms.",
+    title: "Website Design & Development",
+    desc: "Business websites, landing pages, e-commerce and custom web apps.",
     href: "/services/website-design-development",
     icon: "web" as const,
   },
   {
     num: "02",
     slug: "business-management-systems",
-    title: "Business Systems",
-    desc: "Custom software, POS checkout, inventory and BMS operational suites.",
+    title: "Software & Business Systems",
+    desc: "Custom software, POS, inventory, booking and operational dashboards.",
     href: "/services/business-management-systems",
     icon: "system" as const,
   },
   {
     num: "03",
-    slug: "ui-ux-design",
-    title: "Creative Studio",
-    desc: "UI/UX systems, visual identity, brand guidelines and interactive craft.",
-    href: "/services/ui-ux-design",
-    icon: "uiux" as const,
+    slug: "graphic-design-branding",
+    title: "Creative Design & Branding",
+    desc: "Brand identity, guidelines, marketing assets and visual systems.",
+    href: "/services/graphic-design-branding",
+    icon: "brand" as const,
   },
   {
     num: "04",
+    slug: "digital-products-platforms",
+    title: "Digital Products & Platforms",
+    desc: "SaaS platforms, MVP builds, platform architecture and iteration.",
+    href: "/services/digital-products-platforms",
+    icon: "uiux" as const,
+  },
+  {
+    num: "05",
     slug: "digital-marketing-seo",
-    title: "Digital Growth",
-    desc: "Structured campaigns, search visibility and consistent brand presence.",
+    title: "Digital Marketing & Growth",
+    desc: "Digital presence strategy, campaigns, content planning and reach.",
     href: "/services/digital-marketing-seo",
     icon: "marketing" as const,
   },
   {
-    num: "05",
+    num: "06",
     slug: "business-hardware-it",
-    title: "Technology Solutions",
-    desc: "Business IT infrastructure, workspace networking and POS hardware.",
+    title: "IT & Technology Solutions",
+    desc: "IT consulting, hardware sourcing, networking and workspace support.",
     href: "/services/business-hardware-it",
     icon: "hardware" as const,
   },
   {
-    num: "06",
+    num: "07",
     slug: "business-automation",
-    title: "Business Automation",
-    desc: "Connected workflows, payment webhooks and WhatsApp/SMS notifications.",
+    title: "Automation & Digital Transformation",
+    desc: "Workflow automation, digitization and connected system integrations.",
     href: "/services/business-automation",
     icon: "automation" as const,
   },
@@ -97,46 +132,29 @@ export const SERVICES_MEGA = [
 
 export const WEBSITES_MEGA = [
   {
-    title: "Reelmark — Snackable Reels Hero",
-    desc: "Cylindrical 10-card curved video carousel synced from one 5x2 MP4 grid with hand-drawn notes.",
-    href: "/websites/reelmark-hero",
-    tag: "Created by MAGALAS",
-    image: "/images/websites/web-3d.jpg",
+    title: "Distill",
+    href: "/websites/distill-ai-readability",
+    tag: "AI Scanner",
   },
   {
-    title: 'ostra · "For Noor" Pitch & Photo Globe',
-    desc: "Warm editorial pitch letter broken by an interactive Three.js curved-tile 3D photo globe.",
-    href: "/websites/ostra-for-noor",
-    tag: "Created by MAGALAS",
-    image: "/images/websites/web-3d.jpg",
+    title: "Orvante",
+    href: "/websites/orvante-agency",
+    tag: "Agency",
   },
   {
-    title: "Folio Room — 3D Book-Orbit Library",
-    desc: "12 CSS-3D hardcovers orbiting on a spring superellipse with drag-to-throw and Focus cover view.",
-    href: "/websites/folio-room",
-    tag: "Created by MAGALAS",
-    image: "/images/websites/web-3d.jpg",
+    title: "Embers Foundry",
+    href: "/websites/embers-foundry",
+    tag: "Cinematic",
   },
   {
-    title: "HIVEN Raw Honey — Four-Scene Story",
-    desc: "Pinned honey jar journey with lakeside video plate, botanical ring and dark kitchen finale.",
-    href: "/websites/hiven-raw-honey",
-    tag: "Created by MAGALAS",
-    image: "/images/websites/web-3d.jpg",
+    title: "PERLÉ",
+    href: "/websites/perle-boutique-rail",
+    tag: "Boutique",
   },
   {
-    title: "NOWHERE® — Circle Lookbook",
-    desc: "9-look elliptical spring lookbook with Ring/Grid morph, FLIP focus and shoppable receipt.",
-    href: "/websites/nowhere-circle-lookbook",
-    tag: "Created by MAGALAS",
-    image: "/images/websites/web-3d.jpg",
-  },
-  {
-    title: "All 8 Live Website Prompts",
-    desc: "Explore all 8 live builds (including Maison Verrel, Blendy & MAGALAS) with free copyable prompts.",
-    href: "/websites",
-    tag: "8 Live Builds",
-    image: "/images/websites/web-3d.jpg",
+    title: "Stride",
+    href: "/websites/stride-protein-bar",
+    tag: "3D Bar",
   },
 ];
 
@@ -150,7 +168,7 @@ export const TOOLS_MEGA = [
   },
   {
     slug: "custom-cursors",
-    title: "Interactive Hover & Field Effects",
+    title: "Hover & Field Effects",
     desc: "Dot Grid Warp and tactile cursor feedback experiments.",
     badge: "Motion",
     href: "/tools#custom-cursors",
@@ -282,6 +300,206 @@ export type WebsiteShowcaseItem = {
 
 // Real MAGALAS-created website prompts & runnable live builds (all samples removed)
 export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
+  {
+    slug: "distill-ai-readability",
+    title: "Distill — AI Readability Scanner Hero",
+    author: "Created by MAGALAS",
+    category: "SaaS",
+    description:
+      "Full-viewport AI-readability comparison hero where 6 Kessler mini-websites drift through a glowing #FF5A1F scanner beam, dissolving into 2D canvas pixel particles and revealing token-light HTML source.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Canvas Dissolve", "AI Readability", "Single-File HTML"],
+    featured: true,
+    liveUrl: "/demos/distill-ai-readability/index.html",
+    prompt: DISTILL_READABILITY_PROMPT,
+    defaultTheme: {
+      bg: "#EEF0F2",
+      fg: "#0F1115",
+      accent: "#FF5A1F",
+      headline: "Built for people. Read by machines.",
+      subheadline: "Distill detects AI agents at the edge and serves them a clean, token-light version of every page.",
+    },
+  },
+  {
+    slug: "orvante-agency",
+    title: "Orvante — Monochrome Branding Agency",
+    author: "Created by MAGALAS",
+    category: "Business",
+    description:
+      "Strict monochrome editorial branding-agency landing page with a #dadada portrait hero, sliding nav pill, frosted ORVANTE plate, scroll-filling manifesto, and bordered 56M+/10+ trust panel.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Editorial", "Monochrome", "Scroll Reveal"],
+    featured: true,
+    liveUrl: "/demos/orvante-agency/index.html",
+    prompt: ORVANTE_AGENCY_PROMPT,
+    defaultTheme: {
+      bg: "#dadada",
+      fg: "#111111",
+      accent: "#000000",
+      headline: "PURE DESIGN",
+      subheadline: "Building stunning website that every brand deserves to be seen.",
+    },
+  },
+  {
+    slug: "embers-foundry",
+    title: "Embers Foundry — Two-State Camera Courtyard",
+    author: "Created by MAGALAS",
+    category: "3D & Interactive",
+    description:
+      "Dark cinematic full-viewport courtyard experience with giant 'Embers' typography behind charcoal rock mounds, WebCodecs MP4 frame-cache camera scrub, and 55-keyframe glide-then-settle transitions.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["WebCodecs Camera", "Single-File HTML", "Cinematic"],
+    featured: true,
+    liveUrl: "/demos/embers-foundry/index.html",
+    prompt: EMBERS_FOUNDRY_PROMPT,
+    defaultTheme: {
+      bg: "#121110",
+      fg: "#EDE3DA",
+      accent: "#C5794B",
+      headline: "FORGING ANCIENT FIRE INTO LASTING WISDOM.",
+      subheadline: "A timeless craft, where heat and patience shape something greater than metal.",
+    },
+  },
+  {
+    slug: "perle-boutique-rail",
+    title: "PERLÉ — Boutique Rail Hero",
+    author: "Created by MAGALAS",
+    category: "E-commerce",
+    description:
+      "Photo-real blush boutique room with a rose-gold rail carrying 12 satin and tulle dresses that turn front-on and part neighbours on hover, Modelled/Hanger product window, and flying dress-into-bag animation.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Boutique Rail", "Single-File HTML", "Web Animations"],
+    featured: true,
+    liveUrl: "/demos/perle-boutique-rail/index.html",
+    prompt: PERLE_BOUTIQUE_PROMPT,
+    defaultTheme: {
+      bg: "#F2E1D8",
+      fg: "#3A2620",
+      accent: "#B88068",
+      headline: "DRESS UP. GLOW UP.",
+      subheadline: "Soft satin, pearl buttons and a little shine for tonight.",
+    },
+  },
+  {
+    slug: "stride-protein-bar",
+    title: "Stride — Travelling 3D Protein Bar",
+    author: "Created by MAGALAS",
+    category: "3D & Interactive",
+    description:
+      "Four-section Three.js WebGL plant protein bar landing page with one travelling 3D bar that sweeps into the hero arc, flips 180° in a pinned story, spins through a 20-piece storm, and lands on its shop card.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Three.js 3D", "Scroll Traveller", "E-commerce"],
+    featured: true,
+    liveUrl: "/demos/stride-protein-bar/index.html",
+    prompt: STRIDE_PROTEIN_PROMPT,
+    defaultTheme: {
+      bg: "#ab9ac4",
+      fg: "#1c1a1f",
+      accent: "#f0e8e0",
+      headline: "BERRY OAT",
+      subheadline: "Five bold flavours of plant protein bar. Pressed, not baked.",
+    },
+  },
+  {
+    slug: "hina-wardrobe",
+    title: "HINA — Little Wardrobe Garment Rail",
+    author: "Created by MAGALAS",
+    category: "E-commerce",
+    description:
+      "Calm pastel studio garment-rail hero with 12 sprite children's pieces on a diagonal white rail, hover pull-out swing, and a 3-tab blurred-stack detail view.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Garment Rail", "Single-File HTML", "Vanilla JS"],
+    featured: true,
+    liveUrl: "/demos/hina-wardrobe/index.html",
+    prompt: HINA_WARDROBE_PROMPT,
+    defaultTheme: {
+      bg: "#ECE6EB",
+      fg: "#32333F",
+      accent: "#9D9FE4",
+      headline: "SMOCK DRESS",
+      subheadline: "HINA — Little Wardrobe.",
+    },
+  },
+  {
+    slug: "noa-sea-ring",
+    title: "Noa Ellsworth — Sea Ring Portfolio",
+    author: "Created by MAGALAS",
+    category: "3D & Interactive",
+    description:
+      "Two-view single-file dark portfolio with an odometer loader, sunlit turquoise sea panel, 3D cylindrical ring of 16 motion cards and fill-in-the-blanks Build brief.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["3D Sea Ring", "Single-File HTML", "Vanilla JS"],
+    featured: true,
+    liveUrl: "/demos/noa-sea-ring/index.html",
+    prompt: NOA_SEA_RING_PROMPT,
+    defaultTheme: {
+      bg: "#0A0E11",
+      fg: "#EEF4F6",
+      accent: "#3AA8D0",
+      headline: "Noa Ellsworth.",
+      subheadline: "I craft products for startups, showreels for labels and free toolkits for learners.",
+    },
+  },
+  {
+    slug: "vault-password-hero",
+    title: "Vault — Password Manager Security Hero",
+    author: "Created by MAGALAS",
+    category: "SaaS",
+    description:
+      "Full-viewport looping video hero in Helvetica Now Display Bold + Inter with inline Lucide Zap/LockKeyhole/Fingerprint icons, #7342E2 CTAs and slide-in mobile sheet.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Security SaaS", "Video Hero", "Framer Motion"],
+    featured: true,
+    liveUrl: "/demos/vault-password-hero/index.html",
+    prompt: VAULT_PASSWORD_HERO_PROMPT,
+    defaultTheme: {
+      bg: "#ECEAE4",
+      fg: "#192837",
+      accent: "#7342E2",
+      headline: "Lock Down Your Passwords",
+      subheadline: "with Ironclad Security",
+    },
+  },
+  {
+    slug: "targo-hero",
+    title: "Targo — Hero + About Video Landing",
+    author: "Created by MAGALAS",
+    category: "Landing Pages",
+    description:
+      "Two-section futuristic infrastructure landing page in Quantico type and #15BCDF cyan accent with autoplay looping hero & hue-tinted About video and chamfered CTAs.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Video Hero", "Quantico", "Single-File HTML"],
+    featured: true,
+    liveUrl: "/demos/targo-hero/index.html",
+    prompt: TARGO_HERO_PROMPT,
+    defaultTheme: {
+      bg: "#F2F1F0",
+      fg: "#2B3033",
+      accent: "#15BCDF",
+      headline: "SCALING THE PLATFORM",
+      subheadline: "FOR YOUR BUSINESS",
+    },
+  },
+  {
+    slug: "solene-product-modal",
+    title: "SOLÈNE — Product Modal, Key Benefits & Cart",
+    author: "Created by MAGALAS",
+    category: "E-commerce",
+    description:
+      "Luxury botanical quick-view product modal with subtle scaling & colour-lifting Key Benefits hover cards, flying Add to Bag animation, and a slide-in Cart Drawer.",
+    image: "/images/websites/web-3d.jpg",
+    tags: ["Product Modal", "Add to Cart", "Single-File HTML"],
+    featured: true,
+    liveUrl: "/demos/solene-product-modal/index.html",
+    prompt: SOLENE_PRODUCT_MODAL_PROMPT,
+    defaultTheme: {
+      bg: "#F7F4EE",
+      fg: "#1C1917",
+      accent: "#244035",
+      headline: "SOLÈNE",
+      subheadline: "Quiet luxury for resilient skin.",
+    },
+  },
   {
     slug: "reelmark-hero",
     title: "Reelmark — Snackable Reels Hero",
@@ -552,9 +770,13 @@ export const CREATIVE_TOOLS_LIST = [
   },
 ];
 
-// Selected Work / Projects (Official MAGALAS Company Profile 2026)
+// Selected Work / Projects (Honest status labels: Live Product / In Development / Concept)
 export type ProjectTag = "PRODUCT" | "PLATFORM" | "SYSTEM" | "CLIENT" | "DEMO" | "CONCEPT";
-export type ProjectCategory = "Websites" | "Systems" | "Design" | "Case Studies";
+export type ProjectCategory =
+  | "Websites"
+  | "Software & Systems"
+  | "Digital Products"
+  | "Creative Design";
 
 export type Project = {
   slug: string;
@@ -563,9 +785,10 @@ export type Project = {
   type: string;
   year: string;
   tag: ProjectTag;
-  statusLabel?: string;
+  statusLabel: "Live Product" | "In Development" | "Concept";
   industry: string;
   services: string[];
+  technologies: string[];
   summary: string;
   challenge: string;
   solution: string;
@@ -578,42 +801,66 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    slug: "joyvite-event-platform",
+    slug: "joyvite",
     title: "JoyVite",
-    category: "Systems",
-    type: "Digital Event Management Platform",
+    category: "Digital Products",
+    type: "Digital Event Invitations & Event Management",
     year: "2026",
     tag: "PRODUCT",
-    statusLabel: "MAGALAS PRODUCT",
+    statusLabel: "Live Product",
     industry: "Events & Hospitality",
-    services: ["Invitations", "RSVP", "Check-in", "Seating", "Messaging"],
+    services: ["Digital Invitations", "RSVP Tracking", "QR Check-in", "Guest Messaging"],
+    technologies: ["Next.js", "TypeScript", "PostgreSQL", "WhatsApp/SMS API"],
     summary:
-      "Digital invitations, RSVP tracking, seating and instant QR check-in.",
+      "Digital invitations, RSVP tracking, guest list management, seating and instant QR check-in in one platform.",
     challenge:
-      "Events involve many moving parts—invitations, replies, guest lists, seating and day-of check-in—which are slow to manage across separate tools.",
+      "Events involve many moving parts—invitations, replies, guest lists, seating and day-of check-in—which are slow to manage across separate spreadsheets and messaging threads.",
     solution:
-      "JoyVite brings the event journey into one platform: create digital invitations, collect RSVPs, manage guests, communicate and welcome guests with QR check-in.",
+      "JoyVite unifies the event journey: publish tailored digital invitations, collect structured RSVPs, communicate with guests and welcome attendees with fast QR check-in.",
     palette: { bg: "#172923", fg: "#F5F4EF", accent: "#B9E769" },
     mock: "app",
     image: "/images/projects/proj-joyvite.jpg",
-    liveDemoUrl: "/work/joyvite-event-platform",
+    liveDemoUrl: "/work/joyvite",
+  },
+  {
+    slug: "bulk-sms-messaging-system",
+    title: "Bulk SMS Platform",
+    category: "Digital Products",
+    type: "Business Communication Platform",
+    year: "2026",
+    tag: "PRODUCT",
+    statusLabel: "In Development",
+    industry: "Business Communications",
+    services: ["Contact Groups", "Bulk Compose", "Campaign Scheduling", "Delivery Tracking"],
+    technologies: ["Next.js", "TypeScript", "REST Webhooks", "SMS Gateways"],
+    summary:
+      "Organise contact groups, send structured bulk SMS campaigns and follow message delivery from a clear dashboard.",
+    challenge:
+      "Reaching customers or members quickly by SMS is hard to manage manually—contact lists, message versions and delivery outcomes are easily lost or duplicated.",
+    solution:
+      "One focused messaging workspace to segment contacts, compose and schedule bulk campaigns, and review delivery logs without manual copy-pasting.",
+    palette: { bg: "#F5F4EF", fg: "#172923", accent: "#B9E769" },
+    mock: "dashboard",
+    image: "/images/projects/proj-messaging.jpg",
+    liveDemoUrl: "/work/bulk-sms-messaging-system",
   },
   {
     slug: "seating-management-system",
     title: "Seating Management System",
-    category: "Systems",
-    type: "Event Technology",
+    category: "Software & Systems",
+    type: "Interactive Event Floor Plan & Seat Lookup",
     year: "2026",
     tag: "SYSTEM",
-    statusLabel: "MAGALAS SYSTEM",
+    statusLabel: "In Development",
     industry: "Events & Conferences",
-    services: ["Floor Plan", "Tables", "Guests", "Assign", "Mobile Lookup"],
+    services: ["Visual Floor Plans", "Table Layouts", "Guest Assignment", "Mobile Seat Lookup"],
+    technologies: ["React", "TypeScript", "Canvas / SVG", "Mobile Web"],
     summary:
-      "Visual table layouts, guest assignment and instant mobile seat lookup.",
+      "Visual table layouts, guest-to-seat assignment and instant mobile seat lookup for conferences and receptions.",
     challenge:
-      "Seating plans drawn on paper or spreadsheets are hard to update, and guests often struggle to find where they should sit.",
+      "Seating plans maintained on paper or static spreadsheets break whenever last-minute guest changes arrive, causing queues at venue entrances.",
     solution:
-      "A visual seating plan where organisers arrange tables and seats, assign guests and review the full layout while guests look up their own seat.",
+      "An interactive floor plan editor where organisers arrange tables and assign guests while attendees check their table instantly on their phone.",
     palette: { bg: "#172923", fg: "#F5F4EF", accent: "#B9E769" },
     mock: "dashboard",
     image: "/images/projects/proj-seating.jpg",
@@ -621,66 +868,70 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "business-management-system",
-    title: "BMS — Business Management System",
-    category: "Systems",
+    title: "Business Management System (BMS)",
+    category: "Software & Systems",
     type: "POS, Inventory & Operations Suite",
     year: "2026",
     tag: "SYSTEM",
-    statusLabel: "MAGALAS SYSTEM",
+    statusLabel: "In Development",
     industry: "Retail, Hospitality & Distribution",
-    services: ["POS Checkout", "Inventory", "Multi-Branch", "Reports", "Billing"],
+    services: ["POS Checkout", "Inventory Control", "Multi-Branch", "Daily Reporting"],
+    technologies: ["Next.js", "TypeScript", "PostgreSQL", "Role-Based Access"],
     summary:
-      "Unified point-of-sale, live stock control, branch reporting and cashflow tracking.",
+      "Point-of-sale checkout, live stock control, branch reporting and cashflow tracking designed around daily operations.",
     challenge:
-      "Growing retail and hospitality businesses lose margin when daily sales books, warehouse stock counts and branch expenses live in disconnected spreadsheets.",
+      "Growing retail and service businesses lose visibility when daily sales books, warehouse stock counts and branch expenses live in disconnected sheets.",
     solution:
-      "BMS unites fast POS billing, real-time inventory alerts, staff permissions and executive profit summaries inside one dependable dashboard.",
+      "BMS brings POS billing, stock alerts, staff permissions and operational summaries together into a dependable, mobile-accessible system.",
     palette: { bg: "#172923", fg: "#F5F4EF", accent: "#B9E769" },
     mock: "dashboard",
     image: "/images/projects/proj-bms.jpg",
     liveDemoUrl: "/work/business-management-system",
   },
   {
-    slug: "bulk-sms-messaging-system",
-    title: "Bulk SMS Messaging System",
-    category: "Systems",
-    type: "Communication Technology",
-    year: "2026",
-    tag: "PRODUCT",
-    statusLabel: "MAGALAS PRODUCT",
-    industry: "Business Communications",
-    services: ["Dashboard", "Contacts", "Compose", "Campaigns", "Delivery"],
-    summary:
-      "Manage contact groups, launch bulk campaigns and track SMS delivery.",
-    challenge:
-      "Reaching many people quickly by SMS is hard to organise by hand—contact lists, message versions and delivery results are easily lost or duplicated.",
-    solution:
-      "One focused platform to manage contacts, write and send messages in bulk, organise campaigns and follow live delivery status as messages are sent.",
-    palette: { bg: "#F5F4EF", fg: "#172923", accent: "#B9E769" },
-    mock: "dashboard",
-    image: "/images/projects/proj-messaging.jpg",
-    liveDemoUrl: "/work/bulk-sms-messaging-system",
-  },
-  {
     slug: "website-template-platform",
-    title: "Website Template Platform",
+    title: "Website Solutions & Interactive Builds",
     category: "Websites",
-    type: "Web Development",
+    type: "Custom Websites & Interactive Concepts",
     year: "2026",
     tag: "PLATFORM",
-    statusLabel: "IN DEVELOPMENT",
-    industry: "Small & Growing Businesses",
-    services: ["Gallery", "Preview", "Categories", "Duplicate", "Customise"],
+    statusLabel: "Live Product",
+    industry: "Multi-Sector Businesses",
+    services: ["Custom Design", "Interactive Previews", "Responsive Web", "Performance"],
+    technologies: ["Next.js", "Three.js", "GSAP", "Vanilla HTML/CSS/JS"],
     summary:
-      "Browse, preview, duplicate and customise responsive website templates.",
+      "Interactive website concepts and production-ready web foundations showcasing editorial typography, motion and modern e-commerce.",
     challenge:
-      "Many businesses need a credible website quickly, but starting from a blank page takes time, design skill and budget.",
+      "Businesses need websites that immediately earn trust and communicate clearly, rather than generic templates that blend into every competitor.",
     solution:
-      "Explore a gallery of industry templates, see live mobile and desktop previews, duplicate a project and customise it to fit your business.",
+      "A curated library of live, interactive website experiences engineered by MAGALAS that demonstrate visual direction and can be tailored to client goals.",
     palette: { bg: "#EBE9E1", fg: "#172923", accent: "#69766F" },
     mock: "site",
     image: "/images/projects/proj-websites.jpg",
-    liveDemoUrl: "/work/website-template-platform",
+    liveDemoUrl: "/websites",
+    exploreUrl: "/websites",
+  },
+  {
+    slug: "magalas-brand-identity-system",
+    title: "MAGALAS Design & Brand Architecture",
+    category: "Creative Design",
+    type: "Visual Identity & Digital Design System",
+    year: "2026",
+    tag: "CONCEPT",
+    statusLabel: "Concept",
+    industry: "Technology & Creative Studio",
+    services: ["Brand Identity", "Color & Type Tokens", "UI Systems", "Creative Direction"],
+    technologies: ["Design Tokens", "Figma", "Editorial Grids", "Motion Spec"],
+    summary:
+      "A structured visual system uniting Forest Ink, Warm Ivory and Digital Lime with disciplined typography across web and print.",
+    challenge:
+      "Growing brands often lose visual coherence as they expand across websites, social channels, decks and product interfaces.",
+    solution:
+      "A repeatable design language built on strict color contrast, editorial grid proportions and reusable UI components ready for multi-channel growth.",
+    palette: { bg: "#172923", fg: "#F5F4EF", accent: "#B9E769" },
+    mock: "brand",
+    image: "/images/projects/proj-graphic.jpg",
+    liveDemoUrl: "/work/magalas-brand-identity-system",
   },
 ];
 
@@ -865,13 +1116,15 @@ export const INSPIRATION_UI_WALL: UiWallTile[] = [
   },
 ];
 
-// 07 — Services (6 official service areas from MAGALAS Company Profile 2026)
+// 07 — Services (All 7 core MAGALAS service divisions)
 export type Service = {
   slug: string;
   title: string;
   short: string;
   intro: string;
   problem: string;
+  solution: string;
+  suitableFor: string;
   includes: string[];
   deliverables: string;
   previewImage: string;
@@ -882,217 +1135,256 @@ export type Service = {
 export const SERVICES: Service[] = [
   {
     slug: "website-design-development",
-    title: "Web Development",
-    short: "Responsive business websites, landing pages and e-commerce.",
+    title: "Website Design & Development",
+    short: "Business websites, corporate sites, landing pages, e-commerce and custom web apps.",
     intro:
-      "Websites and digital experiences engineered to present your brand clearly across every screen.",
+      "Modern, conversion-focused websites engineered for speed, clear storytelling and reliable performance on every screen.",
     problem:
-      "Outdated or slow websites cost you credibility. We build fast, responsive websites structured around your goals.",
+      "Outdated, slow or generic websites erode trust before a prospective client ever gets in touch.",
+    solution:
+      "We plan, design and engineer bespoke responsive websites, CMS builds and e-commerce platforms structured around clear client action.",
+    suitableFor:
+      "Growing businesses, corporate teams, hospitality brands, institutions and founders launching online.",
     includes: [
-      "Business websites",
-      "Landing pages",
-      "E-commerce experiences",
-      "Performance & SEO",
+      "Business & corporate websites",
+      "Landing pages & portfolios",
+      "E-commerce & website redesign",
+      "Custom CMS & web applications",
     ],
-    deliverables: "Desktop · Tablet · Mobile",
+    deliverables: "Responsive Build · CMS Setup · SEO & Performance · Launch Support",
     previewImage: "/images/websites/web-hotel.jpg",
     previewCaption: "Clear message, clear action across desktop and mobile.",
     icon: "web",
   },
   {
     slug: "business-management-systems",
-    title: "Software Development",
-    short: "Custom software, POS, BMS and internal workflow tools.",
+    title: "Software & Business Systems",
+    short: "Custom business systems, POS, inventory, booking, CRM and operational dashboards.",
     intro:
-      "Business-focused software that organises daily operations and keeps data in one place.",
+      "Practical software tailored around how your team actually operates—bringing sales, stock, customers and reporting into one system.",
     problem:
-      "Scattered spreadsheets slow teams down. We build reliable systems tailored to real workflows.",
+      "Disconnected spreadsheets, paper ledgers and manual handoffs slow teams down and hide operational leaks.",
+    solution:
+      "We architect dependable web applications, databases, POS checkout flows and custom dashboards built for everyday reliability.",
+    suitableFor:
+      "Retailers, hospitality operators, distributors, clinics, schools and multi-branch teams.",
     includes: [
-      "Business management systems (BMS)",
-      "Point-of-sale (POS)",
-      "Inventory & reporting",
-      "Multi-branch portals",
+      "Custom management & POS systems",
+      "Inventory & stock tracking",
+      "Booking & customer management (CRM)",
+      "Operational dashboards & databases",
     ],
-    deliverables: "Sales / POS · Inventory · Reports · Customers",
+    deliverables: "Custom System · Role Access · Database & Backups · Team Training",
     previewImage: "/images/projects/proj-bms.jpg",
     previewCaption: "One source of truth connecting daily operations.",
     icon: "system",
   },
   {
-    slug: "ui-ux-design",
-    title: "UI/UX Design",
-    short: "Interfaces, design systems and interactive prototypes.",
-    intro:
-      "Human-centred interfaces, clean typography systems and tested user journeys built for clarity.",
-    problem:
-      "Confusing software drives customers and staff away. We design intuitive screens that feel effortless from first click.",
-    includes: [
-      "Interface design",
-      "Design systems",
-      "Interactive prototypes",
-      "Usability audits",
-    ],
-    deliverables: "Wireframes · UI Kit · Interactive Prototype",
-    previewImage: "/images/projects/proj-graphic.jpg",
-    previewCaption: "Disciplined hierarchy and responsive interface craft.",
-    icon: "uiux",
-  },
-  {
-    slug: "business-automation",
-    title: "Automation",
-    short: "Connected workflows, payment hooks and automated alerts.",
-    intro:
-      "Helping businesses connect their tools, reduce repetitive work and focus on real decisions.",
-    problem:
-      "Manual copy-pasting across tools slows your team and invites errors.",
-    includes: [
-      "Workflow automation",
-      "WhatsApp & SMS notifications",
-      "Payment integrations",
-      "Automated reporting",
-    ],
-    deliverables: "Triggers · Record Sync · Instant Reports",
-    previewImage: "/images/websites/web-saas.jpg",
-    previewCaption: "Connected workflows that eliminate repetitive manual steps.",
-    icon: "automation",
-  },
-  {
     slug: "graphic-design-branding",
     title: "Creative Design & Branding",
-    short: "Visual identity, brand guidelines and marketing design.",
+    short: "Brand identity, visual guidelines, company profiles, flyers and campaign assets.",
     intro:
-      "Visual communication that gives a business a consistent, recognisable and credible presence.",
+      "Distinctive visual communication that gives your business a consistent, credible presence online and in print.",
     problem:
-      "Inconsistent visuals dilute trust. We craft structured brand systems ready for every touchpoint.",
+      "Inconsistent visuals and ad-hoc graphics make strong businesses look smaller or less trustworthy than they are.",
+    solution:
+      "We build cohesive brand identities, usable guidelines and ready-to-deploy marketing collateral across every customer touchpoint.",
+    suitableFor:
+      "New ventures establishing identity and established businesses refreshing their market presence.",
     includes: [
-      "Visual identity",
-      "Brand applications",
-      "Graphic design",
-      "Marketing collateral",
+      "Brand identity & brand guidelines",
+      "Business profiles & pitch materials",
+      "Social media, posters & flyers",
+      "Digital campaign creative assets",
     ],
-    deliverables: "Logo Mark · Brand Guidelines · Print & Social",
+    deliverables: "Logo System · Brand Guide · Print & Social Kits · Source Files",
     previewImage: "/images/hero/hero-studio.jpg",
     previewCaption: "Grid-based identity and consistent brand applications.",
     icon: "brand",
   },
   {
+    slug: "digital-products-platforms",
+    title: "Digital Products & Platforms",
+    short: "SaaS platforms, MVP development, product design and continuous feature iteration.",
+    intro:
+      "End-to-end product thinking, interface architecture and full-stack engineering for digital platforms built to scale.",
+    problem:
+      "Turning a product idea into a usable, maintainable platform stalls when UX design and software engineering work in silos.",
+    solution:
+      "We take products from concept and MVP validation through UX design, scalable platform architecture and ongoing feature growth.",
+    suitableFor:
+      "Startups, venture teams and organisations building proprietary digital platforms or SaaS tools.",
+    includes: [
+      "SaaS & multi-tenant platforms",
+      "MVP scoping & rapid development",
+      "UI/UX & platform architecture",
+      "Feature development & iteration",
+    ],
+    deliverables: "Product Architecture · Interactive UI · Working MVP · Roadmap",
+    previewImage: "/images/projects/proj-joyvite.jpg",
+    previewCaption: "Product strategy paired with clean interface craft and engineering.",
+    icon: "uiux",
+  },
+  {
     slug: "digital-marketing-seo",
     title: "Digital Marketing & Growth",
-    short: "Digital presence, campaigns and growth strategy.",
+    short: "Digital presence strategy, social support, campaign design and online visibility.",
     intro:
-      "Structured creative and digital campaigns that share your business story with consistency.",
+      "Structured digital presence and campaign execution that keeps your business visible and consistent where customers look.",
     problem:
-      "Random posting wastes effort. We pair clear creative direction with consistent weekly execution.",
+      "Sporadic posting and unfocused promotion consume time without building recognition or qualified inquiries.",
+    solution:
+      "We pair clear messaging, planned content calendars and cohesive campaign design to strengthen discoverability and steady reach.",
+    suitableFor:
+      "Consumer brands, service businesses and B2B companies expanding regional or international reach.",
     includes: [
-      "Digital presence",
-      "Social media creative",
-      "Digital campaigns",
-      "Growth strategy",
+      "Digital presence strategy",
+      "Social media support & planning",
+      "Digital campaign design",
+      "Online visibility & marketing assets",
     ],
-    deliverables: "Content Calendar · Campaigns · Analytics",
+    deliverables: "Channel Plan · Content Calendar · Campaign Assets · Review",
     previewImage: "/images/hero/hero-websites.jpg",
     previewCaption: "Planned campaigns and consistent online storytelling.",
     icon: "marketing",
   },
   {
     slug: "business-hardware-it",
-    title: "Business Hardware & IT Solutions",
-    short: "Business infrastructure, hardware and IT support.",
+    title: "IT & Technology Solutions",
+    short: "IT consulting, technology setup, hardware sourcing, networking and ongoing support.",
     intro:
-      "The technology foundation a business relies on — planned, set up and supported with care.",
+      "Dependable office technology foundations—recommended, configured and supported so your team stays productive.",
     problem:
-      "Unreliable networks and ad-hoc hardware disrupt operations. We design clean, dependable office setups.",
+      "Unreliable networks, mismatched hardware and reactive troubleshooting interrupt sales and daily work.",
+    solution:
+      "We advise on practical hardware, plan clean workspace networks and deliver structured IT setup and ongoing support.",
+    suitableFor:
+      "Offices, retail counters, hospitality venues and growing teams upgrading their technology setup.",
     includes: [
-      "Business IT infrastructure",
-      "Hardware sourcing",
-      "Network & IT setup",
-      "Ongoing tech support",
+      "IT consulting & recommendations",
+      "Hardware & POS equipment solutions",
+      "Office & branch networking setup",
+      "Ongoing business tech support",
     ],
-    deliverables: "Router & Firewall · Workstations · POS Hardware",
+    deliverables: "Infrastructure Audit · Network & Hardware Setup · Support",
     previewImage: "/images/industries/logistics.jpg",
     previewCaption: "Dependable hardware, connectivity and workspace support.",
     icon: "hardware",
   },
+  {
+    slug: "business-automation",
+    title: "Automation & Digital Transformation",
+    short: "Workflow automation, process digitization, system integrations and communication alerts.",
+    intro:
+      "Connect your tools, digitize repetitive manual work and streamline customer communication across your business.",
+    problem:
+      "Manual data re-entry, slow follow-ups and disconnected tools waste staff hours and cause preventable mistakes.",
+    solution:
+      "We map operational bottlenecks and build dependable integrations, automated notifications and digitized internal workflows.",
+    suitableFor:
+      "Operations-heavy teams ready to reduce manual work across sales, finance and customer messaging.",
+    includes: [
+      "Workflow & process automation",
+      "Business process digitization",
+      "System & payment integrations",
+      "WhatsApp & SMS communication automation",
+    ],
+    deliverables: "Workflow Map · Connected APIs · Automated Alerts · Documentation",
+    previewImage: "/images/websites/web-saas.jpg",
+    previewCaption: "Connected workflows that eliminate repetitive manual steps.",
+    icon: "automation",
+  },
 ];
 
-// Our Process (Company Profile 2026 — 6 Stages)
+// Our Process (6 Stages: Discover -> Plan -> Design -> Develop -> Test -> Launch)
 export const PROCESS = [
   {
+    num: "01",
     title: "Discover",
-    text: "Understand the business and challenges.",
-    deliverable: "Brief & Audit",
-    metric: "Stage",
+    text: "Understand the client's business, challenges, goals, and requirements.",
+    deliverable: "Brief & Discovery",
+    metric: "Stage 01",
   },
   {
-    title: "Strategize",
-    text: "Identify the practical digital solution.",
-    deliverable: "Scope & Plan",
-    metric: "Stage",
+    num: "02",
+    title: "Plan",
+    text: "Define project scope, strategy, deliverables, and realistic timeline.",
+    deliverable: "Scope & Strategy",
+    metric: "Stage 02",
   },
   {
+    num: "03",
     title: "Design",
-    text: "Create clear, user-focused experiences.",
-    deliverable: "UI & Prototype",
-    metric: "Stage",
+    text: "Create the user experience, interface architecture, and visual direction.",
+    deliverable: "UX & Visual System",
+    metric: "Stage 03",
   },
   {
+    num: "04",
     title: "Develop",
-    text: "Build reliable software and systems.",
-    deliverable: "Production Build",
-    metric: "Stage",
+    text: "Build, integrate, and implement the complete digital solution.",
+    deliverable: "Engineering Build",
+    metric: "Stage 04",
   },
   {
-    title: "Deliver",
-    text: "Test, launch and support launch.",
-    deliverable: "QA & Handover",
-    metric: "Stage",
+    num: "05",
+    title: "Test",
+    text: "Review functionality, quality, responsiveness, accessibility, and performance.",
+    deliverable: "QA & Verification",
+    metric: "Stage 05",
   },
   {
-    title: "Improve",
-    text: "Refine and evolve as needs grow.",
-    deliverable: "Support & Updates",
-    metric: "Stage",
+    num: "06",
+    title: "Launch",
+    text: "Deliver, deploy to production, and provide structured ongoing support.",
+    deliverable: "Deploy & Support",
+    metric: "Stage 06",
   },
 ];
 
-// About MAGALAS (Official Metrics + 6 Principles + Compact FAQ)
+// About MAGALAS (Honest Capabilities — zero fabricated statistics)
 export const COMPANY_METRICS = [
-  { num: "7", label: "Service Divisions" },
-  { num: "5", label: "Digital Products" },
-  { num: "7", label: "Audiences Served" },
-  { num: "6", label: "Stage Approach" },
+  { num: "07", label: "Core Service Divisions" },
+  { num: "06", label: "Structured Delivery Phases" },
+  { num: "18", label: "Interactive Web Builds" },
+  { num: "01", label: "Integrated Studio Partner" },
 ];
 
 export const WHY_PRINCIPLES = [
   {
     num: "01",
-    title: "Business-first thinking",
-    detail: "We start with the business problem, then choose the technology.",
+    title: "Business-focused solutions",
+    detail: "We start with your operational goals and customer needs before selecting tools.",
   },
   {
     num: "02",
-    title: "Purposeful design",
-    detail: "Every layout, screen and detail has a clear reason to exist.",
+    title: "Thoughtful design",
+    detail: "Every layout, typographic scale and interaction serves clarity and trust.",
   },
   {
     num: "03",
-    title: "Practical technology",
-    detail: "Reliable, appropriate tools over unnecessary complexity.",
+    title: "Modern technology",
+    detail: "Clean, maintainable engineering stacks chosen for speed and dependability.",
   },
   {
     num: "04",
-    title: "Quality-focused delivery",
-    detail: "Careful testing and review before anything is launched.",
+    title: "Practical problem-solving",
+    detail: "Direct solutions to real bottlenecks instead of unnecessary complexity.",
   },
   {
     num: "05",
-    title: "Clear communication",
-    detail: "Plain language, regular updates and no surprises.",
+    title: "Scalable development",
+    detail: "Foundations designed to grow cleanly as your products and team expand.",
   },
   {
     num: "06",
-    title: "Long-term improvement",
-    detail: "Ongoing support and refinement as the business evolves.",
+    title: "Direct collaboration",
+    detail: "Work directly with the designers and engineers building your project.",
+  },
+  {
+    num: "07",
+    title: "Reliable communication",
+    detail: "Plain language, structured milestones and clear updates at every stage.",
   },
 ];
 
@@ -1262,8 +1554,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       "Mobile-first build",
       "Basic SEO",
     ],
-    ctaLabel: "Get a quote",
-    href: "/start?plan=starter",
+    ctaLabel: "Discuss Starter Scope",
+    href: "/contact?type=project&service=Website+Design+%26+Development",
   },
   {
     id: "business",
@@ -1278,8 +1570,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       "Booking or e-commerce",
       "Analytics + 3 months support",
     ],
-    ctaLabel: "Start a project",
-    href: "/start?plan=business",
+    ctaLabel: "Start a Project",
+    href: "/contact?type=project&service=Website+Design+%26+Development",
   },
   {
     id: "custom",
@@ -1292,36 +1584,46 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       "Training + SLA support",
       "Phased delivery",
     ],
-    ctaLabel: "Get a quote",
-    href: "/start?plan=custom",
+    ctaLabel: "Discuss Custom Scope",
+    href: "/contact?type=project&service=Software+%26+Business+Systems",
   },
 ];
 
-// Official Core Values (Brand Guidelines v1.1 Page 5)
+// Official Core Values (7 Studio Values)
 export const BRAND_VALUES = [
   {
     num: "01",
-    title: "Simplicity",
-    desc: "Minimal layouts, clear interfaces and clear language.",
+    title: "Innovation",
+    desc: "Applying modern technology thoughtfully where it creates genuine advantage.",
   },
   {
     num: "02",
-    title: "Innovation",
-    desc: "Modern systems applied only where they create real value.",
+    title: "Quality",
+    desc: "Disciplined engineering, clean visual systems and thorough verification.",
   },
   {
     num: "03",
-    title: "Quality",
-    desc: "Consistent grids, tested builds and disciplined craft.",
+    title: "Integrity",
+    desc: "Honest scopes, transparent status reporting and dependable follow-through.",
   },
   {
     num: "04",
-    title: "Reliability",
-    desc: "Plain commitments, steady delivery and honest support.",
+    title: "Creativity",
+    desc: "Original art direction and memorable digital experiences, never generic templates.",
   },
   {
     num: "05",
-    title: "Business Impact",
-    desc: "Success measured in client outcomes, never decoration.",
+    title: "Collaboration",
+    desc: "Direct partnership with clients from discovery through launch and growth.",
+  },
+  {
+    num: "06",
+    title: "Growth",
+    desc: "Building scalable foundations that support evolving teams and markets.",
+  },
+  {
+    num: "07",
+    title: "Practicality",
+    desc: "Prioritising clear, usable tools that solve real operational problems.",
   },
 ];

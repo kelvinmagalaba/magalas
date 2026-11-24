@@ -48,8 +48,11 @@ export default async function ServiceDetailPage({
             {service.intro}
           </p>
           <div className="mt-m">
-            <Link href="/start" className="btn btn--primary">
-              Start a Project <Arrow />
+            <Link
+              href={`/contact?type=project&service=${encodeURIComponent(service.title)}`}
+              className="btn btn--primary"
+            >
+              Discuss Your Project <Arrow />
             </Link>
           </div>
         </div>
@@ -68,6 +71,12 @@ export default async function ServiceDetailPage({
           <div>
             <p className="lead" data-reveal="">
               {service.problem}
+            </p>
+            <p className="muted mt-s" data-reveal="">
+              {service.solution}
+            </p>
+            <p className="muted mt-s" style={{ fontSize: 14 }} data-reveal="">
+              <strong>Suitable for:</strong> {service.suitableFor}
             </p>
 
             <p className="eyebrow mt-l mb-m" data-reveal="">

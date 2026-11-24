@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   NAV,
-  WEBSITES_MEGA,
+  WORK_DROPDOWN,
   TOOLS_MEGA,
   SERVICES_MEGA,
   WEBSITE_SHOWCASE,
@@ -46,58 +46,6 @@ export function BrandMark({
   );
 }
 
-function LinearServiceIcon({ type }: { type: (typeof SERVICES_MEGA)[number]["icon"] }) {
-  switch (type) {
-    case "web":
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" stroke="currentColor" strokeWidth="1.75" />
-          <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      );
-    case "system":
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" stroke="currentColor" strokeWidth="1.75" />
-          <rect x="14" y="3" width="7" height="7" stroke="currentColor" strokeWidth="1.75" />
-          <rect x="3" y="14" width="7" height="7" stroke="currentColor" strokeWidth="1.75" />
-          <path d="M14 17.5h7M17.5 14v7" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      );
-    case "uiux":
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-          <circle cx="9" cy="9" r="5" stroke="currentColor" strokeWidth="1.75" />
-          <rect x="11" y="11" width="9" height="9" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      );
-    case "marketing":
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-          <polyline points="4 17 9 12 13 15 20 7" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      );
-    case "hardware":
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="7" stroke="currentColor" strokeWidth="1.75" />
-          <rect x="3" y="13" width="18" height="7" stroke="currentColor" strokeWidth="1.75" />
-          <line x1="7" y1="7.5" x2="9" y2="7.5" stroke="currentColor" strokeWidth="1.75" />
-          <line x1="7" y1="16.5" x2="9" y2="16.5" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      );
-    case "automation":
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-          <circle cx="6" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.75" />
-          <circle cx="18" cy="7" r="2.5" stroke="currentColor" strokeWidth="1.75" />
-          <circle cx="18" cy="17" r="2.5" stroke="currentColor" strokeWidth="1.75" />
-          <path d="M8.5 11.2 15.5 7.8M8.5 12.8 15.5 16.2" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      );
-  }
-}
-
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
@@ -106,11 +54,9 @@ export default function Header() {
   const [darkNav, setDarkNav] = useState(false);
   const [overDark, setOverDark] = useState(false);
   const [openMenu, setOpenMenu] = useState(false);
-  const [activeMega, setActiveMega] = useState<"websites" | "tools" | "services" | null>(
+  const [activeMega, setActiveMega] = useState<"services" | "work" | null>(
     null
   );
-  const [hoveredWebIdx, setHoveredWebIdx] = useState(0);
-  const [hoveredToolIdx, setHoveredToolIdx] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const closeTimer = useRef<number | null>(null);
@@ -208,7 +154,7 @@ export default function Header() {
     }
   }, [searchOpen]);
 
-  const openMegaMenu = (which: "websites" | "tools" | "services") => {
+  const openMegaMenu = (which: "services" | "work") => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     setActiveMega(which);
   };
@@ -267,17 +213,16 @@ export default function Header() {
       item.type.toLowerCase().includes(q)
   );
 
-  const isHome = pathname === "/";
   const isDarkTopRoute =
     pathname.startsWith("/websites") ||
     pathname.startsWith("/tools") ||
     pathname.startsWith("/contact");
-  const useDark = (darkNav || (solid && overDark) || (!solid && isDarkTopRoute)) && !activeMega;
+  const useDark = darkNav || (solid && overDark) || (!solid && isDarkTopRoute);
   const headerClass = [
     "header",
-    (!isDarkTopRoute && !solid && !useDark && !activeMega) ? "is-light-hero" : "",
+    !isDarkTopRoute && !solid && !useDark ? "is-light-hero" : "",
     useDark ? "is-dark-nav" : "",
-    (solid || activeMega) && !useDark ? "is-solid" : "",
+    solid && !useDark ? "is-solid" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -308,6 +253,15 @@ export default function Header() {
                     onMouseEnter={() =>
                       mega ? openMegaMenu(mega) : setActiveMega(null)
                     }
+                    onMouseLeave={mega ? scheduleCloseMega : undefined}
+                    onBlur={(e) => {
+                      if (
+                        mega &&
+                        !e.currentTarget.contains(e.relatedTarget as Node | null)
+                      ) {
+                        setActiveMega(null);
+                      }
+                    }}
                   >
                     <Link
                       href={item.href}
@@ -315,6 +269,7 @@ export default function Header() {
                       aria-current={isActive(item.href) ? "page" : undefined}
                       aria-expanded={mega ? !!expanded : undefined}
                       onFocus={() => mega && openMegaMenu(mega)}
+                      onClick={() => setActiveMega(null)}
                     >
                       <span>{navLabel(item.href, item.label)}</span>
                       {mega && (
@@ -335,6 +290,103 @@ export default function Header() {
                         </svg>
                       )}
                     </Link>
+
+                    {/* Compact Anchored Dropdown */}
+                    <AnimatePresence>
+                      {expanded && (
+                        <motion.div
+                          key={mega}
+                          className="navdrop__bridge"
+                          initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 4, scale: 0.985 }}
+                          transition={{
+                            duration: 0.16,
+                            ease: [0.2, 0.7, 0.2, 1],
+                          }}
+                          onMouseEnter={() => {
+                            if (closeTimer.current) {
+                              window.clearTimeout(closeTimer.current);
+                            }
+                          }}
+                        >
+                          <div
+                            className={`navdrop${
+                              mega === "services" ? " navdrop--wide" : ""
+                            }`}
+                            role="menu"
+                          >
+                            {mega === "work" && (
+                              <>
+                                <div className="navdrop__list">
+                                  {WORK_DROPDOWN.map((w) => (
+                                    <Link
+                                      key={w.href}
+                                      href={w.href}
+                                      className="navdrop__link"
+                                      role="menuitem"
+                                      onClick={() => setActiveMega(null)}
+                                    >
+                                      <span className="navdrop__label">
+                                        {w.title}
+                                      </span>
+                                      <span className="navdrop__meta">
+                                        {w.tag}
+                                      </span>
+                                    </Link>
+                                  ))}
+                                </div>
+                                <div className="navdrop__foot">
+                                  <Link
+                                    href="/work"
+                                    className="navdrop__all"
+                                    role="menuitem"
+                                    onClick={() => setActiveMega(null)}
+                                  >
+                                    <span>Explore All Work</span>
+                                    <Arrow size={13} />
+                                  </Link>
+                                </div>
+                              </>
+                            )}
+
+                            {mega === "services" && (
+                              <>
+                                <div className="navdrop__list">
+                                  {SERVICES_MEGA.map((svc) => (
+                                    <Link
+                                      key={svc.num}
+                                      href={svc.href}
+                                      className="navdrop__link navdrop__link--svc"
+                                      role="menuitem"
+                                      onClick={() => setActiveMega(null)}
+                                    >
+                                      <span className="navdrop__num">
+                                        {svc.num}
+                                      </span>
+                                      <span className="navdrop__label">
+                                        {svc.title}
+                                      </span>
+                                    </Link>
+                                  ))}
+                                </div>
+                                <div className="navdrop__foot">
+                                  <Link
+                                    href="/services"
+                                    className="navdrop__all"
+                                    role="menuitem"
+                                    onClick={() => setActiveMega(null)}
+                                  >
+                                    <span>{t.nav.servicesMegaAll}</span>
+                                    <Arrow size={13} />
+                                  </Link>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </li>
                 );
               })}
@@ -374,7 +426,7 @@ export default function Header() {
             </button>
 
             <div className="header__cta">
-              <Link href="/start" className="btn btn--primary btn--sm">
+              <Link href="/contact?type=project" className="btn btn--primary btn--sm">
                 {t.nav.startProject} <Arrow />
               </Link>
             </div>
@@ -390,193 +442,6 @@ export default function Header() {
             </button>
           </div>
         </div>
-
-        {/* Mega Menus: Websites, Tools & Services (6 numbered divisions) */}
-        <AnimatePresence>
-          {activeMega && (
-            <motion.div
-              key={activeMega}
-              className="mega"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
-              onMouseEnter={() => {
-                if (closeTimer.current) window.clearTimeout(closeTimer.current);
-              }}
-              onMouseLeave={scheduleCloseMega}
-            >
-              <div className="container">
-                {activeMega === "websites" && (
-                  <div className="mega__grid">
-                    <div>
-                      <p className="mega__eyebrow">{t.nav.websitesMegaEyebrow}</p>
-                      <div className="mega__links">
-                        {WEBSITES_MEGA.map((w, idx) => (
-                          <Link
-                            key={w.title}
-                            href={w.href}
-                            className={`mega__item${
-                              hoveredWebIdx === idx ? " is-active" : ""
-                            }`}
-                            onMouseEnter={() => setHoveredWebIdx(idx)}
-                            onClick={() => setActiveMega(null)}
-                          >
-                            <div>
-                              <span className="mega__title">
-                                {w.title}
-                                <span className="mega__tag">{w.tag}</span>
-                              </span>
-                              <span className="mega__desc">{w.desc}</span>
-                            </div>
-                            <Arrow size={15} />
-                          </Link>
-                        ))}
-                      </div>
-                      <div className="mega__foot">
-                        <Link
-                          href="/websites"
-                          className="btn btn--primary btn--sm"
-                          onClick={() => setActiveMega(null)}
-                        >
-                          Browse All Websites <Arrow />
-                        </Link>
-                      </div>
-                    </div>
-
-                    <div className="mega__preview">
-                      <div className="mega__browser">
-                        <div className="mega__dots">
-                          <i />
-                          <i />
-                          <i />
-                          <span>
-                            {WEBSITES_MEGA[hoveredWebIdx]?.title ??
-                              "Website Preview"}
-                          </span>
-                        </div>
-                        <div className="mega__screen">
-                          <img
-                            src={
-                              WEBSITES_MEGA[hoveredWebIdx]?.image ??
-                              "/images/websites/web-hotel.jpg"
-                            }
-                            alt={WEBSITES_MEGA[hoveredWebIdx]?.title ?? ""}
-                          />
-                        </div>
-                      </div>
-                      <p className="mega__caption">
-                        Interactive viewport previews, live theme customiser &amp;
-                        copyable prompts.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {activeMega === "tools" && (
-                  <div className="mega__grid">
-                    <div>
-                      <p className="mega__eyebrow">{t.nav.toolsMegaEyebrow}</p>
-                      <div className="mega__links">
-                        {TOOLS_MEGA.map((toolItem, idx) => (
-                          <Link
-                            key={toolItem.slug}
-                            href={toolItem.href}
-                            className={`mega__item${
-                              hoveredToolIdx === idx ? " is-active" : ""
-                            }`}
-                            onMouseEnter={() => setHoveredToolIdx(idx)}
-                            onClick={() => setActiveMega(null)}
-                          >
-                            <div>
-                              <span className="mega__title">
-                                {toolItem.title}
-                                <span className="mega__tag">{toolItem.badge}</span>
-                              </span>
-                              <span className="mega__desc">{toolItem.desc}</span>
-                            </div>
-                            <Arrow size={15} />
-                          </Link>
-                        ))}
-                      </div>
-                      <div className="mega__foot">
-                        <Link
-                          href="/tools"
-                          className="btn btn--primary btn--sm"
-                          onClick={() => setActiveMega(null)}
-                        >
-                          Explore All Tools <Arrow />
-                        </Link>
-                      </div>
-                    </div>
-
-                    <div className="mega__preview">
-                      <div className="mega__lab">
-                        <div className="mega__lab-top">
-                          <span className="eyebrow">Live Motion Specimen</span>
-                          <span className="mega__tag">60 FPS</span>
-                        </div>
-                        <div
-                          key={hoveredToolIdx}
-                          className="mega__lab-stage"
-                        >
-                          <p className="mega__lab-kicker">
-                            {TOOLS_MEGA[hoveredToolIdx]?.badge} ·{" "}
-                            {TOOLS_MEGA[hoveredToolIdx]?.title}
-                          </p>
-                          <p className="mega__lab-word">
-                            <span>Motion</span> <em>Crafted</em>{" "}
-                            <span>With</span> <span>Intent.</span>
-                          </p>
-                          <div className="mega__lab-bar">
-                            <span />
-                          </div>
-                        </div>
-                        <p className="mega__caption">
-                          {TOOLS_MEGA[hoveredToolIdx]?.desc}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeMega === "services" && (
-                  <div className="mega--services">
-                    <div className="mega--services__head">
-                      <p className="mega__eyebrow">{t.nav.servicesMegaEyebrow}</p>
-                      <Link
-                        href="/services"
-                        className="btn btn--primary btn--sm"
-                        onClick={() => setActiveMega(null)}
-                      >
-                        {t.nav.servicesMegaAll} <Arrow />
-                      </Link>
-                    </div>
-                    <div className="mega--services__grid">
-                      {SERVICES_MEGA.map((svc) => (
-                        <Link
-                          key={svc.num}
-                          href={svc.href}
-                          className="mega-svc"
-                          onClick={() => setActiveMega(null)}
-                        >
-                          <div className="mega-svc__top">
-                            <span className="mega-svc__num">{svc.num}</span>
-                            <span className="mega-svc__icon">
-                              <LinearServiceIcon type={svc.icon} />
-                            </span>
-                          </div>
-                          <strong className="mega-svc__title">{svc.title}</strong>
-                          <span className="mega-svc__desc">{svc.desc}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
       {/* Instant Search Modal */}
@@ -727,13 +592,11 @@ export default function Header() {
 
             <ul className="mmenu__list">
               {[
-                { num: "01", label: t.nav.services, href: "/services", sub: "Web, Systems & Automation" },
-                { num: "02", label: t.nav.work, href: "/work", sub: "Case Studies" },
-                { num: "03", label: t.nav.websites, href: "/websites", sub: "Prompts & Live Demos" },
-                { num: "04", label: t.nav.tools, href: "/tools", sub: "Motion & Shaders" },
-                { num: "05", label: t.nav.about, href: "/about", sub: "Studio Story" },
-                { num: "06", label: t.footer.insights, href: "/insights", sub: "Articles & Guides" },
-                { num: "07", label: t.nav.contact, href: "/contact", sub: "Get in Touch" },
+                { num: "01", label: "Home", href: "/", sub: "MAGALAS Studio" },
+                { num: "02", label: t.nav.services, href: "/services", sub: "7 Core Divisions" },
+                { num: "03", label: t.nav.work, href: "/work", sub: "Projects, Products & Web" },
+                { num: "04", label: t.nav.about, href: "/about", sub: "Mission, Vision & Values" },
+                { num: "05", label: t.nav.contact, href: "/contact", sub: "Inquiry, WhatsApp & Booking" },
               ].map((item, i) => (
                 <motion.li
                   key={item.href}
@@ -767,7 +630,7 @@ export default function Header() {
               transition={{ delay: 0.28 }}
             >
               <div className="mmenu__actions">
-                <Link href="/start" className="btn btn--primary">
+                <Link href="/contact?type=project" className="btn btn--primary">
                   {t.nav.startProject} <Arrow size={15} />
                 </Link>
                 <a

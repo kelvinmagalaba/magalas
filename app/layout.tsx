@@ -82,7 +82,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <Script id="magalas-motion-gate" strategy="beforeInteractive">
           {motionScript}
         </Script>

@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOLÈNE — Botanical Skincare &amp; Product Modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F4EE;
+  --surface: #FDFBF7;
+  --card: #F1ECE2;
+  --ink: #1C1917;
+  --muted: #6E675F;
+  --sage: #244035;
+  --sage-hover: #193027;
+  --sage-soft: #E9F0E6;
+  --sage-border: rgba(36, 64, 53, 0.32);
+  --amber: #C49356;
+  --line: rgba(28, 25, 23, 0.11);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button, a {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Top Navbar */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 68px;
+  padding: 0 clamp(18px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(247, 244, 238, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.nav-links {
+  display: flex;
+  gap: 30px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.nav-links a:hover { color: var(--ink); }
+
+.bag-pill {
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: background 0.25s var(--ease), transform 0.25s var(--spring);
+}
+.bag-pill:hover { background: var(--sage); }
+.bag-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main Storefront Showcase */
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(28px, 4.5vw, 56px) clamp(18px, 4vw, 48px) 64px;
+}
+
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px 32px;
+  margin-bottom: clamp(26px, 3.5vw, 40px);
+}
+.eyebrow {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 10px;
+}
+.hero-h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.4rem, 4.8vw, 4rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+.hero-h1 em { font-style: italic; color: var(--sage); }
+.hero-sub {
+  max-width: 38ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Product Grid */
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.pcard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s var(--ease), border-color 0.3s var(--ease), box-shadow 0.35s var(--ease);
+}
+.pcard:hover {
+  transform: translateY(-4px);
+  border-color: var(--sage-border);
+  box-shadow: 0 22px 44px rgba(28, 25, 23, 0.08);
+}
+
+.pcard-stage {
+  position: relative;
+  aspect-ratio: 4 / 3.5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pcard-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(253, 251, 247, 0.88);
+  border: 1px solid var(--line);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.pcard-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.pcard-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.pcard-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.pcard-price {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sage);
+}
+.pcard-desc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.pcard-actions {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.btn-qv {
+  height: 40px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.22s var(--ease);
+}
+.btn-qv:hover { background: var(--sage); }
+
+.btn-quickadd {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.btn-quickadd:hover {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+  color: var(--sage);
+}
+
+/* Custom CSS Luxury Bottle Illustration */
+.bottle {
+  position: relative;
+  width: 96px;
+  height: 168px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 20px 26px rgba(28, 25, 23, 0.16));
+  transition: transform 0.5s var(--ease);
+}
+.pcard:hover .bottle { transform: translateY(-6px) scale(1.03); }
+.bottle--lg {
+  width: 138px;
+  height: 242px;
+  filter: drop-shadow(0 28px 38px rgba(28, 25, 23, 0.22));
+}
+
+.b-dropper {
+  width: 24%;
+  height: 15%;
+  border-radius: 99px 99px 4px 4px;
+  background: linear-gradient(90deg, #1E1B18, #3D3731 45%, #161412);
+}
+.b-collar {
+  width: 38%;
+  height: 9%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #A37A45, #E4C391 45%, #8A6433);
+}
+.b-body {
+  width: 100%;
+  height: 76%;
+  border-radius: 20px 20px 14px 14px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.b-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.08) 28%, transparent 55%, rgba(0,0,0,0.16) 100%);
+  pointer-events: none;
+}
+.b-label {
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  top: 21%;
+  bottom: 14%;
+  background: #FAF6EF;
+  border-radius: 4px;
+  padding: 10px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.b-brand {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.bottle--lg .b-brand { font-size: 15px; }
+.b-num {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+.bottle--lg .b-num { font-size: 10px; }
+.b-sub {
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 1px solid rgba(28,25,23,0.12);
+  padding-top: 5px;
+}
+.bottle--lg .b-sub { font-size: 9px; padding-top: 7px; }
+
+/* ========================================================
+   PRODUCT MODAL — WITH HOVER-SCALING KEY BENEFITS & CART
+   ======================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(24, 22, 19, 0.54);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.6vw, 28px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  position: relative;
+  width: min(940px, 100%);
+  max-height: min(670px, calc(100vh - 28px));
+  background: var(--surface);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 36px 80px rgba(18, 16, 13, 0.28);
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  overflow: hidden;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.42s var(--ease);
+}
+.modal-backdrop.open .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(247, 244, 238, 0.92);
+  border: 1px solid var(--line);
+  font-size: 19px;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.25s var(--ease);
+}
+.modal-close:hover {
+  background: var(--ink);
+  color: var(--surface);
+  transform: rotate(90deg);
+}
+
+.modal-visual {
+  position: relative;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.modal-halo {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.72), transparent 72%);
+  pointer-events: none;
+}
+.modal-rating {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(253, 251, 247, 0.9);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.modal-rating span { color: var(--amber); }
+
+.modal-batch {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(28, 25, 23, 0.56);
+}
+
+.modal-content {
+  padding: 28px 30px 26px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-kicker {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-right: 34px;
+}
+.modal-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.06;
+}
+.modal-price {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sage);
+  white-space: nowrap;
+}
+.modal-summary {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Volume selector */
+.size-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.size-label {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.size-pills {
+  display: inline-flex;
+  gap: 7px;
+}
+.size-pill {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.22s var(--ease);
+}
+.size-pill.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+/* ========================================================
+   KEY BENEFITS LIST — SUBTLE SCALING, LIFT & COLOR HOVER
+   ======================================================== */
+.benefits-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+.benefits-label {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.benefits-hint {
+  font-size: 11px;
+  color: var(--sage);
+  font-weight: 500;
+}
+
+.benefits-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.28s var(--ease),
+    background-color 0.26s var(--ease),
+    border-color 0.26s var(--ease),
+    color 0.26s var(--ease),
+    box-shadow 0.28s var(--ease);
+  will-change: transform;
+}
+
+.benefit-item:hover,
+.benefit-item:focus-visible,
+.benefit-item.is-demo-hover {
+  transform: translateY(-4px) scale(1.024);
+  background-color: var(--sage-soft);
+  border-color: var(--sage);
+  color: var(--sage);
+  box-shadow: 0 12px 24px rgba(36, 64, 53, 0.12);
+  outline: none;
+}
+
+.benefit-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--sage);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background-color 0.26s var(--ease), color 0.26s var(--ease), border-color 0.26s var(--ease), transform 0.28s var(--spring);
+}
+
+.benefit-item:hover .benefit-icon,
+.benefit-item:focus-visible .benefit-icon,
+.benefit-item.is-demo-hover .benefit-icon {
+  background-color: var(--sage);
+  border-color: var(--sage);
+  color: var(--surface);
+  transform: scale(1.08);
+}
+
+.benefit-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.benefit-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: color 0.26s var(--ease);
+}
+.benefit-sub {
+  font-size: 11.2px;
+  line-height: 1.38;
+  color: var(--muted);
+  transition: color 0.26s var(--ease);
+}
+.benefit-item:hover .benefit-sub,
+.benefit-item:focus-visible .benefit-sub,
+.benefit-item.is-demo-hover .benefit-sub {
+  color: #2E4C40;
+}
+
+/* Professional Add to Cart Controls */
+.cart-bar {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qty-box {
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  flex: none;
+}
+.qty-box button {
+  width: 34px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background 0.18s;
+}
+.qty-box button:hover { background: rgba(28, 25, 23, 0.08); }
+.qty-box span {
+  min-width: 26px;
+  text-align: center;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.add-btn {
+  flex: 1;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--surface);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 10px 24px rgba(36, 64, 53, 0.24);
+  transition: background 0.25s var(--ease), transform 0.25s var(--spring), box-shadow 0.25s var(--ease);
+}
+.add-btn:hover {
+  background: var(--sage-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(36, 64, 53, 0.3);
+}
+.add-btn.is-loading {
+  background: #4A6358;
+  pointer-events: none;
+}
+.add-btn.is-added {
+  background: #1B5E3A;
+  transform: scale(1.015);
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  animation: spin 0.65s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.trust-note {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ========================================================
+   PROFESSIONAL SLIDE-IN CART DRAWER
+   ======================================================== */
+.drawer-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(24, 22, 19, 0.42);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.drawer-bg.open { opacity: 1; pointer-events: auto; }
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  width: min(420px, 100vw);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -20px 0 60px rgba(20, 18, 15, 0.2);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.45s var(--ease);
+}
+.drawer.open { transform: translateX(0); }
+
+.dr-head {
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dr-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dr-badge {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+.dr-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.ship-meter {
+  padding: 12px 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.ship-track {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(28, 25, 23, 0.1);
+  overflow: hidden;
+}
+.ship-fill {
+  height: 100%;
+  background: var(--sage);
+  border-radius: 99px;
+  transition: width 0.45s var(--ease);
+}
+
+.dr-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 24px;
+}
+.dr-empty {
+  padding: 54px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.dr-row {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+.dr-thumb {
+  width: 58px;
+  height: 70px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+.dr-mini-bottle {
+  width: 24px;
+  height: 44px;
+  border-radius: 7px;
+  position: relative;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.14);
+}
+.dr-mini-bottle::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 6px;
+  right: 6px;
+  height: 7px;
+  border-radius: 3px 3px 0 0;
+  background: #2C2722;
+}
+.dr-name {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+.dr-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 8px;
+}
+.dr-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dr-step {
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+}
+.dr-step button { width: 26px; height: 100%; font-size: 14px; }
+.dr-step span { min-width: 20px; text-align: center; font-size: 12px; font-weight: 600; }
+.dr-rm { font-size: 11.5px; color: var(--muted); text-decoration: underline; }
+.dr-rm:hover { color: var(--ink); }
+.dr-lineprice {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dr-foot {
+  padding: 18px 24px 24px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.dr-sum {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.dr-sum.total {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.dr-checkout {
+  height: 48px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.22s var(--ease);
+}
+.dr-checkout:hover { background: var(--sage); }
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translate(-50%, 16px);
+  z-index: 95;
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 14px 32px rgba(20, 18, 15, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.35s var(--spring);
+}
+.toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.toast button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .nav-links { display: none; }
+  .pgrid { grid-template-columns: 1fr; }
+  .modal {
+    grid-template-columns: 1fr;
+    max-height: calc(100vh - 20px);
+  }
+  .modal-visual { padding: 18px; min-height: 180px; }
+  .bottle--lg { width: 88px; height: 152px; }
+  .modal-batch { display: none; }
+  .modal-content { padding: 18px 18px 20px; gap: 11px; }
+  .benefits-list { grid-template-columns: 1fr; gap: 7px; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a href="#top" class="brand" onclick="return false">SOLÈNE</a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#formulas" onclick="return false">Formulas</a>
+    <a href="#ritual" onclick="return false">Ritual</a>
+    <a href="#botanicals" onclick="return false">Botanicals</a>
+    <a href="#journal" onclick="return false">Journal</a>
+  </nav>
+  <button type="button" class="bag-pill" id="bagBtn" aria-label="Open shopping bag">
+    <span>Bag</span>
+    <span class="bag-count" id="bagCount">1</span>
+  </button>
+</header>
+
+<main class="shell">
+  <div class="hero-top">
+    <div>
+      <p class="eyebrow">Botanical Apothecary · Small-Batch Formulas</p>
+      <h1 class="hero-h1">Quiet luxury for<br><em>resilient skin.</em></h1>
+    </div>
+    <p class="hero-sub">Cold-pressed botanicals and clinical peptides crafted in micro-lots. Inspect any formula to explore Key Benefits and build your ritual.</p>
+  </div>
+
+  <div class="pgrid" id="pgrid"></div>
+</main>
+
+<!-- Product Quick-View Modal -->
+<div class="modal-backdrop" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <button type="button" class="modal-close" id="mClose" aria-label="Close product modal">×</button>
+
+    <div class="modal-visual" id="mVisual">
+      <div class="modal-halo" aria-hidden="true"></div>
+      <div class="modal-rating" id="mRating"><span>★★★★★</span> 4.9 · 312 reviews</div>
+      <div id="mBottleWrap"></div>
+      <div class="modal-batch">
+        <span id="mLot">LOT 042 · COLD-PRESSED</span>
+        <span>DERMATOLOGIST TESTED</span>
+      </div>
+    </div>
+
+    <div class="modal-content">
+      <p class="modal-kicker" id="mKicker">Small-Batch Botanical Formula</p>
+      <div class="modal-head">
+        <h2 class="modal-title" id="mTitle">No. 01 Cellular Dew Serum</h2>
+        <span class="modal-price" id="mPrice">$88.00</span>
+      </div>
+      <p class="modal-summary" id="mSummary"></p>
+
+      <div class="size-row">
+        <span class="size-label">Volume</span>
+        <div class="size-pills" id="mSizes"></div>
+      </div>
+
+      <div class="benefits-head">
+        <span class="benefits-label">Key Benefits</span>
+        <span class="benefits-hint">Hover to inspect</span>
+      </div>
+      <ul class="benefits-list" id="mBenefits"></ul>
+
+      <div class="cart-bar">
+        <div class="qty-box" aria-label="Quantity">
+          <button type="button" id="qMinus" aria-label="Decrease quantity">−</button>
+          <span id="qVal">1</span>
+          <button type="button" id="qPlus" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="button" class="add-btn" id="mAddBtn">Add to Bag — $88.00</button>
+      </div>
+
+      <div class="trust-note">
+        <span>Complimentary shipping over $100</span>
+        <span>30-day calm skin guarantee</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide-in Cart Drawer -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag">
+  <div class="dr-head">
+    <h2 class="dr-title">Your Bag <span class="dr-badge" id="drBadge">1</span></h2>
+    <button type="button" class="dr-close" id="drClose" aria-label="Close bag">×</button>
+  </div>
+  <div class="ship-meter">
+    <span id="shipText">Add $12.00 more for complimentary express shipping</span>
+    <div class="ship-track"><div class="ship-fill" id="shipFill" style="width:88%"></div></div>
+  </div>
+  <div class="dr-items" id="drItems"></div>
+  <div class="dr-foot">
+    <div class="dr-sum"><span>Shipping</span><span id="drShip">$10.00</span></div>
+    <div class="dr-sum total"><span>Subtotal</span><span id="drSubtotal">$88.00</span></div>
+    <button type="button" class="dr-checkout" id="drCheckout">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg">Added to your bag</span>
+  <button type="button" id="toastView">View Bag →</button>
+</div>
+
+<script>
+(() => {
+  const ICONS = {
+    drop: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+    shield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    spark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,
+    leaf: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+  };
+
+  const PRODUCTS = [
+    {
+      id: "dew-serum",
+      num: "NO. 01",
+      tag: "Bestseller",
+      name: "No. 01 Cellular Dew Serum",
+      short: "Cellular Dew",
+      kicker: "Daily Hydration · Tri-Weight Hyaluronic",
+      summary: "A weightless botanical serum engineered to drench thirsty skin, calm redness and fortify the lipid barrier from the very first drop.",
+      rating: "4.9 · 312 reviews",
+      lot: "LOT 042 · COLD-PRESSED",
+      bg: "linear-gradient(155deg, #EAE3D5 0%, #DCD5C5 100%)",
+      glass: "linear-gradient(150deg, #C79A5A 0%, #8F612B 58%, #5D3B16 100%)",
+      sizes: [{ label: "30 ml", price: 88 }, { label: "50 ml", price: 128 }],
+      benefits: [
+        { icon: "drop", title: "72-Hour Moisture Lock", sub: "Multi-molecular hyaluronic binds water deep within." },
+        { icon: "leaf", title: "Visibly Calms Redness", sub: "Centella & chamomile soothe sensitivity in 15 min." },
+        { icon: "shield", title: "Peptide Barrier Support", sub: "Reinforces daily resilience against urban stress." },
+        { icon: "spark", title: "Zero Synthetic Fragrance", sub: "100% cold-pressed botanicals, dermatologist tested." },
+      ],
+    },
+    {
+      id: "night-elixir",
+      num: "NO. 02",
+      tag: "Night Ritual",
+      name: "No. 02 Bakuchiol Night Elixir",
+      short: "Night Elixir",
+      kicker: "Overnight Renewal · 1.5% Plant Bakuchiol",
+      summary: "Gentle plant-derived renewal oil that smooths fine lines and restores morning radiance without irritation or flaking.",
+      rating: "4.8 · 198 reviews",
+      lot: "LOT 019 · MICRO-INFUSED",
+      bg: "linear-gradient(155deg, #E2E7DF 0%, #CDD7C9 100%)",
+      glass: "linear-gradient(150deg, #3D5F4E 0%, #244035 58%, #15261F 100%)",
+      sizes: [{ label: "30 ml", price: 112 }, { label: "50 ml", price: 156 }],
+      benefits: [
+        { icon: "spark", title: "Gentle Retinol Alternative", sub: "Smooths texture with zero peeling or dryness." },
+        { icon: "drop", title: "Overnight Lipid Restore", sub: "Organic squalane replenishes glow while you rest." },
+        { icon: "shield", title: "Antioxidant Rosehip Shield", sub: "Cold-extracted Vitamin A & C defend collagen." },
+        { icon: "leaf", title: "Pregnancy-Safe Formula", sub: "Clinically mild for reactive & delicate skin." },
+      ],
+    },
+    {
+      id: "barrier-balm",
+      num: "NO. 03",
+      tag: "Sensitive Care",
+      name: "No. 03 Mineral Barrier Balm",
+      short: "Barrier Balm",
+      kicker: "Deep Recovery · Triple Ceramide Complex",
+      summary: "Velvet-matte botanical recovery cream that seals hydration, cushions compromised skin and leaves a satin finish.",
+      rating: "4.9 · 264 reviews",
+      lot: "LOT 087 · WHIPPED SMALL BATCH",
+      bg: "linear-gradient(155deg, #EDE6DC 0%, #DED4C5 100%)",
+      glass: "linear-gradient(150deg, #8A7A68 0%, #5F5244 58%, #3B3229 100%)",
+      sizes: [{ label: "50 ml", price: 74 }, { label: "100 ml", price: 118 }],
+      benefits: [
+        { icon: "shield", title: "Triple Ceramide Seal", sub: "Rebuilds compromised moisture barrier overnight." },
+        { icon: "leaf", title: "Colloidal Oat Comfort", sub: "Instantly cushions dry, wind-chapped skin." },
+        { icon: "drop", title: "Satin Non-Greasy Finish", sub: "Layers cleanly under SPF and mineral makeup." },
+        { icon: "spark", title: "Microbiome Friendly", sub: "Prebiotic inulin balances healthy skin flora." },
+      ],
+    },
+  ];
+
+  const isEmbed = window.self !== window.top;
+  const pgrid = document.getElementById("pgrid");
+  const modalBg = document.getElementById("modalBg");
+  const mClose = document.getElementById("mClose");
+  const mVisual = document.getElementById("mVisual");
+  const mRating = document.getElementById("mRating");
+  const mBottleWrap = document.getElementById("mBottleWrap");
+  const mLot = document.getElementById("mLot");
+  const mKicker = document.getElementById("mKicker");
+  const mTitle = document.getElementById("mTitle");
+  const mPrice = document.getElementById("mPrice");
+  const mSummary = document.getElementById("mSummary");
+  const mSizes = document.getElementById("mSizes");
+  const mBenefits = document.getElementById("mBenefits");
+  const qMinus = document.getElementById("qMinus");
+  const qPlus = document.getElementById("qPlus");
+  const qVal = document.getElementById("qVal");
+  const mAddBtn = document.getElementById("mAddBtn");
+  const bagBtn = document.getElementById("bagBtn");
+  const bagCount = document.getElementById("bagCount");
+  const drawerBg = document.getElementById("drawerBg");
+  const drawer = document.getElementById("drawer");
+  const drClose = document.getElementById("drClose");
+  const drBadge = document.getElementById("drBadge");
+  const drItems = document.getElementById("drItems");
+  const shipText = document.getElementById("shipText");
+  const shipFill = document.getElementById("shipFill");
+  const drShip = document.getElementById("drShip");
+  const drSubtotal = document.getElementById("drSubtotal");
+  const drCheckout = document.getElementById("drCheckout");
+  const toast = document.getElementById("toast");
+  const toastMsg = document.getElementById("toastMsg");
+  const toastView = document.getElementById("toastView");
+
+  let activeProd = PRODUCTS[0];
+  let activeSizeIdx = 0;
+  let modalQty = 1;
+  let adding = false;
+  let toastTimer = null;
+  let userHovered = false;
+
+  let cart = [
+    { prodId: "dew-serum", sizeIdx: 0, qty: 1 },
+  ];
+
+  function bottleMarkup(p, large = false) {
+    return `
+      <div class="bottle${large ? " bottle--lg" : ""}">
+        <div class="b-dropper"></div>
+        <div class="b-collar"></div>
+        <div class="b-body" style="background:${p.glass}">
+          <div class="b-label">
+            <div class="b-num">${p.num}</div>
+            <div class="b-brand">SOLÈNE</div>
+            <div class="b-sub">${p.short}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGrid() {
+    pgrid.innerHTML = "";
+    PRODUCTS.forEach((p) => {
+      const card = document.createElement("article");
+      card.className = "pcard";
+      card.innerHTML = `
+        <div class="pcard-stage" style="background:${p.bg}">
+          <span class="pcard-tag">${p.tag}</span>
+          ${bottleMarkup(p, false)}
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-row">
+            <h2 class="pcard-title">${p.name}</h2>
+            <span class="pcard-price">$${p.sizes[0].price}</span>
+          </div>
+          <p class="pcard-desc">${p.summary}</p>
+          <div class="pcard-actions">
+            <button type="button" class="btn-qv" data-open="${p.id}">Inspect Formula</button>
+            <button type="button" class="btn-quickadd" data-qadd="${p.id}">+ Bag</button>
+          </div>
+        </div>
+      `;
+      card.querySelector("[data-open]").onclick = () => openModal(p.id);
+      card.querySelector("[data-qadd]").onclick = (e) => {
+        addToCart(p, 0, 1, e.currentTarget);
+      };
+      pgrid.append(card);
+    });
+  }
+
+  function updateModalPrice() {
+    const unit = activeProd.sizes[activeSizeIdx].price;
+    mPrice.textContent = `$${unit.toFixed(2)}`;
+    if (!adding) {
+      mAddBtn.textContent = `Add to Bag — $${(unit * modalQty).toFixed(2)}`;
+    }
+  }
+
+  function openModal(prodId) {
+    activeProd = PRODUCTS.find((x) => x.id === prodId) || PRODUCTS[0];
+    activeSizeIdx = 0;
+    modalQty = 1;
+    qVal.textContent = "1";
+
+    mVisual.style.background = activeProd.bg;
+    mRating.innerHTML = `<span>★★★★★</span> ${activeProd.rating}`;
+    mBottleWrap.innerHTML = bottleMarkup(activeProd, true);
+    mLot.textContent = activeProd.lot;
+    mKicker.textContent = activeProd.kicker;
+    mTitle.textContent = activeProd.name;
+    mSummary.textContent = activeProd.summary;
+
+    mSizes.innerHTML = "";
+    activeProd.sizes.forEach((sz, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "size-pill" + (idx === 0 ? " active" : "");
+      b.textContent = `${sz.label} · $${sz.price}`;
+      b.onclick = () => {
+        activeSizeIdx = idx;
+        mSizes.querySelectorAll(".size-pill").forEach((el, i) => el.classList.toggle("active", i === idx));
+        updateModalPrice();
+      };
+      mSizes.append(b);
+    });
+
+    mBenefits.innerHTML = "";
+    activeProd.benefits.forEach((ben) => {
+      const li = document.createElement("li");
+      li.className = "benefit-item";
+      li.tabIndex = 0;
+      li.innerHTML = `
+        <span class="benefit-icon" aria-hidden="true">${ICONS[ben.icon]}</span>
+        <span class="benefit-copy">
+          <span class="benefit-title">${ben.title}</span>
+          <span class="benefit-sub">${ben.sub}</span>
+        </span>
+      `;
+      li.addEventListener("pointerenter", () => {
+        userHovered = true;
+        mBenefits.querySelectorAll(".benefit-item").forEach((el) => el.classList.remove("is-demo-hover"));
+      });
+      mBenefits.append(li);
+    });
+
+    updateModalPrice();
+    modalBg.classList.add("open");
+  }
+
+  function closeModal() {
+    modalBg.classList.remove("open");
+  }
+
+  mClose.onclick = closeModal;
+  modalBg.addEventListener("click", (e) => {
+    if (e.target === modalBg) closeModal();
+  });
+
+  qMinus.onclick = () => {
+    modalQty = Math.max(1, modalQty - 1);
+    qVal.textContent = String(modalQty);
+    updateModalPrice();
+  };
+  qPlus.onclick = () => {
+    modalQty = Math.min(9, modalQty + 1);
+    qVal.textContent = String(modalQty);
+    updateModalPrice();
+  };
+
+  function flyBadgeToBag(sourceEl, bgColor) {
+    if (!sourceEl) return;
+    const sRect = sourceEl.getBoundingClientRect();
+    const bRect = bagBtn.getBoundingClientRect();
+    const dot = document.createElement("div");
+    dot.style.cssText = `
+      position:fixed; left:${sRect.left + sRect.width / 2 - 12}px; top:${sRect.top + sRect.height / 2 - 12}px;
+      width:24px; height:24px; border-radius:50%; background:${bgColor};
+      border:2px solid #FAF6EF; box-shadow:0 8px 20px rgba(0,0,0,0.22);
+      z-index:120; pointer-events:none;
+    `;
+    document.body.append(dot);
+    const dx = (bRect.left + bRect.width / 2) - (sRect.left + sRect.width / 2);
+    const dy = (bRect.top + bRect.height / 2) - (sRect.top + sRect.height / 2);
+    const anim = dot.animate([
+      { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
+      { transform: `translate3d(${dx * 0.5}px, ${dy * 0.5 - 80}px, 0) scale(0.85)`, opacity: 0.95, offset: 0.5 },
+      { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.25)`, opacity: 0.2 },
+    ], { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+    anim.onfinish = () => dot.remove();
+  }
+
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  function addToCart(prod, sizeIdx, qty, sourceEl) {
+    const existing = cart.find((c) => c.prodId === prod.id && c.sizeIdx === sizeIdx);
+    if (existing) existing.qty += qty;
+    else cart.unshift({ prodId: prod.id, sizeIdx, qty });
+
+    flyBadgeToBag(sourceEl, prod.glass);
+    setTimeout(() => {
+      renderCart();
+      bagCount.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(1.42)", offset: 0.4 },
+        { transform: "scale(1)" },
+      ], { duration: 420, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+      showToast(`Added ${qty} × ${prod.short} (${prod.sizes[sizeIdx].label})`);
+    }, 340);
+  }
+
+  mAddBtn.onclick = () => {
+    if (adding) return;
+    adding = true;
+    const prod = activeProd;
+    const szIdx = activeSizeIdx;
+    const qty = modalQty;
+    mAddBtn.classList.add("is-loading");
+    mAddBtn.innerHTML = `<span class="spinner"></span><span>Adding to bag…</span>`;
+
+    setTimeout(() => {
+      addToCart(prod, szIdx, qty, mAddBtn);
+      mAddBtn.classList.remove("is-loading");
+      mAddBtn.classList.add("is-added");
+      mAddBtn.textContent = "✓ Added to Bag";
+      setTimeout(() => {
+        mAddBtn.classList.remove("is-added");
+        adding = false;
+        updateModalPrice();
+      }, 1400);
+    }, 520);
+  };
+
+  function toggleDrawer(open) {
+    drawer.classList.toggle("open", open);
+    drawerBg.classList.toggle("open", open);
+  }
+  bagBtn.onclick = () => toggleDrawer(true);
+  drClose.onclick = () => toggleDrawer(false);
+  drawerBg.onclick = () => toggleDrawer(false);
+  toastView.onclick = () => {
+    toast.classList.remove("show");
+    closeModal();
+    toggleDrawer(true);
+  };
+
+  function renderCart() {
+    const totalCount = cart.reduce((a, c) => a + c.qty, 0);
+    let subtotal = 0;
+    bagCount.textContent = String(totalCount);
+    drBadge.textContent = String(totalCount);
+
+    drItems.innerHTML = "";
+    if (!cart.length) {
+      drItems.innerHTML = `<div class="dr-empty">Your ritual bag is empty.</div>`;
+    } else {
+      cart.forEach((item, idx) => {
+        const p = PRODUCTS.find((x) => x.id === item.prodId) || PRODUCTS[0];
+        const sz = p.sizes[item.sizeIdx] || p.sizes[0];
+        const line = sz.price * item.qty;
+        subtotal += line;
+
+        const row = document.createElement("div");
+        row.className = "dr-row";
+        row.innerHTML = `
+          <div class="dr-thumb" style="background:${p.bg}">
+            <div class="dr-mini-bottle" style="background:${p.glass}"></div>
+          </div>
+          <div>
+            <div class="dr-name">${p.name}</div>
+            <div class="dr-meta">${sz.label} · $${sz.price}.00</div>
+            <div class="dr-controls">
+              <div class="dr-step">
+                <button type="button" data-dec>−</button>
+                <span>${item.qty}</span>
+                <button type="button" data-inc>+</button>
+              </div>
+              <button type="button" class="dr-rm" data-rm>Remove</button>
+            </div>
+          </div>
+          <div class="dr-lineprice">$${line.toFixed(2)}</div>
+        `;
+        row.querySelector("[data-dec]").onclick = () => {
+          if (item.qty > 1) item.qty--; else cart.splice(idx, 1);
+          renderCart();
+        };
+        row.querySelector("[data-inc]").onclick = () => { item.qty++; renderCart(); };
+        row.querySelector("[data-rm]").onclick = () => { cart.splice(idx, 1); renderCart(); };
+        drItems.append(row);
+      });
+    }
+
+    const freeThreshold = 100;
+    const remain = Math.max(0, freeThreshold - subtotal);
+    const pct = Math.min(100, (subtotal / freeThreshold) * 100);
+    shipFill.style.width = `${pct}%`;
+    shipText.textContent = remain > 0
+      ? `Add $${remain.toFixed(2)} more for complimentary express shipping`
+      : "✓ Complimentary Express Shipping unlocked";
+    drShip.textContent = subtotal === 0 ? "$0.00" : remain === 0 ? "Free" : "$10.00";
+    drSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+  }
+
+  drCheckout.onclick = () => {
+    if (!cart.length) return;
+    drCheckout.textContent = "✓ Order Reserved · Thank You";
+    drCheckout.style.background = "#1B5E3A";
+    setTimeout(() => {
+      drCheckout.textContent = "Proceed to Checkout";
+      drCheckout.style.background = "";
+    }, 2400);
+  };
+
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeModal();
+      toggleDrawer(false);
+    }
+  });
+
+  renderGrid();
+  renderCart();
+
+  // Open featured Product Modal immediately so Key Benefits hover-lift & Add to Bag shine
+  openModal("dew-serum");
+
+  // Auto-demonstrate the subtle scaling hover effect across Key Benefits when idle/embedded
+  let demoIdx = 0;
+  setInterval(() => {
+    if (userHovered || !modalBg.classList.contains("open") || document.hidden) return;
+    const items = mBenefits.querySelectorAll(".benefit-item");
+    if (!items.length) return;
+    items.forEach((el, i) => el.classList.toggle("is-demo-hover", i === demoIdx));
+    demoIdx = (demoIdx + 1) % items.length;
+  }, isEmbed ? 1400 : 1900);
+})();
+</script>
+</body>
+</html>
