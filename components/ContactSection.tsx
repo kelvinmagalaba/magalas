@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
 import {
   BUDGET_RANGE_OPTIONS,
   CONSULTATION_METHODS,
@@ -12,155 +13,246 @@ import {
   buildWhatsAppUrl,
 } from "@/lib/config";
 import { Arrow, ArrowUpRight, WhatsAppIcon } from "./ui";
+import "./contact/contact-redesign.css";
 
-type ContactTab = "project" | "consultation";
+type ContactMode = "project" | "consultation";
+type InquiryStep = 1 | 2 | 3 | 4;
 
-type FieldErrors = {
-  full_name?: string;
-  email?: string;
-  service_category?: string;
-  project_description?: string;
-  meeting_topic?: string;
-  preferred_date?: string;
-  consent?: string;
-  form?: string;
-};
-
-type SubmitReceipt = {
-  kind: ContactTab;
+type Receipt = {
   referenceNumber: string;
-  receivedAt: string;
+  kind: ContactMode;
   storedInDatabase: boolean;
   emailDelivered: boolean;
+  duplicate?: boolean;
 };
 
-function AlertIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" strokeLinecap="square" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.9" />
-      <line x1="12" y1="8" x2="12" y2="12.5" stroke="currentColor" strokeWidth="1.9" />
-      <line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" strokeWidth="2.1" />
-    </svg>
-  );
-}
+const STEP_LABELS: { step: InquiryStep; num: string; label: string }[] = [
+  { step: 1, num: "01", label: "YOU" },
+  { step: 2, num: "02", label: "PROJECT" },
+  { step: 3, num: "03", label: "DETAILS" },
+  { step: 4, num: "04", label: "SUBMIT" },
+];
 
 export default function ContactSection() {
-  const [tab, setTab] = useState<ContactTab>("project");
+  const pageRef = useRef<HTMLDivElement>(null);
+  const deskRef = useRef<HTMLElement>(null);
 
-  // Shared contact fields
+  const [mode, setMode] = useState<ContactMode>("project");
+  const [step, setStep] = useState<InquiryStep>(1);
+
+  // Shared / Step 01 — About You
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [companyName, setCompanyName] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [hp, setHp] = useState("");
 
-  // Project inquiry fields
-  const [serviceCategory, setServiceCategory] = useState<string>(INQUIRY_SERVICE_OPTIONS[0]);
+  // Step 02 — Your Project
+  const [serviceCategory, setServiceCategory] = useState<string>(
+    INQUIRY_SERVICE_OPTIONS[0]
+  );
+
+  // Step 03 — Project Details
+  const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
-  const [budgetRange, setBudgetRange] = useState<string>("Not sure yet");
-  const [timeline, setTimeline] = useState<string>("Within 1 month");
-  const [source, setSource] = useState<string>("Google");
+  const [problemStatement, setProblemStatement] = useState("");
+  const [buildGoal, setBuildGoal] = useState("");
   const [referenceUrl, setReferenceUrl] = useState("");
 
-  // Consultation fields (honest request fallback when no external scheduler is connected)
+  // Step 04 — Expectations & Final Submission
+  const [budgetRange, setBudgetRange] = useState<string>(
+    BUDGET_RANGE_OPTIONS[0]
+  );
+  const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[4]);
+  const [source, setSource] = useState<string>("");
+  const [consent, setConsent] = useState(false);
+
+  // Consultation fields (honest fallback when no external booking URL is configured)
   const [meetingTopic, setMeetingTopic] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
-  const [preferredTimeWindow, setPreferredTimeWindow] = useState("Morning (09:00 – 12:00)");
-  const [timezone, setTimezone] = useState("Africa/Dar_es_Salaam (EAT)");
-  const [meetingMethod, setMeetingMethod] = useState<string>(CONSULTATION_METHODS[0]);
+  const [preferredTimeWindow, setPreferredTimeWindow] = useState(
+    "Morning (09:00 – 12:00 EAT)"
+  );
+  const [meetingMethod, setMeetingMethod] = useState<string>(
+    CONSULTATION_METHODS[0]
+  );
 
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
-  const [receipt, setReceipt] = useState<SubmitReceipt | null>(null);
+  // Anti-spam honeypot
+  const [honeypot, setHoneypot] = useState("");
+
+  // UI feedback states
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const formCardRef = useRef<HTMLDivElement>(null);
 
-  // Read ?type= and ?service= query params cleanly on mount + auto-detect user timezone
+  // Parse ?type= and ?service= query parameters on mount
   useEffect(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (tz) setTimezone(tz);
-    } catch {
-      // keep default timezone
-    }
-
     const params = new URLSearchParams(window.location.search);
-    const qType = params.get("type");
-    if (qType === "consultation") setTab("consultation");
-    else if (qType === "project") setTab("project");
+    const type = params.get("type");
+    const svc = params.get("service");
+    if (type === "consultation") setMode("consultation");
+    else if (type === "project") setMode("project");
 
-    const qService = params.get("service");
-    if (qService) {
-      const match = INQUIRY_SERVICE_OPTIONS.find(
-        (opt) => opt.toLowerCase() === qService.toLowerCase()
+    if (svc) {
+      const matched = INQUIRY_SERVICE_OPTIONS.find(
+        (opt) => opt.toLowerCase() === svc.toLowerCase()
       );
-      if (match) setServiceCategory(match);
+      if (matched) setServiceCategory(matched);
     }
   }, []);
 
+  // Subtle hero motion
   useEffect(() => {
-    if (status !== "sent" || !formCardRef.current) return;
-    const el = formCardRef.current;
-    const targetTop = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 104);
-    if (window.__lenis) {
-      window.__lenis.resize();
-      window.__lenis.scrollTo(targetTop, { duration: 0.45 });
-    } else {
-      window.scrollTo({ top: targetTop, behavior: "smooth" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = pageRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".cn-hero__line-inner", {
+        yPercent: 108,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.11,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+
+      gsap.from(".cn-hero__fade", {
+        y: 18,
+        opacity: 0,
+        duration: 0.78,
+        stagger: 0.08,
+        delay: 0.2,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  const scrollToDesk = (nextMode?: ContactMode) => {
+    if (nextMode) {
+      setMode(nextMode);
+      setReceipt(null);
+      setErrors({});
+      setSubmitError(null);
     }
-  }, [status]);
+    const el = deskRef.current;
+    if (!el) return;
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { offset: -74, duration: 0.95 });
+    } else {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   const copyStudioEmail = async () => {
     try {
       await navigator.clipboard.writeText(SITE_CONFIG.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2400);
     } catch {
-      // ignore clipboard errors
+      const ta = document.createElement("textarea");
+      ta.value = SITE_CONFIG.email;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2400);
     }
-    setCopiedEmail(true);
-    window.setTimeout(() => setCopiedEmail(false), 2000);
   };
 
-  const clearError = (key: keyof FieldErrors) => {
-    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
+  const validateStep = (targetStep: InquiryStep): boolean => {
+    const nextErrs: Record<string, string> = {};
+    if (targetStep === 1) {
+      if (!fullName.trim()) nextErrs.full_name = "Please enter your full name.";
+      if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        nextErrs.email = "Please enter a valid email address.";
+      }
+    }
+    if (targetStep === 2) {
+      if (!serviceCategory) {
+        nextErrs.service_category = "Please choose the service that fits best.";
+      }
+    }
+    if (targetStep === 3) {
+      if (projectDescription.trim().length < 10) {
+        nextErrs.project_description =
+          "Share a brief summary of your idea or project (at least 10 characters).";
+      }
+    }
+    if (targetStep === 4) {
+      if (!consent) {
+        nextErrs.consent =
+          "Please confirm privacy consent so we can reply to your inquiry.";
+      }
+    }
+    setErrors(nextErrs);
+    return Object.keys(nextErrs).length === 0;
+  };
+
+  const validateConsultation = (): boolean => {
+    const nextErrs: Record<string, string> = {};
+    if (!fullName.trim()) nextErrs.full_name = "Please enter your full name.";
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrs.email = "Please enter a valid email address.";
+    }
+    if (!meetingTopic.trim()) {
+      nextErrs.meeting_topic = "Let us know what you'd like to discuss.";
+    }
+    if (!preferredDate) {
+      nextErrs.preferred_date = "Please choose a preferred date.";
+    }
+    if (!consent) {
+      nextErrs.consent =
+        "Please confirm privacy consent so we can follow up with you.";
+    }
+    setErrors(nextErrs);
+    return Object.keys(nextErrs).length === 0;
+  };
+
+  const goNextStep = () => {
+    setSubmitError(null);
+    if (!validateStep(step)) return;
+    setStep((prev) => (prev < 4 ? ((prev + 1) as InquiryStep) : prev));
+  };
+
+  const goPrevStep = () => {
+    setErrors({});
+    setSubmitError(null);
+    setStep((prev) => (prev > 1 ? ((prev - 1) as InquiryStep) : prev));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (hp || status === "sending") return;
+    if (submitting) return;
+    setSubmitError(null);
 
-    const nextErrors: FieldErrors = {};
-    if (!fullName.trim()) nextErrors.full_name = "Please enter your full name.";
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
-    }
-
-    if (tab === "project") {
-      if (!serviceCategory) nextErrors.service_category = "Please choose a service.";
-      if (!projectDescription.trim() || projectDescription.trim().length < 10) {
-        nextErrors.project_description =
-          "Please describe what you want to build and the problem you want solved.";
+    if (mode === "project") {
+      if (step < 4) {
+        goNextStep();
+        return;
       }
+      if (!validateStep(1)) {
+        setStep(1);
+        return;
+      }
+      if (!validateStep(3)) {
+        setStep(3);
+        return;
+      }
+      if (!validateStep(4)) return;
     } else {
-      if (!meetingTopic.trim()) {
-        nextErrors.meeting_topic = "Please share what you would like to discuss.";
-      }
-      if (!preferredDate) {
-        nextErrors.preferred_date = "Please choose a preferred date.";
-      }
+      if (!validateConsultation()) return;
     }
 
-    if (!consent) {
-      nextErrors.consent = "Please confirm consent so MAGALAS can contact you about this request.";
-    }
-
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
-    setStatus("sending");
+    setSubmitting(true);
     try {
-      const bodyPayload =
-        tab === "project"
+      const payload =
+        mode === "project"
           ? {
               kind: "project",
               full_name: fullName.trim(),
@@ -168,13 +260,16 @@ export default function ContactSection() {
               phone: phone.trim(),
               company_name: companyName.trim(),
               service_category: serviceCategory,
+              project_name: projectName.trim(),
               project_description: projectDescription.trim(),
+              problem_statement: problemStatement.trim(),
+              build_goal: buildGoal.trim(),
+              reference_url: referenceUrl.trim(),
               budget_range: budgetRange,
               timeline,
               source,
-              reference_url: referenceUrl.trim(),
               consent,
-              company_website: hp,
+              company_website: honeypot,
             }
           : {
               kind: "consultation",
@@ -185,298 +280,322 @@ export default function ContactSection() {
               meeting_topic: meetingTopic.trim(),
               preferred_date: preferredDate,
               preferred_time_window: preferredTimeWindow,
-              timezone,
               meeting_method: meetingMethod,
+              timezone:
+                Intl.DateTimeFormat().resolvedOptions().timeZone || "EAT",
               consent,
-              company_website: hp,
+              company_website: honeypot,
             };
 
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bodyPayload),
+        body: JSON.stringify(payload),
       });
-
-      const data = (await res.json().catch(() => ({}))) as {
+      const data = (await res.json()) as {
         ok?: boolean;
-        field?: keyof FieldErrors;
         error?: string;
+        field?: string;
         referenceNumber?: string;
-        receivedAt?: string;
         storedInDatabase?: boolean;
         emailDelivered?: boolean;
+        duplicate?: boolean;
       };
 
       if (!res.ok || !data.ok) {
-        setStatus("idle");
         if (data.field) {
-          setErrors({ [data.field]: data.error || "Please check this field." });
-        } else {
-          setErrors({
-            form:
-              data.error ||
-              "We could not process your request right now. Please try again or reach us on WhatsApp.",
-          });
+          setErrors({ [data.field]: data.error ?? "Please check this field." });
         }
+        setSubmitError(
+          data.error ??
+            "We couldn't submit your request right now. Please try again or reach us on WhatsApp."
+        );
         return;
       }
 
       setReceipt({
-        kind: tab,
-        referenceNumber: data.referenceNumber || "MGL-RECEIVED",
-        receivedAt: data.receivedAt || new Date().toISOString(),
+        referenceNumber: data.referenceNumber ?? "MGL-RECEIVED",
+        kind: mode,
         storedInDatabase: Boolean(data.storedInDatabase),
         emailDelivered: Boolean(data.emailDelivered),
+        duplicate: Boolean(data.duplicate),
       });
-      setStatus("sent");
     } catch {
-      setStatus("idle");
-      setErrors({
-        form: "Network issue while sending your request. Please try again or continue via WhatsApp.",
-      });
+      setSubmitError(
+        "Network issue while sending your inquiry. You can retry or message us directly on WhatsApp."
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const waFollowUp = buildWhatsAppUrl(
-    receipt?.kind === "consultation"
-      ? `Hello MAGALAS, I submitted consultation request ${receipt.referenceNumber} (${fullName}, ${email}). Topic: ${meetingTopic} · Preferred date: ${preferredDate} (${preferredTimeWindow}, ${timezone}) via ${meetingMethod}.`
-      : `Hello MAGALAS, I submitted project inquiry ${receipt?.referenceNumber ?? ""} (${fullName}${companyName ? ` — ${companyName}` : ""}, ${email}). Service: ${serviceCategory} · Budget: ${budgetRange} · Timeline: ${timeline}. ${projectDescription}`
+  const whatsappDirectHref = buildWhatsAppUrl(
+    "Hello MAGALAS, I visited your website and would like to discuss a project."
   );
 
+  const whatsappReceiptHref = receipt
+    ? buildWhatsAppUrl(
+        `Hello MAGALAS, I just submitted a ${
+          receipt.kind === "consultation"
+            ? "consultation request"
+            : "project inquiry"
+        } (Ref: ${receipt.referenceNumber}) for ${
+          mode === "project" ? serviceCategory : meetingTopic
+        }.`
+      )
+    : whatsappDirectHref;
+
   return (
-    <section
-      id="contact"
-      className="section section--dark contact--desk"
-      aria-labelledby="contact-title"
-    >
-      <div className="container ct-grid">
-        {/* Left Studio Contact Desk — Multiple Channels */}
-        <div className="ct-left">
-          <p className="eyebrow">Contact MAGALAS</p>
-          <h1 id="contact-title" className="h2 contact__title mt-s">
-            Let&apos;s talk about your next project.
-          </h1>
-          <p className="lead muted contact__lead">
-            Whether you have a fully defined project or just an idea, tell us what
-            you&apos;re thinking. We&apos;ll help you explore the right solution.
-          </p>
-
-          {/* Direct Channels: WhatsApp, Email, Phone & Location */}
-          <div className="ct-channels">
-            {/* Option A — Prominent WhatsApp Contact Card */}
-            <div className="ct-channel hover-card">
-              <div>
-                <span className="ct-channel__label">WhatsApp Direct</span>
-                <p className="ct-channel__val" style={{ fontSize: 16 }}>
-                  Fastest way to start a conversation
-                </p>
-                <span className="ct-channel__note">
-                  Opens WhatsApp on mobile or desktop with a ready-to-send message.
-                </span>
-              </div>
-              <a
-                href={buildWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--primary btn--sm"
-              >
-                <WhatsAppIcon size={17} /> Chat on WhatsApp <Arrow />
-              </a>
-            </div>
-
-            {/* Email Contact Card */}
-            <div className="ct-channel hover-card">
-              <div>
-                <span className="ct-channel__label">Formal Email Inquiries</span>
-                <a href={`mailto:${SITE_CONFIG.email}`} className="ct-channel__val">
-                  {SITE_CONFIG.email}
-                </a>
-                {SITE_CONFIG.isEmailPlaceholder && (
-                  <span className="ct-channel__note">
-                    Configurable studio address (update via NEXT_PUBLIC_CONTACT_EMAIL).
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                className="ct-copy-btn"
-                onClick={copyStudioEmail}
-                aria-live="polite"
-              >
-                {copiedEmail ? "Copied ✓" : "Copy Email"}
-              </button>
-            </div>
-
-            {/* Phone Contact Card (shown only when configured) */}
-            {SITE_CONFIG.phoneDisplay && (
-              <div className="ct-channel hover-card">
-                <div>
-                  <span className="ct-channel__label">Phone Call</span>
-                  <a
-                    href={`tel:+${SITE_CONFIG.whatsappNumber}`}
-                    className="ct-channel__val"
-                  >
-                    {SITE_CONFIG.phoneDisplay}
-                  </a>
-                  {SITE_CONFIG.isPhonePlaceholder && (
-                    <span className="ct-channel__note">
-                      Placeholder number — set NEXT_PUBLIC_PHONE_DISPLAY before launch.
-                    </span>
-                  )}
-                </div>
-                <a
-                  href={`tel:+${SITE_CONFIG.whatsappNumber}`}
-                  className="ct-copy-btn"
-                >
-                  Call Studio
-                </a>
-              </div>
-            )}
-
-            {/* Studio Location & Workflow Note */}
-            <div className="ct-channel ct-channel--location">
-              <div>
-                <span className="ct-channel__label">What happens next</span>
-                <p className="ct-channel__val" style={{ fontSize: 14.5, lineHeight: 1.5 }}>
-                  Review → Discovery conversation → Clear scope &amp; quotation → Kickoff.
-                  Submitting an inquiry never creates a charge or obligation.
-                </p>
-              </div>
-              <span className="ct-status">
-                <i aria-hidden="true" /> {SITE_CONFIG.location}
-              </span>
-            </div>
+    <div ref={pageRef} className="cn-page">
+      {/* ═══════════════════════════════════════════════════════════
+          SECTION 01 — CONTACT HERO (Forest Ink)
+          ═══════════════════════════════════════════════════════════ */}
+      <section className="cn-hero cn-dark section--dark" aria-label="Contact MAGALAS">
+        <div className="cn-wrap">
+          <div className="cn-hero__topbar cn-hero__fade">
+            <span className="cn-kicker">
+              <i aria-hidden="true" />
+              LET&apos;S CONNECT
+            </span>
+            <span className="cn-hero__loc">{SITE_CONFIG.location}</span>
           </div>
 
-          {/* Configured Social Media Links (only rendered when official links are configured) */}
-          {SITE_CONFIG.socials.length > 0 && (
-            <div className="ct-socials-wrap">
-              <span className="ct-channel__label">Official Social Channels</span>
-              <div className="ct-socials">
-                {SITE_CONFIG.socials.map((soc) => (
-                  <a
-                    key={soc.label}
-                    href={soc.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ct-social-pill"
-                  >
-                    <span>{soc.label}</span>
-                    <ArrowUpRight size={14} />
-                  </a>
-                ))}
+          <div className="cn-hero__grid">
+            <h1 className="cn-hero__title">
+              <span className="cn-hero__line">
+                <span className="cn-hero__line-inner">Have an idea?</span>
+              </span>
+              <span className="cn-hero__line">
+                <span className="cn-hero__line-inner">
+                  Let&apos;s <em className="cn-hero__serif">make it happen.</em>
+                </span>
+              </span>
+            </h1>
+
+            <div className="cn-hero__aside cn-hero__fade">
+              <p className="cn-hero__lead">
+                Whether you have a clear project brief or just an idea,
+                we&apos;d love to hear about it. Tell us what you&apos;re
+                thinking, and let&apos;s explore how we can bring it to life.
+              </p>
+
+              <div className="cn-hero__quick">
+                <button
+                  type="button"
+                  className="cn-btn-lime"
+                  onClick={() => scrollToDesk("project")}
+                >
+                  <span>Start Project Inquiry</span>
+                  <Arrow size={15} />
+                </button>
+                <a
+                  href={whatsappDirectHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cn-btn-outline-light"
+                >
+                  <WhatsAppIcon size={16} />
+                  <span>Chat on WhatsApp</span>
+                </a>
               </div>
             </div>
-          )}
+          </div>
         </div>
+      </section>
 
-        {/* Right Elevated Warm Ivory Form Card (Project Inquiry + Consultation Booking) */}
-        <div
-          ref={formCardRef}
-          className={`form-card ct-form-card bg-ivory${
-            status === "sent" ? " ct-form-card--sent" : ""
-          }`}
-        >
-          {status === "sent" && receipt ? (
-            <div className="form__success" role="status" aria-live="polite">
-              <div className="form__check" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M5 12l5 5L20 7"
-                    stroke="#172923"
-                    strokeWidth="2.4"
-                    strokeLinecap="square"
-                  />
-                </svg>
+      {/* ═══════════════════════════════════════════════════════════
+          SECTION 02 — EDITORIAL CONTACT OPTIONS (Asymmetric)
+          ═══════════════════════════════════════════════════════════ */}
+      <section className="cn-options" aria-label="Communication channels">
+        <div className="cn-wrap">
+          <div className="cn-options__grid">
+            {/* Option 01 — WhatsApp Dominant Direct Channel */}
+            <article className="cn-wa-feature cn-dark">
+              <div>
+                <span className="cn-wa-feature__num">01</span>
+                <span className="cn-kicker" style={{ marginTop: 10 }}>
+                  <i aria-hidden="true" />
+                  FASTEST DIRECT CHANNEL
+                </span>
+                <h2>Let&apos;s chat on WhatsApp.</h2>
+                <p>
+                  Have a quick question or want to discuss your idea? Reach out
+                  directly.
+                </p>
+
+                <div className="cn-wa-feature__phone">
+                  <span>Direct Line &amp; WhatsApp</span>
+                  <a href={`tel:+${SITE_CONFIG.whatsappNumber}`}>
+                    {SITE_CONFIG.phoneDisplay}
+                  </a>
+                </div>
               </div>
-              <h2 className="h3">Thank you for reaching out to MAGALAS.</h2>
-              <p className="muted">
-                {receipt.kind === "consultation"
-                  ? "Your discovery consultation request has been received. We'll review your preferred time and confirm the meeting details directly—no time slot is confirmed until we reply."
-                  : "Your project inquiry has been received. We'll review your information and get back to you as soon as possible."}
+
+              <div>
+                <a
+                  href={whatsappDirectHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cn-btn-lime"
+                  style={{ width: "100%", justifyContent: "center" }}
+                >
+                  <WhatsAppIcon size={17} />
+                  <span>Start WhatsApp Conversation</span>
+                  <ArrowUpRight size={15} />
+                </a>
+              </div>
+            </article>
+
+            {/* Options 02, 03, 04 — Architectural Hairline Stack */}
+            <div className="cn-channels-stack">
+              {/* Option 02 — Project Inquiry */}
+              <div className="cn-channel-row">
+                <span className="cn-channel-row__num">02</span>
+                <div>
+                  <h3>Tell us about your project.</h3>
+                  <p>
+                    Share a few details about what you want to build, and
+                    we&apos;ll get back to you.
+                  </p>
+                </div>
+                <div className="cn-channel-row__action">
+                  <button
+                    type="button"
+                    className="cn-btn-ink"
+                    onClick={() => scrollToDesk("project")}
+                  >
+                    <span>Submit Project Inquiry</span>
+                    <Arrow size={14} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Option 03 — Email */}
+              <div className="cn-channel-row">
+                <span className="cn-channel-row__num">03</span>
+                <div>
+                  <h3>Prefer email?</h3>
+                  <p>
+                    For detailed inquiries, proposals, collaborations, and
+                    business communication.
+                  </p>
+                  <div className="cn-email-line">
+                    <a
+                      href={`mailto:${SITE_CONFIG.email}`}
+                      className="cn-email-link"
+                    >
+                      {SITE_CONFIG.email}
+                    </a>
+                    <button
+                      type="button"
+                      className={`cn-copy-pill${copiedEmail ? " is-copied" : ""}`}
+                      onClick={copyStudioEmail}
+                      aria-live="polite"
+                    >
+                      {copiedEmail ? "Copied ✓" : "Copy Email"}
+                    </button>
+                  </div>
+                </div>
+                <div className="cn-channel-row__action">
+                  <a
+                    href={`mailto:${SITE_CONFIG.email}`}
+                    className="cn-btn-outline-dark"
+                  >
+                    <span>Open Email</span>
+                    <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </div>
+
+              {/* Option 04 — Book a Consultation */}
+              <div className="cn-channel-row">
+                <span className="cn-channel-row__num">04</span>
+                <div>
+                  <h3>Let&apos;s meet and discuss.</h3>
+                  <p>
+                    Book a short discovery consultation to discuss your
+                    business, project, or digital ideas.
+                  </p>
+                </div>
+                <div className="cn-channel-row__action">
+                  {SITE_CONFIG.bookingUrl ? (
+                    <a
+                      href={SITE_CONFIG.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cn-btn-outline-dark"
+                    >
+                      <span>Book a Consultation</span>
+                      <ArrowUpRight size={14} />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className="cn-btn-outline-dark"
+                      onClick={() => scrollToDesk("consultation")}
+                    >
+                      <span>Book a Consultation</span>
+                      <Arrow size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          SECTION 03 — MULTI-STEP INQUIRY & CONSULTATION STUDIO DESK
+          ═══════════════════════════════════════════════════════════ */}
+      <section
+        ref={deskRef}
+        id="project-inquiry"
+        className="cn-desk"
+        aria-label="Project inquiry and consultation form"
+      >
+        <div className="cn-wrap">
+          <div className="cn-desk__shell">
+            {/* Left Editorial Guide Column */}
+            <aside className="cn-desk__aside">
+              <span className="cn-kicker">
+                <i aria-hidden="true" />
+                {mode === "project" ? "PROJECT BRIEF" : "DISCOVERY SESSION"}
+              </span>
+
+              <h2>
+                {mode === "project" ? (
+                  <>
+                    A clear brief in <em>four calm steps.</em>
+                  </>
+                ) : (
+                  <>
+                    Request a <em>discovery call.</em>
+                  </>
+                )}
+              </h2>
+
+              <p>
+                {mode === "project"
+                  ? "Skip optional fields whenever you need to. We read every inquiry personally and follow up with clear next steps — never automated spam."
+                  : "Share your preferred day and topic. Because live calendar slots aren't linked here yet, our team will reply directly to confirm a time that works for both of us."}
               </p>
 
               <div
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  background: "#ebe9e1",
-                  border: "1px solid rgba(23, 41, 35, 0.12)",
-                  textAlign: "left",
-                  fontSize: 13.5,
-                  lineHeight: 1.55,
-                }}
-              >
-                <div>
-                  <strong>Reference:</strong>{" "}
-                  <code style={{ fontWeight: 700 }}>{receipt.referenceNumber}</code>
-                </div>
-                <div>
-                  <strong>Submitted for:</strong> {fullName} ({email})
-                </div>
-                <div style={{ marginTop: 6, color: "#4f5b55", fontSize: 12.5 }}>
-                  {receipt.emailDelivered
-                    ? "Confirmation email dispatched to your inbox."
-                    : "Automated email delivery is not yet connected on this environment — click below to share your reference directly on WhatsApp for an immediate reply."}
-                </div>
-              </div>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 10 }}>
-                <a
-                  href={waFollowUp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--primary btn--sm"
-                >
-                  <WhatsAppIcon size={16} /> Continue on WhatsApp <Arrow />
-                </a>
-                <button
-                  type="button"
-                  className="btn btn--outline btn--sm"
-                  onClick={() => {
-                    setStatus("idle");
-                    setReceipt(null);
-                    setProjectDescription("");
-                    setMeetingTopic("");
-                  }}
-                >
-                  Submit Another Request
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form className="form ct-form" onSubmit={handleSubmit} noValidate>
-              {/* Mode Switcher: Project Inquiry vs Book a Consultation */}
-              <div
+                className="cn-desk__mode"
                 role="tablist"
-                aria-label="Contact request type"
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 6,
-                  padding: 4,
-                  borderRadius: 12,
-                  background: "#ebe9e1",
-                  marginBottom: 8,
-                }}
+                aria-label="Choose form type"
               >
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={tab === "project"}
+                  aria-selected={mode === "project"}
+                  className={`cn-mode-btn${mode === "project" ? " is-active" : ""}`}
                   onClick={() => {
-                    setTab("project");
+                    setMode("project");
+                    setReceipt(null);
                     setErrors({});
-                  }}
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: 9,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    background: tab === "project" ? "#172923" : "transparent",
-                    color: tab === "project" ? "#F5F4EF" : "#172923",
-                    transition: "background 160ms ease, color 160ms ease",
+                    setSubmitError(null);
                   }}
                 >
                   Project Inquiry
@@ -484,576 +603,736 @@ export default function ContactSection() {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={tab === "consultation"}
+                  aria-selected={mode === "consultation"}
+                  className={`cn-mode-btn${
+                    mode === "consultation" ? " is-active" : ""
+                  }`}
                   onClick={() => {
-                    setTab("consultation");
+                    setMode("consultation");
+                    setReceipt(null);
                     setErrors({});
-                  }}
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: 9,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    background: tab === "consultation" ? "#172923" : "transparent",
-                    color: tab === "consultation" ? "#F5F4EF" : "#172923",
-                    transition: "background 160ms ease, color 160ms ease",
+                    setSubmitError(null);
                   }}
                 >
                   Book a Consultation
                 </button>
               </div>
 
-              <div className="ct-form__head">
-                <p className="ct-form__kicker">
-                  {tab === "project"
-                    ? "STRUCTURED PROJECT BRIEF"
-                    : "DISCOVERY CONSULTATION · 15–30 MIN"}
-                </p>
-                <h2>
-                  {tab === "project"
-                    ? "Tell us about what you want to build."
-                    : "Request a Discovery Consultation."}
-                </h2>
+              <div className="cn-desk__notes">
+                <div>
+                  <span>What happens next</span>
+                  <strong>
+                    Review → Discovery conversation → Clear scope &amp;
+                    quotation → Kickoff
+                  </strong>
+                </div>
+                <div>
+                  <span>No obligation</span>
+                  <strong>
+                    Submitting an inquiry never creates a charge or commitment.
+                  </strong>
+                </div>
               </div>
 
-              {tab === "consultation" && SITE_CONFIG.bookingUrl && (
-                <div
-                  style={{
-                    padding: 14,
-                    borderRadius: 12,
-                    background: "#ebe9e1",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <span style={{ fontSize: 13.5, color: "#172923" }}>
-                    Prefer live calendar scheduling?
-                  </span>
-                  <a
-                    href={SITE_CONFIG.bookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--primary btn--sm"
-                  >
-                    Open Booking Calendar <ArrowUpRight size={14} />
-                  </a>
+              {SITE_CONFIG.socials.length > 0 && (
+                <div className="cn-socials" aria-label="MAGALAS social links">
+                  {SITE_CONFIG.socials.map((soc) => (
+                    <a
+                      key={soc.label}
+                      href={soc.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {soc.label} ↗
+                    </a>
+                  ))}
                 </div>
               )}
+            </aside>
 
-              {errors.form && (
-                <p className="field__error-row field__error-row--box" role="alert">
-                  <AlertIcon />
-                  <span>{errors.form}</span>
-                </p>
-              )}
-
-              {/* Honeypot */}
-              <input
-                type="text"
-                name="company_website"
-                className="hp"
-                tabIndex={-1}
-                autoComplete="off"
-                value={hp}
-                onChange={(e) => setHp(e.target.value)}
-              />
-
-              {/* Row 1: Full Name & Email */}
-              <div className="ct-form__row">
-                <div className="field">
-                  <input
-                    id="c-name"
-                    type="text"
-                    className="field__input"
-                    placeholder=" "
-                    value={fullName}
-                    onChange={(e) => {
-                      setFullName(e.target.value);
-                      clearError("full_name");
-                    }}
-                    aria-invalid={!!errors.full_name}
-                    aria-describedby={errors.full_name ? "c-name-err" : undefined}
-                    required
-                  />
-                  <label htmlFor="c-name" className="field__label">
-                    Full Name *
-                  </label>
-                  {errors.full_name && (
-                    <p id="c-name-err" className="field__error-row" role="alert">
-                      <AlertIcon />
-                      <span>{errors.full_name}</span>
-                    </p>
-                  )}
-                </div>
-
-                <div className="field">
-                  <input
-                    id="c-email"
-                    type="email"
-                    className="field__input"
-                    placeholder=" "
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      clearError("email");
-                    }}
-                    aria-invalid={!!errors.email}
-                    aria-describedby={errors.email ? "c-email-err" : undefined}
-                    required
-                  />
-                  <label htmlFor="c-email" className="field__label">
-                    Email Address *
-                  </label>
-                  {errors.email && (
-                    <p id="c-email-err" className="field__error-row" role="alert">
-                      <AlertIcon />
-                      <span>{errors.email}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Row 2: Phone/WhatsApp & Company */}
-              <div className="ct-form__row">
-                <div className="field">
-                  <input
-                    id="c-phone"
-                    type="tel"
-                    className="field__input"
-                    placeholder=" "
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                  <label htmlFor="c-phone" className="field__label">
-                    Phone / WhatsApp (Optional)
-                  </label>
-                </div>
-
-                <div className="field">
-                  <input
-                    id="c-company"
-                    type="text"
-                    className="field__input"
-                    placeholder=" "
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                  />
-                  <label htmlFor="c-company" className="field__label">
-                    Company / Business Name (Optional)
-                  </label>
-                </div>
-              </div>
-
-              {tab === "project" ? (
-                <>
-                  {/* Service Dropdown */}
-                  <div className="field">
-                    <label
-                      htmlFor="c-service"
-                      style={{
-                        display: "block",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        color: "#4f5b55",
-                        marginBottom: 6,
-                      }}
-                    >
-                      What service are you interested in? *
-                    </label>
-                    <select
-                      id="c-service"
-                      className="field__input"
-                      value={serviceCategory}
-                      onChange={(e) => {
-                        setServiceCategory(e.target.value);
-                        clearError("service_category");
-                      }}
-                      required
-                      style={{ paddingTop: 12, paddingBottom: 12 }}
-                    >
-                      {INQUIRY_SERVICE_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+            {/* Right Primary Conversion Form Surface */}
+            <div className="cn-form-surface">
+              {receipt ? (
+                <div className="cn-success cn-step-in" role="status" aria-live="polite">
+                  <div className="cn-success__mark" aria-hidden="true">
+                    ✓
                   </div>
+                  <h3>Thank you. Your inquiry is on its way.</h3>
+                  <p className="cn-success__copy">
+                    We&apos;ve received your{" "}
+                    {receipt.kind === "consultation"
+                      ? "consultation request"
+                      : "project details"}
+                    . We&apos;ll review your inquiry and get back to you as soon
+                    as possible.
+                  </p>
 
-                  {/* Project Description */}
-                  <div className="field">
-                    <label
-                      htmlFor="c-desc"
-                      style={{
-                        display: "block",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        color: "#4f5b55",
-                        marginBottom: 6,
-                      }}
-                    >
-                      Project Description *
-                    </label>
-                    <textarea
-                      id="c-desc"
-                      className="field__input"
-                      rows={4}
-                      placeholder="Describe what you want to build, your business, the problem to solve, key features, and any reference ideas..."
-                      value={projectDescription}
-                      onChange={(e) => {
-                        setProjectDescription(e.target.value);
-                        clearError("project_description");
-                      }}
-                      aria-invalid={!!errors.project_description}
-                      aria-describedby={errors.project_description ? "c-desc-err" : undefined}
-                      required
-                      style={{ paddingTop: 12 }}
-                    />
-                    {errors.project_description && (
-                      <p id="c-desc-err" className="field__error-row" role="alert">
-                        <AlertIcon />
-                        <span>{errors.project_description}</span>
-                      </p>
+                  <div className="cn-receipt">
+                    <div>
+                      <strong>Reference Number:</strong>{" "}
+                      <code>{receipt.referenceNumber}</code>
+                    </div>
+                    <div>
+                      <strong>Contact:</strong> {fullName} ({email})
+                    </div>
+                    {receipt.kind === "project" ? (
+                      <div>
+                        <strong>Service:</strong> {serviceCategory}
+                      </div>
+                    ) : (
+                      <div>
+                        <strong>Requested Date:</strong> {preferredDate} ·{" "}
+                        {preferredTimeWindow} ({meetingMethod})
+                      </div>
                     )}
+                    <p className="cn-receipt__note">
+                      {receipt.storedInDatabase && receipt.emailDelivered
+                        ? "Saved securely and confirmation email dispatched to your inbox."
+                        : receipt.storedInDatabase
+                        ? "Saved securely. Automated email notifications are not yet connected on this environment — you can also share your reference on WhatsApp for an immediate reply."
+                        : "Note: External database and automated email integrations are not yet connected on this environment. Please click \"Continue on WhatsApp\" below to send your reference directly to our team right away."}
+                    </p>
                   </div>
 
-                  {/* Budget & Timeline */}
-                  <div className="ct-form__row">
-                    <div className="field">
-                      <label
-                        htmlFor="c-budget"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
-                      >
-                        Estimated Budget (Optional)
-                      </label>
-                      <select
-                        id="c-budget"
-                        className="field__input"
-                        value={budgetRange}
-                        onChange={(e) => setBudgetRange(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
-                      >
-                        {BUDGET_RANGE_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="field">
-                      <label
-                        htmlFor="c-timeline"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
-                      >
-                        Preferred Timeline
-                      </label>
-                      <select
-                        id="c-timeline"
-                        className="field__input"
-                        value={timeline}
-                        onChange={(e) => setTimeline(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
-                      >
-                        {TIMELINE_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Discovery Source & Reference Link */}
-                  <div className="ct-form__row">
-                    <div className="field">
-                      <label
-                        htmlFor="c-source"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
-                      >
-                        How did you hear about MAGALAS?
-                      </label>
-                      <select
-                        id="c-source"
-                        className="field__input"
-                        value={source}
-                        onChange={(e) => setSource(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
-                      >
-                        {DISCOVERY_SOURCE_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="field">
-                      <label
-                        htmlFor="c-ref"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
-                      >
-                        Reference Link / Brief URL (Optional)
-                      </label>
-                      <input
-                        id="c-ref"
-                        type="url"
-                        className="field__input"
-                        placeholder="https://..."
-                        value={referenceUrl}
-                        onChange={(e) => setReferenceUrl(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
-                      />
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* Consultation Request Fields */}
-                  <div className="field">
-                    <label
-                      htmlFor="c-topic"
-                      style={{
-                        display: "block",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        color: "#4f5b55",
-                        marginBottom: 6,
+                  <div className="cn-success__actions">
+                    <a
+                      href={whatsappReceiptHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cn-btn-lime"
+                    >
+                      <WhatsAppIcon size={16} />
+                      <span>Continue on WhatsApp</span>
+                      <ArrowUpRight size={14} />
+                    </a>
+                    <Link href="/" className="cn-btn-outline-dark">
+                      <span>Return to Website</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="cn-btn-outline-dark"
+                      onClick={() => {
+                        setReceipt(null);
+                        setStep(1);
+                        setProjectDescription("");
+                        setProblemStatement("");
+                        setBuildGoal("");
+                        setMeetingTopic("");
+                        setConsent(false);
                       }}
                     >
-                      Meeting Topic *
-                    </label>
-                    <input
-                      id="c-topic"
-                      type="text"
-                      className="field__input"
-                      placeholder="e.g., Company website redesign or custom POS system"
-                      value={meetingTopic}
-                      onChange={(e) => {
-                        setMeetingTopic(e.target.value);
-                        clearError("meeting_topic");
-                      }}
-                      aria-invalid={!!errors.meeting_topic}
-                      required
-                      style={{ paddingTop: 12, paddingBottom: 12 }}
-                    />
-                    {errors.meeting_topic && (
-                      <p className="field__error-row" role="alert">
-                        <AlertIcon />
-                        <span>{errors.meeting_topic}</span>
-                      </p>
-                    )}
+                      Submit Another Inquiry
+                    </button>
+                  </div>
+                </div>
+              ) : mode === "project" ? (
+                <form onSubmit={handleSubmit} noValidate>
+                  {/* Honeypot field */}
+                  <input
+                    type="text"
+                    name="company_website"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="cn-hp"
+                    aria-hidden="true"
+                  />
+
+                  {/* 4-Step Progress Indicator */}
+                  <div className="cn-progress" aria-label="Inquiry progress">
+                    <div className="cn-progress__steps">
+                      {STEP_LABELS.map((item) => {
+                        const isCurrent = item.step === step;
+                        const isDone = item.step < step;
+                        return (
+                          <button
+                            key={item.step}
+                            type="button"
+                            disabled={!isDone}
+                            className={`cn-step-pill${
+                              isCurrent ? " is-current" : ""
+                            }${isDone ? " is-done" : ""}`}
+                            onClick={() => {
+                              if (isDone) {
+                                setErrors({});
+                                setStep(item.step);
+                              }
+                            }}
+                          >
+                            <span>{item.num}</span>
+                            <span>— {item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <div className="ct-form__row">
-                    <div className="field">
-                      <label
-                        htmlFor="c-date"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
+                  {/* STEP 01 — ABOUT YOU */}
+                  {step === 1 && (
+                    <div key="step-1" className="cn-step-in">
+                      <div className="cn-step-head">
+                        <h3>About You</h3>
+                        <p>Who should we get back to?</p>
+                      </div>
+
+                      <div className="cn-fields">
+                        <div className="cn-field">
+                          <label htmlFor="cn-full-name">Full Name *</label>
+                          <input
+                            id="cn-full-name"
+                            type="text"
+                            autoComplete="name"
+                            className="cn-input"
+                            placeholder="Your full name"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            aria-invalid={Boolean(errors.full_name)}
+                          />
+                          {errors.full_name && (
+                            <span className="cn-err">{errors.full_name}</span>
+                          )}
+                        </div>
+
+                        <div className="cn-field">
+                          <label htmlFor="cn-email">Email Address *</label>
+                          <input
+                            id="cn-email"
+                            type="email"
+                            autoComplete="email"
+                            className="cn-input"
+                            placeholder="you@company.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            aria-invalid={Boolean(errors.email)}
+                          />
+                          {errors.email && (
+                            <span className="cn-err">{errors.email}</span>
+                          )}
+                        </div>
+
+                        <div className="cn-field">
+                          <label htmlFor="cn-phone">
+                            <span>Phone / WhatsApp</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <input
+                            id="cn-phone"
+                            type="tel"
+                            autoComplete="tel"
+                            className="cn-input"
+                            placeholder="+255 6XX XXX XXX"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="cn-field">
+                          <label htmlFor="cn-company">
+                            <span>Company / Business Name</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <input
+                            id="cn-company"
+                            type="text"
+                            autoComplete="organization"
+                            className="cn-input"
+                            placeholder="Business or organization"
+                            value={companyName}
+                            onChange={(e) => setCompanyName(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 02 — YOUR PROJECT */}
+                  {step === 2 && (
+                    <div key="step-2" className="cn-step-in">
+                      <div className="cn-step-head">
+                        <h3>Your Project</h3>
+                        <p>Which capability best matches what you need?</p>
+                      </div>
+
+                      <div
+                        className="cn-service-grid"
+                        role="radiogroup"
+                        aria-label="Service selection"
                       >
-                        Preferred Date *
-                      </label>
-                      <input
-                        id="c-date"
-                        type="date"
-                        className="field__input"
-                        value={preferredDate}
-                        onChange={(e) => {
-                          setPreferredDate(e.target.value);
-                          clearError("preferred_date");
-                        }}
-                        aria-invalid={!!errors.preferred_date}
-                        required
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
-                      />
-                      {errors.preferred_date && (
-                        <p className="field__error-row" role="alert">
-                          <AlertIcon />
-                          <span>{errors.preferred_date}</span>
+                        {INQUIRY_SERVICE_OPTIONS.map((opt) => {
+                          const selected = serviceCategory === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              className={`cn-service-opt${
+                                selected ? " is-selected" : ""
+                              }`}
+                              onClick={() => setServiceCategory(opt)}
+                            >
+                              <span>{opt}</span>
+                              <span
+                                className="cn-service-opt__dot"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {errors.service_category && (
+                        <p className="cn-err" style={{ marginTop: 10 }}>
+                          {errors.service_category}
                         </p>
                       )}
                     </div>
+                  )}
 
-                    <div className="field">
-                      <label
-                        htmlFor="c-timewin"
+                  {/* STEP 03 — PROJECT DETAILS */}
+                  {step === 3 && (
+                    <div key="step-3" className="cn-step-in">
+                      <div className="cn-step-head">
+                        <h3>Project Details</h3>
+                        <p>
+                          Give us context in your own words — rough ideas are
+                          completely welcome.
+                        </p>
+                      </div>
+
+                      <div className="cn-fields">
+                        <div className="cn-field cn-field--full">
+                          <label htmlFor="cn-proj-name">
+                            <span>Project Name</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <input
+                            id="cn-proj-name"
+                            type="text"
+                            className="cn-input"
+                            placeholder="Working title or business name"
+                            value={projectName}
+                            onChange={(e) => setProjectName(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="cn-field cn-field--full">
+                          <label htmlFor="cn-proj-desc">
+                            Project Description *
+                          </label>
+                          <textarea
+                            id="cn-proj-desc"
+                            className="cn-textarea"
+                            placeholder="Tell us about your business, what you want to create, and any important context..."
+                            value={projectDescription}
+                            onChange={(e) =>
+                              setProjectDescription(e.target.value)
+                            }
+                            aria-invalid={Boolean(errors.project_description)}
+                          />
+                          {errors.project_description && (
+                            <span className="cn-err">
+                              {errors.project_description}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="cn-field">
+                          <label htmlFor="cn-problem">
+                            <span>What problem are you trying to solve?</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <textarea
+                            id="cn-problem"
+                            className="cn-textarea cn-textarea--compact"
+                            placeholder="Manual processes, outdated site, low inquiries..."
+                            value={problemStatement}
+                            onChange={(e) =>
+                              setProblemStatement(e.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div className="cn-field">
+                          <label htmlFor="cn-goal">
+                            <span>What are you hoping to build?</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <textarea
+                            id="cn-goal"
+                            className="cn-textarea cn-textarea--compact"
+                            placeholder="Key outcomes or features you envision..."
+                            value={buildGoal}
+                            onChange={(e) => setBuildGoal(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="cn-field cn-field--full">
+                          <label htmlFor="cn-ref-url">
+                            <span>Reference Links</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <input
+                            id="cn-ref-url"
+                            type="url"
+                            className="cn-input"
+                            placeholder="https://example.com (inspiration, current website, or brief doc)"
+                            value={referenceUrl}
+                            onChange={(e) => setReferenceUrl(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 04 — EXPECTATIONS & FINAL SUBMISSION */}
+                  {step === 4 && (
+                    <div key="step-4" className="cn-step-in">
+                      <div className="cn-step-head">
+                        <h3>Expectations &amp; Submit</h3>
+                        <p>
+                          Optional budget and timeline ranges help us recommend
+                          the right scope.
+                        </p>
+                      </div>
+
+                      <div className="cn-fields">
+                        <div className="cn-field cn-field--full">
+                          <label>
+                            <span>Estimated Budget</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <div className="cn-choice-group">
+                            {BUDGET_RANGE_OPTIONS.map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                className={`cn-choice${
+                                  budgetRange === opt ? " is-selected" : ""
+                                }`}
+                                onClick={() => setBudgetRange(opt)}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="cn-field cn-field--full">
+                          <label>
+                            <span>Target Timeline</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <div className="cn-choice-group">
+                            {TIMELINE_OPTIONS.map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                className={`cn-choice${
+                                  timeline === opt ? " is-selected" : ""
+                                }`}
+                                onClick={() => setTimeline(opt)}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="cn-field cn-field--full">
+                          <label htmlFor="cn-source">
+                            <span>How did you hear about MAGALAS?</span>
+                            <span className="cn-opt">Optional</span>
+                          </label>
+                          <select
+                            id="cn-source"
+                            className="cn-select"
+                            value={source}
+                            onChange={(e) => setSource(e.target.value)}
+                          >
+                            <option value="">Select an option (optional)</option>
+                            {DISCOVERY_SOURCE_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="cn-field cn-field--full">
+                          <label className="cn-consent">
+                            <input
+                              type="checkbox"
+                              checked={consent}
+                              onChange={(e) => {
+                                setConsent(e.target.checked);
+                                if (e.target.checked && errors.consent) {
+                                  setErrors((prev) => {
+                                    const { consent: _c, ...rest } = prev;
+                                    return rest;
+                                  });
+                                }
+                              }}
+                            />
+                            <span>
+                              I agree that MAGALAS may use these details to
+                              respond to my inquiry in line with our{" "}
+                              <Link href="/privacy">Privacy Policy</Link>.
+                            </span>
+                          </label>
+                          {errors.consent && (
+                            <span className="cn-err">{errors.consent}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {submitError && (
+                    <div className="cn-banner-err" role="alert">
+                      {submitError}
+                    </div>
+                  )}
+
+                  <div className="cn-form-footer">
+                    {step > 1 ? (
+                      <button
+                        type="button"
+                        className="cn-btn-outline-dark"
+                        onClick={goPrevStep}
+                      >
+                        ← Previous Step
+                      </button>
+                    ) : (
+                      <span
                         style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
+                          fontSize: 12.5,
+                          color: "var(--slate-text, #56635c)",
                         }}
                       >
-                        Preferred Time Window
-                      </label>
-                      <input
-                        id="c-timewin"
-                        type="text"
-                        className="field__input"
-                        value={preferredTimeWindow}
-                        onChange={(e) => setPreferredTimeWindow(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
-                      />
-                    </div>
+                        Step 0{step} of 04
+                      </span>
+                    )}
+
+                    {step < 4 ? (
+                      <button
+                        type="button"
+                        className="cn-btn-ink"
+                        onClick={goNextStep}
+                      >
+                        <span>Continue</span>
+                        <Arrow size={14} />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="cn-btn-ink"
+                        disabled={submitting}
+                      >
+                        <span>
+                          {submitting
+                            ? "Sending Inquiry..."
+                            : "Submit Project Inquiry"}
+                        </span>
+                        <Arrow size={14} />
+                      </button>
+                    )}
+                  </div>
+                </form>
+              ) : (
+                /* HONEST CONSULTATION REQUEST FALLBACK FORM */
+                <form
+                  key="consultation-form"
+                  className="cn-step-in"
+                  onSubmit={handleSubmit}
+                  noValidate
+                >
+                  <input
+                    type="text"
+                    name="company_website"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="cn-hp"
+                    aria-hidden="true"
+                  />
+
+                  <div className="cn-step-head">
+                    <h3>Discovery Consultation Request</h3>
+                    <p>
+                      Suggest a day and channel — we&apos;ll confirm the exact
+                      time with you personally.
+                    </p>
                   </div>
 
-                  <div className="ct-form__row">
-                    <div className="field">
-                      <label
-                        htmlFor="c-tz"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
-                      >
-                        Time Zone
+                  <div className="cn-fields">
+                    <div className="cn-field">
+                      <label htmlFor="cn-c-name">Full Name *</label>
+                      <input
+                        id="cn-c-name"
+                        type="text"
+                        className="cn-input"
+                        placeholder="Your full name"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                      />
+                      {errors.full_name && (
+                        <span className="cn-err">{errors.full_name}</span>
+                      )}
+                    </div>
+
+                    <div className="cn-field">
+                      <label htmlFor="cn-c-email">Email Address *</label>
+                      <input
+                        id="cn-c-email"
+                        type="email"
+                        className="cn-input"
+                        placeholder="you@company.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                      {errors.email && (
+                        <span className="cn-err">{errors.email}</span>
+                      )}
+                    </div>
+
+                    <div className="cn-field">
+                      <label htmlFor="cn-c-phone">
+                        <span>Phone / WhatsApp</span>
+                        <span className="cn-opt">Optional</span>
                       </label>
                       <input
-                        id="c-tz"
-                        type="text"
-                        className="field__input"
-                        value={timezone}
-                        onChange={(e) => setTimezone(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
+                        id="cn-c-phone"
+                        type="tel"
+                        className="cn-input"
+                        placeholder="+255 6XX XXX XXX"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
                       />
                     </div>
 
-                    <div className="field">
-                      <label
-                        htmlFor="c-method"
-                        style={{
-                          display: "block",
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#4f5b55",
-                          marginBottom: 6,
-                        }}
-                      >
-                        Meeting Method
-                      </label>
+                    <div className="cn-field">
+                      <label htmlFor="cn-c-method">Preferred Channel</label>
                       <select
-                        id="c-method"
-                        className="field__input"
+                        id="cn-c-method"
+                        className="cn-select"
                         value={meetingMethod}
                         onChange={(e) => setMeetingMethod(e.target.value)}
-                        style={{ paddingTop: 12, paddingBottom: 12 }}
                       >
-                        {CONSULTATION_METHODS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
+                        {CONSULTATION_METHODS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
                           </option>
                         ))}
                       </select>
                     </div>
+
+                    <div className="cn-field">
+                      <label htmlFor="cn-c-date">Preferred Date *</label>
+                      <input
+                        id="cn-c-date"
+                        type="date"
+                        className="cn-input"
+                        value={preferredDate}
+                        onChange={(e) => setPreferredDate(e.target.value)}
+                      />
+                      {errors.preferred_date && (
+                        <span className="cn-err">{errors.preferred_date}</span>
+                      )}
+                    </div>
+
+                    <div className="cn-field">
+                      <label htmlFor="cn-c-window">Preferred Time Window</label>
+                      <select
+                        id="cn-c-window"
+                        className="cn-select"
+                        value={preferredTimeWindow}
+                        onChange={(e) => setPreferredTimeWindow(e.target.value)}
+                      >
+                        <option value="Morning (09:00 – 12:00 EAT)">
+                          Morning (09:00 – 12:00 EAT)
+                        </option>
+                        <option value="Afternoon (12:00 – 16:00 EAT)">
+                          Afternoon (12:00 – 16:00 EAT)
+                        </option>
+                        <option value="Late Afternoon (16:00 – 18:30 EAT)">
+                          Late Afternoon (16:00 – 18:30 EAT)
+                        </option>
+                        <option value="Flexible">Flexible</option>
+                      </select>
+                    </div>
+
+                    <div className="cn-field cn-field--full">
+                      <label htmlFor="cn-c-topic">
+                        What would you like to discuss? *
+                      </label>
+                      <textarea
+                        id="cn-c-topic"
+                        className="cn-textarea cn-textarea--compact"
+                        placeholder="Website redesign, business system, digital product idea, or IT advisory..."
+                        value={meetingTopic}
+                        onChange={(e) => setMeetingTopic(e.target.value)}
+                      />
+                      {errors.meeting_topic && (
+                        <span className="cn-err">{errors.meeting_topic}</span>
+                      )}
+                    </div>
+
+                    <div className="cn-field cn-field--full">
+                      <label className="cn-consent">
+                        <input
+                          type="checkbox"
+                          checked={consent}
+                          onChange={(e) => setConsent(e.target.checked)}
+                        />
+                        <span>
+                          I agree that MAGALAS may contact me to coordinate this
+                          discovery consultation under our{" "}
+                          <Link href="/privacy">Privacy Policy</Link>.
+                        </span>
+                      </label>
+                      {errors.consent && (
+                        <span className="cn-err">{errors.consent}</span>
+                      )}
+                    </div>
                   </div>
-                  <p style={{ fontSize: 12, color: "#4f5b55", lineHeight: 1.45 }}>
-                    This submits a consultation request. We will confirm your exact meeting
-                    slot directly by email or WhatsApp.
-                  </p>
-                </>
+
+                  {submitError && (
+                    <div className="cn-banner-err" role="alert">
+                      {submitError}
+                    </div>
+                  )}
+
+                  <div className="cn-form-footer">
+                    <span
+                      style={{
+                        fontSize: 12.5,
+                        color: "var(--slate-text, #56635c)",
+                      }}
+                    >
+                      Requests are confirmed manually — no automated double
+                      bookings.
+                    </span>
+                    <button
+                      type="submit"
+                      className="cn-btn-ink"
+                      disabled={submitting}
+                    >
+                      <span>
+                        {submitting
+                          ? "Sending Request..."
+                          : "Request Consultation"}
+                      </span>
+                      <Arrow size={14} />
+                    </button>
+                  </div>
+                </form>
               )}
-
-              {/* Privacy Consent Checkbox */}
-              <div>
-                <label
-                  htmlFor="c-consent"
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 10,
-                    fontSize: 12.5,
-                    lineHeight: 1.45,
-                    color: "#32413B",
-                    cursor: "pointer",
-                  }}
-                >
-                  <input
-                    id="c-consent"
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => {
-                      setConsent(e.target.checked);
-                      clearError("consent");
-                    }}
-                    style={{ marginTop: 3, width: 16, height: 16, accentColor: "#172923" }}
-                    required
-                  />
-                  <span>
-                    I consent to MAGALAS reviewing this submission and contacting me
-                    regarding my inquiry, in accordance with the{" "}
-                    <Link href="/privacy" style={{ textDecoration: "underline", fontWeight: 600 }}>
-                      Privacy Policy
-                    </Link>
-                    . *
-                  </span>
-                </label>
-                {errors.consent && (
-                  <p className="field__error-row" role="alert" style={{ marginTop: 6 }}>
-                    <AlertIcon />
-                    <span>{errors.consent}</span>
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                className="btn btn--primary btn--block"
-                disabled={status === "sending"}
-              >
-                {status === "sending" ? (
-                  <>
-                    <span className="spinner" aria-hidden="true" /> Sending...
-                  </>
-                ) : tab === "project" ? (
-                  <>
-                    Submit Project Inquiry <Arrow />
-                  </>
-                ) : (
-                  <>
-                    Book a Consultation <Arrow />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

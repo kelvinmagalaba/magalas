@@ -91,6 +91,9 @@ export async function POST(request: NextRequest) {
     (Array.isArray(payload.services)
       ? payload.services.filter((s): s is string => typeof s === "string").join(", ")
       : "");
+  const projectName = str(payload.project_name, 160);
+  const problemStatement = str(payload.problem_statement, 2000);
+  const buildGoal = str(payload.build_goal, 2000);
   const projectDescription = str(
     payload.project_description ?? payload.message,
     4000
@@ -200,6 +203,15 @@ export async function POST(request: NextRequest) {
     expiresAt: now + DEDUP_WINDOW_MS,
   });
 
+  const compiledProjectNotes = [
+    projectName ? `Project Name: ${projectName}` : null,
+    projectDescription,
+    problemStatement ? `Problem to Solve: ${problemStatement}` : null,
+    buildGoal ? `Goal / What to Build: ${buildGoal}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
   const record = {
     reference_number: referenceNumber,
     kind,
@@ -212,7 +224,7 @@ export async function POST(request: NextRequest) {
     project_description:
       kind === "consultation"
         ? `Topic: ${meetingTopic} | Preferred Date: ${preferredDate}${preferredTimeWindow ? ` (${preferredTimeWindow})` : ""} | Timezone: ${timezone || "Not specified"} | Method: ${meetingMethod || "Google Meet"}`
-        : projectDescription,
+        : compiledProjectNotes,
     budget_range: budgetRange,
     timeline,
     source,
