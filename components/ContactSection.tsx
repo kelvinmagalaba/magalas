@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { copyText } from "@/lib/copy";
 import gsap from "gsap";
 import {
   BUDGET_RANGE_OPTIONS,
@@ -48,7 +49,7 @@ export default function ContactSection() {
 
   // Step 02 — Your Project
   const [serviceCategory, setServiceCategory] = useState<string>(
-    INQUIRY_SERVICE_OPTIONS[0]
+    INQUIRY_SERVICE_OPTIONS[0],
   );
 
   // Step 03 — Project Details
@@ -60,7 +61,7 @@ export default function ContactSection() {
 
   // Step 04 — Expectations & Final Submission
   const [budgetRange, setBudgetRange] = useState<string>(
-    BUDGET_RANGE_OPTIONS[0]
+    BUDGET_RANGE_OPTIONS[0],
   );
   const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[4]);
   const [source, setSource] = useState<string>("");
@@ -70,10 +71,10 @@ export default function ContactSection() {
   const [meetingTopic, setMeetingTopic] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredTimeWindow, setPreferredTimeWindow] = useState(
-    "Morning (09:00 – 12:00 EAT)"
+    "Morning (09:00 – 12:00 EAT)",
   );
   const [meetingMethod, setMeetingMethod] = useState<string>(
-    CONSULTATION_METHODS[0]
+    CONSULTATION_METHODS[0],
   );
 
   // Anti-spam honeypot
@@ -95,8 +96,17 @@ export default function ContactSection() {
     else if (type === "project") setMode("project");
 
     if (svc) {
+      const previousNames: Record<string, number> = {
+        "website design & development": 0,
+        "software & business systems": 1,
+        "digital products & platforms": 1,
+        "it & technology solutions": 4,
+        "automation & digital transformation": 5,
+      };
+      const requested =
+        INQUIRY_SERVICE_OPTIONS[previousNames[svc.toLowerCase()]] ?? svc;
       const matched = INQUIRY_SERVICE_OPTIONS.find(
-        (opt) => opt.toLowerCase() === svc.toLowerCase()
+        (opt) => opt.toLowerCase() === requested.toLowerCase(),
       );
       if (matched) setServiceCategory(matched);
     }
@@ -149,20 +159,9 @@ export default function ContactSection() {
   };
 
   const copyStudioEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(SITE_CONFIG.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2400);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = SITE_CONFIG.email;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2400);
-    }
+    if (!(await copyText(SITE_CONFIG.email))) return;
+    setCopiedEmail(true);
+    window.setTimeout(() => setCopiedEmail(false), 2400);
   };
 
   const validateStep = (targetStep: InquiryStep): boolean => {
@@ -308,7 +307,7 @@ export default function ContactSection() {
         }
         setSubmitError(
           data.error ??
-            "We couldn't submit your request right now. Please try again or reach us on WhatsApp."
+            "We couldn't submit your request right now. Please try again or reach us on WhatsApp.",
         );
         return;
       }
@@ -322,7 +321,7 @@ export default function ContactSection() {
       });
     } catch {
       setSubmitError(
-        "Network issue while sending your inquiry. You can retry or message us directly on WhatsApp."
+        "Network issue while sending your inquiry. You can retry or message us directly on WhatsApp.",
       );
     } finally {
       setSubmitting(false);
@@ -330,7 +329,40 @@ export default function ContactSection() {
   };
 
   const whatsappDirectHref = buildWhatsAppUrl(
-    "Hello MAGALAS, I visited your website and would like to discuss a project."
+    "Hello MAGALAS, I visited your website and would like to discuss a project.",
+  );
+
+  const draftHref = buildWhatsAppUrl(
+    [
+      "Hello MAGALAS, I’m " + fullName.trim() + ".",
+      mode === "project"
+        ? [
+            serviceCategory,
+            projectName,
+            projectDescription,
+            problemStatement,
+            buildGoal,
+            referenceUrl,
+            budgetRange,
+            timeline,
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : [
+            "Consultation",
+            meetingTopic,
+            preferredDate,
+            preferredTimeWindow,
+            meetingMethod,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+      companyName,
+      email,
+      phone,
+    ]
+      .filter(Boolean)
+      .join("\n"),
   );
 
   const whatsappReceiptHref = receipt
@@ -341,7 +373,7 @@ export default function ContactSection() {
             : "project inquiry"
         } (Ref: ${receipt.referenceNumber}) for ${
           mode === "project" ? serviceCategory : meetingTopic
-        }.`
+        }.`,
       )
     : whatsappDirectHref;
 
@@ -350,55 +382,35 @@ export default function ContactSection() {
       {/* ═══════════════════════════════════════════════════════════
           SECTION 01 — CONTACT HERO (Forest Ink)
           ═══════════════════════════════════════════════════════════ */}
-      <section className="cn-hero cn-dark section--dark" aria-label="Contact MAGALAS">
-        <div className="cn-wrap">
-          <div className="cn-hero__topbar cn-hero__fade">
-            <span className="cn-kicker">
-              <i aria-hidden="true" />
-              LET&apos;S CONNECT
-            </span>
-            <span className="cn-hero__loc">{SITE_CONFIG.location}</span>
-          </div>
-
-          <div className="cn-hero__grid">
-            <h1 className="cn-hero__title">
-              <span className="cn-hero__line">
-                <span className="cn-hero__line-inner">Have an idea?</span>
-              </span>
-              <span className="cn-hero__line">
-                <span className="cn-hero__line-inner">
-                  Let&apos;s <em className="cn-hero__serif">make it happen.</em>
-                </span>
-              </span>
+      <section className="mx-black mx-talk" aria-label="Contact MAGALAS">
+        <div className="mx-wrap">
+          <div>
+            <small className="mx-label cn-hero__fade">
+              Contact MAGALAS　/　Tanzania
+            </small>
+            <h1 className="cn-hero__line-inner">
+              {mode === "consultation"
+                ? "Plan a call."
+                : "Let’s talk about your project."}
             </h1>
-
-            <div className="cn-hero__aside cn-hero__fade">
-              <p className="cn-hero__lead">
-                Whether you have a clear project brief or just an idea,
-                we&apos;d love to hear about it. Tell us what you&apos;re
-                thinking, and let&apos;s explore how we can bring it to life.
-              </p>
-
-              <div className="cn-hero__quick">
-                <button
-                  type="button"
-                  className="cn-btn-lime"
-                  onClick={() => scrollToDesk("project")}
-                >
-                  <span>Start Project Inquiry</span>
-                  <Arrow size={15} />
-                </button>
-                <a
-                  href={whatsappDirectHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cn-btn-outline-light"
-                >
-                  <WhatsAppIcon size={16} />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
-            </div>
+          </div>
+          <div className="cn-hero__fade">
+            <p>
+              Tell us what your customers or your team need to do. A short
+              description is enough to start.
+            </p>
+            <button className="mx-btn" onClick={() => scrollToDesk(mode)}>
+              {mode === "consultation" ? "Request a call" : "Start an enquiry"}
+              <Arrow size={19} />
+            </button>
+            <a
+              className="mx-line"
+              href={whatsappDirectHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Chat on WhatsApp <WhatsAppIcon size={20} />
+            </a>
           </div>
         </div>
       </section>
@@ -470,46 +482,48 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              {/* Option 03 — Email */}
-              <div className="cn-channel-row">
-                <span className="cn-channel-row__num">03</span>
-                <div>
-                  <h3>Prefer email?</h3>
-                  <p>
-                    For detailed inquiries, proposals, collaborations, and
-                    business communication.
-                  </p>
-                  <div className="cn-email-line">
+              {!SITE_CONFIG.isEmailPlaceholder && (
+                <div className="cn-channel-row">
+                  <span className="cn-channel-row__num">03</span>
+                  <div>
+                    <h3>Prefer email?</h3>
+                    <p>
+                      For detailed inquiries, proposals, collaborations, and
+                      business communication.
+                    </p>
+                    <div className="cn-email-line">
+                      <a
+                        href={`mailto:${SITE_CONFIG.email}`}
+                        className="cn-email-link"
+                      >
+                        {SITE_CONFIG.email}
+                      </a>
+                      <button
+                        type="button"
+                        className={`cn-copy-pill${copiedEmail ? " is-copied" : ""}`}
+                        onClick={copyStudioEmail}
+                        aria-live="polite"
+                      >
+                        {copiedEmail ? "Copied ✓" : "Copy Email"}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="cn-channel-row__action">
                     <a
                       href={`mailto:${SITE_CONFIG.email}`}
-                      className="cn-email-link"
+                      className="cn-btn-outline-dark"
                     >
-                      {SITE_CONFIG.email}
+                      <span>Open Email</span>
+                      <ArrowUpRight size={14} />
                     </a>
-                    <button
-                      type="button"
-                      className={`cn-copy-pill${copiedEmail ? " is-copied" : ""}`}
-                      onClick={copyStudioEmail}
-                      aria-live="polite"
-                    >
-                      {copiedEmail ? "Copied ✓" : "Copy Email"}
-                    </button>
                   </div>
                 </div>
-                <div className="cn-channel-row__action">
-                  <a
-                    href={`mailto:${SITE_CONFIG.email}`}
-                    className="cn-btn-outline-dark"
-                  >
-                    <span>Open Email</span>
-                    <ArrowUpRight size={14} />
-                  </a>
-                </div>
-              </div>
-
+              )}
               {/* Option 04 — Book a Consultation */}
               <div className="cn-channel-row">
-                <span className="cn-channel-row__num">04</span>
+                <span className="cn-channel-row__num">
+                  {SITE_CONFIG.isEmailPlaceholder ? "03" : "04"}
+                </span>
                 <div>
                   <h3>Let&apos;s meet and discuss.</h3>
                   <p>
@@ -566,7 +580,7 @@ export default function ContactSection() {
               <h2>
                 {mode === "project" ? (
                   <>
-                    A clear brief in <em>four calm steps.</em>
+                    Your project in <em>four steps.</em>
                   </>
                 ) : (
                   <>
@@ -577,8 +591,8 @@ export default function ContactSection() {
 
               <p>
                 {mode === "project"
-                  ? "Skip optional fields whenever you need to. We read every inquiry personally and follow up with clear next steps — never automated spam."
-                  : "Share your preferred day and topic. Because live calendar slots aren't linked here yet, our team will reply directly to confirm a time that works for both of us."}
+                  ? "Share your contact details, choose a service and describe what you need. You can skip optional fields."
+                  : "Share your preferred day and topic. We’ll reply to confirm a time that works for both of us."}
               </p>
 
               <div
@@ -653,7 +667,11 @@ export default function ContactSection() {
             {/* Right Primary Conversion Form Surface */}
             <div className="cn-form-surface">
               {receipt ? (
-                <div className="cn-success cn-step-in" role="status" aria-live="polite">
+                <div
+                  className="cn-success cn-step-in"
+                  role="status"
+                  aria-live="polite"
+                >
                   <div className="cn-success__mark" aria-hidden="true">
                     ✓
                   </div>
@@ -686,11 +704,9 @@ export default function ContactSection() {
                       </div>
                     )}
                     <p className="cn-receipt__note">
-                      {receipt.storedInDatabase && receipt.emailDelivered
-                        ? "Saved securely and confirmation email dispatched to your inbox."
-                        : receipt.storedInDatabase
-                        ? "Saved securely. Automated email notifications are not yet connected on this environment — you can also share your reference on WhatsApp for an immediate reply."
-                        : "Note: External database and automated email integrations are not yet connected on this environment. Please click \"Continue on WhatsApp\" below to send your reference directly to our team right away."}
+                      {receipt.emailDelivered
+                        ? "We sent a confirmation to your email."
+                        : "Keep this reference for your next conversation with us."}
                     </p>
                   </div>
 
@@ -1050,7 +1066,9 @@ export default function ContactSection() {
                             value={source}
                             onChange={(e) => setSource(e.target.value)}
                           >
-                            <option value="">Select an option (optional)</option>
+                            <option value="">
+                              Select an option (optional)
+                            </option>
                             {DISCOVERY_SOURCE_OPTIONS.map((opt) => (
                               <option key={opt} value={opt}>
                                 {opt}
@@ -1091,6 +1109,16 @@ export default function ContactSection() {
                   {submitError && (
                     <div className="cn-banner-err" role="alert">
                       {submitError}
+                      <div style={{ marginTop: 12 }}>
+                        <a
+                          className="mx-line"
+                          href={draftHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Review on WhatsApp <ArrowUpRight size={18} />
+                        </a>
+                      </div>
                     </div>
                   )}
 
@@ -1301,6 +1329,16 @@ export default function ContactSection() {
                   {submitError && (
                     <div className="cn-banner-err" role="alert">
                       {submitError}
+                      <div style={{ marginTop: 12 }}>
+                        <a
+                          className="mx-line"
+                          href={draftHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Review on WhatsApp <ArrowUpRight size={18} />
+                        </a>
+                      </div>
                     </div>
                   )}
 

@@ -1,4 +1,5 @@
 "use client";
+import { copyText } from "@/lib/copy";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -10,35 +11,20 @@ import LiveWebsiteCard, { CARD_META } from "./LiveWebsiteCard";
 
 export default function WebsitesCatalogPage() {
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    WEBSITE_PROMPTS[0].slug
+    WEBSITE_PROMPTS[0].slug,
   );
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [showPrompt, setShowPrompt] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [likes, setLikes] = useState<Record<string, number>>({
-    "hina-wardrobe": 122,
-    "noa-sea-ring": 114,
-    "vault-password-hero": 102,
-    "targo-hero": 96,
-    "solene-product-modal": 91,
-    "reelmark-hero": 84,
-    "ostra-for-noor": 79,
-    "folio-room": 72,
-    "hiven-raw-honey": 64,
-    "nowhere-circle-lookbook": 58,
-    "maison-verrel-rail": 51,
-    "blendy-smoothie-hero": 47,
-    "magalas-build-innovate-grow": 42,
-  });
   const [liked, setLiked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("magalas_prompt_likes");
-      if (saved) setLikes((p) => ({ ...p, ...JSON.parse(saved) }));
+      const saved = localStorage.getItem("magalas_saved_concepts");
+      if (saved) setLiked(JSON.parse(saved));
     } catch {
-      // ignore storage restrictions
+      // The gallery still works when local storage is unavailable.
     }
   }, []);
 
@@ -47,31 +33,17 @@ export default function WebsitesCatalogPage() {
     WEBSITE_PROMPTS[0];
 
   const handleToggleLike = (slug: string) => {
-    const currentlyLiked = !!liked[slug];
-    const nextLikes = {
-      ...likes,
-      [slug]: (likes[slug] ?? 42) + (currentlyLiked ? -1 : 1),
-    };
-    setLikes(nextLikes);
-    setLiked((p) => ({ ...p, [slug]: !currentlyLiked }));
+    const next = { ...liked, [slug]: !liked[slug] };
+    setLiked(next);
     try {
-      localStorage.setItem("magalas_prompt_likes", JSON.stringify(nextLikes));
+      localStorage.setItem("magalas_saved_concepts", JSON.stringify(next));
     } catch {
-      // ignore
+      // The selection remains available while this page is open.
     }
   };
 
   const handleCopyPrompt = async (entry: WebsitePromptEntry) => {
-    try {
-      await navigator.clipboard.writeText(entry.prompt);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = entry.prompt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
+    if (!(await copyText(entry.prompt))) return;
     const shortName = CARD_META[entry.slug]?.shortTitle ?? entry.title;
     setCopiedSlug(entry.slug);
     setToastMsg(`Copied prompt for "${shortName}" ✓`);
@@ -80,12 +52,11 @@ export default function WebsitesCatalogPage() {
     }, 2400);
     window.setTimeout(() => {
       setToastMsg((prev) =>
-        prev === `Copied prompt for "${shortName}" ✓` ? null : prev
+        prev === `Copied prompt for "${shortName}" ✓` ? null : prev,
       );
     }, 2800);
   };
 
-  const count = likes[featured.slug] ?? 42;
   const isLiked = !!liked[featured.slug];
 
   return (
@@ -149,10 +120,11 @@ export default function WebsitesCatalogPage() {
               <button
                 type="button"
                 className={`mshow__likes${isLiked ? " is-liked" : ""}`}
+                aria-pressed={isLiked}
                 onClick={() => handleToggleLike(featured.slug)}
               >
                 <span>{isLiked ? "♥" : "♡"}</span>
-                <span>{count} likes</span>
+                <span>{isLiked ? "Saved on this device" : "Save concept"}</span>
               </button>
 
               <div className="mshow__pillgroup">

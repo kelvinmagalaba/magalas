@@ -21,7 +21,7 @@ type BriefState = {
 };
 
 const INITIAL: BriefState = {
-  services: ["Website Design & Development"],
+  services: ["Website Development & Digital Experiences"],
   businessName: "",
   industry: "Retail & E-commerce",
   website: "",
@@ -112,9 +112,9 @@ export default function StartBriefForm() {
               />
             </svg>
           </div>
-          <h2 className="h2">Brief received, {data.name}.</h2>
+          <h2 className="h2">Your brief is ready, {data.name}.</h2>
           <p className="lead muted">
-            Thank you for sharing your project details. We&apos;ll review your brief and reply within 24 hours — or click below to send this summary directly to our WhatsApp now.
+            Review the message in WhatsApp, then press Send to share your brief with MAGALAS.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
             <a href={summaryWa} target="_blank" rel="noopener" className="btn btn--primary">
@@ -333,7 +333,7 @@ export default function StartBriefForm() {
         )}
 
         <button type="button" className="btn btn--primary" onClick={next}>
-          {step === 4 ? "Submit Project Brief" : "Continue"} <Arrow />
+          {step === 4 ? "Prepare WhatsApp Brief" : "Continue"} <Arrow />
         </button>
       </div>
     </div>

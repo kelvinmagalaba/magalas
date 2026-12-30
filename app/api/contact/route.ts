@@ -10,7 +10,10 @@ const MAX_REQUESTS = 8;
 const DEDUP_WINDOW_MS = 30 * 1000;
 
 const rateStore = new Map<string, RateBucket>();
-const recentSubmissions = new Map<string, { referenceNumber: string; expiresAt: number }>();
+const recentSubmissions = new Map<
+  string,
+  { referenceNumber: string; expiresAt: number }
+>();
 
 function getClientIp(request: NextRequest): string {
   const fwd = request.headers.get("x-forwarded-for");
@@ -51,7 +54,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return Response.json(
       { ok: false, error: "Invalid JSON payload." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -72,9 +75,10 @@ export async function POST(request: NextRequest) {
     return Response.json(
       {
         ok: false,
-        error: "Too many submissions in a short time. Please wait a few minutes or message us on WhatsApp.",
+        error:
+          "Too many submissions in a short time. Please wait a few minutes or message us on WhatsApp.",
       },
-      { status: 429 }
+      { status: 429 },
     );
   }
 
@@ -89,20 +93,23 @@ export async function POST(request: NextRequest) {
   const serviceCategory =
     str(payload.service_category, 120) ||
     (Array.isArray(payload.services)
-      ? payload.services.filter((s): s is string => typeof s === "string").join(", ")
+      ? payload.services
+          .filter((s): s is string => typeof s === "string")
+          .join(", ")
       : "");
   const projectName = str(payload.project_name, 160);
   const problemStatement = str(payload.problem_statement, 2000);
   const buildGoal = str(payload.build_goal, 2000);
   const projectDescription = str(
     payload.project_description ?? payload.message,
-    4000
+    4000,
   );
   const budgetRange = str(payload.budget_range ?? payload.budget, 100);
   const timeline = str(payload.timeline, 100);
   const source = str(payload.source, 100);
   const referenceUrl = str(payload.reference_url, 500);
-  const consent = payload.consent === undefined ? true : Boolean(payload.consent);
+  const consent =
+    payload.consent === undefined ? true : Boolean(payload.consent);
 
   // Consultation-specific fields
   const meetingTopic = str(payload.meeting_topic, 240);
@@ -114,14 +121,18 @@ export async function POST(request: NextRequest) {
   if (!fullName) {
     return Response.json(
       { ok: false, field: "full_name", error: "Please enter your full name." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return Response.json(
-      { ok: false, field: "email", error: "Please enter a valid email address." },
-      { status: 400 }
+      {
+        ok: false,
+        field: "email",
+        error: "Please enter a valid email address.",
+      },
+      { status: 400 },
     );
   }
 
@@ -133,7 +144,7 @@ export async function POST(request: NextRequest) {
           field: "service_category",
           error: "Please select the service you are interested in.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
     if (!projectDescription || projectDescription.length < 10) {
@@ -141,9 +152,10 @@ export async function POST(request: NextRequest) {
         {
           ok: false,
           field: "project_description",
-          error: "Please briefly describe your project or idea (at least 10 characters).",
+          error:
+            "Please briefly describe your project or idea (at least 10 characters).",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
   } else {
@@ -154,7 +166,7 @@ export async function POST(request: NextRequest) {
           field: "meeting_topic",
           error: "Please share a brief topic for the discovery consultation.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
     if (!preferredDate) {
@@ -164,7 +176,7 @@ export async function POST(request: NextRequest) {
           field: "preferred_date",
           error: "Please select a preferred date.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
   }
@@ -174,9 +186,10 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         field: "consent",
-        error: "Please confirm privacy consent so we can respond to your request.",
+        error:
+          "Please confirm privacy consent so we can respond to your request.",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -198,11 +211,6 @@ export async function POST(request: NextRequest) {
 
   const nowIso = new Date().toISOString();
   const referenceNumber = generateReference(kind);
-  recentSubmissions.set(dedupKey, {
-    referenceNumber,
-    expiresAt: now + DEDUP_WINDOW_MS,
-  });
-
   const compiledProjectNotes = [
     projectName ? `Project Name: ${projectName}` : null,
     projectDescription,
@@ -220,7 +228,9 @@ export async function POST(request: NextRequest) {
     phone,
     company_name: companyName,
     service_category:
-      kind === "consultation" ? `Consultation: ${meetingMethod || "Discovery"}` : serviceCategory,
+      kind === "consultation"
+        ? `Consultation: ${meetingMethod || "Discovery"}`
+        : serviceCategory,
     project_description:
       kind === "consultation"
         ? `Topic: ${meetingTopic} | Preferred Date: ${preferredDate}${preferredTimeWindow ? ` (${preferredTimeWindow})` : ""} | Timezone: ${timezone || "Not specified"} | Method: ${meetingMethod || "Google Meet"}`
@@ -237,22 +247,26 @@ export async function POST(request: NextRequest) {
 
   let storedInDatabase = false;
   let emailDelivered = false;
+  let studioAccepted = false;
 
   // 1. Optional Supabase persistence (server-side service role only, never exposed to client)
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (supabaseUrl && supabaseKey) {
     try {
-      const dbRes = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/project_inquiries`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
-          Prefer: "return=minimal",
+      const dbRes = await fetch(
+        `${supabaseUrl.replace(/\/$/, "")}/rest/v1/project_inquiries`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify(record),
         },
-        body: JSON.stringify(record),
-      });
+      );
       if (dbRes.ok) storedInDatabase = true;
     } catch {
       storedInDatabase = false;
@@ -262,7 +276,8 @@ export async function POST(request: NextRequest) {
   // 2. Optional Resend transactional email notifications (only report success if provider confirms)
   const resendKey = process.env.RESEND_API_KEY;
   const notifyTo = process.env.CONTACT_TO_EMAIL;
-  const fromEmail = process.env.CONTACT_FROM_EMAIL || "MAGALAS <onboarding@resend.dev>";
+  const fromEmail =
+    process.env.CONTACT_FROM_EMAIL || "MAGALAS <onboarding@resend.dev>";
 
   if (resendKey && notifyTo) {
     try {
@@ -304,34 +319,37 @@ export async function POST(request: NextRequest) {
         }),
       });
 
-      const clientRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${resendKey}`,
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [email],
-          subject:
-            kind === "consultation"
-              ? "We Received Your Consultation Request — MAGALAS"
-              : "We Received Your Project Inquiry — MAGALAS",
-          text: [
-            "Thank you for reaching out to MAGALAS.",
-            "",
-            kind === "consultation"
-              ? "We have received your discovery consultation request and will follow up to confirm your meeting time."
-              : "We have received your project inquiry and will review the information you shared. Our team will contact you to discuss the next steps.",
-            "",
-            `Your reference is: ${referenceNumber}`,
-            "",
-            "Technology Designed Around Your Business.",
-          ].join("\n"),
-        }),
-      });
+      studioAccepted = studioRes.ok;
+      const clientRes =
+        studioAccepted &&
+        (await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${resendKey}`,
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [email],
+            subject:
+              kind === "consultation"
+                ? "We Received Your Consultation Request — MAGALAS"
+                : "We Received Your Project Inquiry — MAGALAS",
+            text: [
+              "Thank you for reaching out to MAGALAS.",
+              "",
+              kind === "consultation"
+                ? "We have received your discovery consultation request and will follow up to confirm your meeting time."
+                : "We have received your project inquiry and will review the information you shared. Our team will contact you to discuss the next steps.",
+              "",
+              `Your reference is: ${referenceNumber}`,
+              "",
+              "Technology Designed Around Your Business.",
+            ].join("\n"),
+          }),
+        }));
 
-      emailDelivered = studioRes.ok && clientRes.ok;
+      emailDelivered = Boolean(clientRes && clientRes.ok);
     } catch {
       emailDelivered = false;
     }
@@ -352,6 +370,21 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Never issue a receipt or cache an unsuccessful attempt.
+  if (!storedInDatabase && !studioAccepted) {
+    return Response.json(
+      {
+        ok: false,
+        error:
+          "We couldn’t confirm delivery. Your details are still here. You can review them in WhatsApp and send them there.",
+      },
+      { status: 503 },
+    );
+  }
+  recentSubmissions.set(dedupKey, {
+    referenceNumber,
+    expiresAt: now + DEDUP_WINDOW_MS,
+  });
   return Response.json({
     ok: true,
     id: referenceNumber,

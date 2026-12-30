@@ -107,7 +107,7 @@ export default function WorkShowcasePage() {
   }, []);
 
   const featuredProjects = FEATURED_SLUGS.map((slug) =>
-    PROJECTS.find((p) => p.slug === slug)
+    PROJECTS.find((p) => p.slug === slug),
   ).filter((p): p is Project => Boolean(p));
 
   const activeFeatured =
@@ -115,11 +115,11 @@ export default function WorkShowcasePage() {
     featuredProjects[0] ??
     PROJECTS[0];
   const activeFeaturedIdx = featuredProjects.findIndex(
-    (p) => p.slug === activeFeatured.slug
+    (p) => p.slug === activeFeatured.slug,
   );
 
   const filteredProjects = PROJECTS.filter(
-    (p) => filter === "All" || p.category === filter
+    (p) => filter === "All" || p.category === filter,
   );
 
   const spotlightWebBuilds = WEBSITE_PROMPTS.slice(0, 4);
@@ -139,57 +139,31 @@ export default function WorkShowcasePage() {
       {/* ═══════════════════════════════════════════════════════════
           SECTION 01 — WORK HERO
           ═══════════════════════════════════════════════════════════ */}
-      <section className="wk-hero" aria-label="MAGALAS Selected Work">
-        <div className="wk-wrap">
-          <div className="wk-hero__topbar wk-hero__fade">
-            <span className="wk-kicker">
-              <i aria-hidden="true" />
-              SELECTED WORK / PROJECTS &amp; EXPERIMENTS
-            </span>
-            <span className="wk-hero__count">
-              0{PROJECTS.length} CASE STUDIES · {WEBSITE_SHOWCASE.length} LIVE WEB BUILDS
-            </span>
-          </div>
-
-          <h1 className="wk-hero__title">
-            <span className="wk-hero__line">
-              <span className="wk-hero__line-inner">Ideas made real.</span>
-            </span>
-            <span className="wk-hero__line">
-              <span className="wk-hero__line-inner">
-                Digital experiences{" "}
-                <em className="wk-hero__serif">built to matter.</em>
-              </span>
-            </span>
-          </h1>
-
-          <div className="wk-hero__foot wk-hero__fade">
-            <p className="wk-hero__lead">
-              A selection of digital experiences, products, systems, and
-              creative work shaped through design, technology, and thoughtful
-              execution.
-            </p>
-
-            <div className="wk-hero__disciplines" aria-label="Portfolio categories">
-              <span>Digital Products</span>
-              <span>/</span>
-              <span>Software &amp; Systems</span>
-              <span>/</span>
-              <span>Websites</span>
-              <span>/</span>
-              <span>Creative Design</span>
-            </div>
-
-            <button
-              type="button"
-              className="wk-hero__scroll"
-              onClick={scrollToCollection}
-            >
-              <span className="wk-hero__scroll-bar" aria-hidden="true" />
-              <span>Browse Archive</span>
-            </button>
-          </div>
+      <section className="mx-workintro mx-wrap" aria-label="Portfolio">
+        <div>
+          <p className="mx-label wk-hero__fade">Our work</p>
+          <h1 className="wk-hero__line-inner">See what we build.</h1>
+          <p className="wk-hero__fade">
+            Explore the products, websites and brand concepts we design for
+            everyday business tasks.
+          </p>
+          <button
+            type="button"
+            className="mx-line"
+            onClick={scrollToCollection}
+          >
+            Browse projects <Arrow size={19} />
+          </button>
         </div>
+        <Link className="mx-highlight wk-hero__fade" href="/work/joyvite">
+          <img
+            src="/images/projects/proj-joyvite.jpg"
+            alt="Invitations on two phones"
+          />
+          <span>
+            JoyVite　/　Digital invitations <ArrowUpRight size={24} />
+          </span>
+        </Link>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
@@ -243,7 +217,8 @@ export default function WorkShowcasePage() {
                 src={
                   activeFeatured.slug === "website-template-platform"
                     ? "/images/websites/web-hotel.jpg"
-                    : activeFeatured.image ?? "/images/projects/proj-joyvite.jpg"
+                    : (activeFeatured.image ??
+                      "/images/projects/proj-joyvite.jpg")
                 }
                 alt={activeFeatured.title}
               />
@@ -254,9 +229,7 @@ export default function WorkShowcasePage() {
             </Link>
 
             <div>
-              <span className="wk-featured__num">
-                0{activeFeaturedIdx + 1}
-              </span>
+              <span className="wk-featured__num">0{activeFeaturedIdx + 1}</span>
               <span className="wk-featured__cat">
                 {activeFeatured.category} · {activeFeatured.year}
               </span>
@@ -274,11 +247,15 @@ export default function WorkShowcasePage() {
                 </div>
                 <div>
                   <span>Scope</span>
-                  <strong>{activeFeatured.services.slice(0, 2).join(" · ")}</strong>
+                  <strong>
+                    {activeFeatured.services.slice(0, 2).join(" · ")}
+                  </strong>
                 </div>
                 <div>
                   <span>Stack</span>
-                  <strong>{activeFeatured.technologies.slice(0, 2).join(" · ")}</strong>
+                  <strong>
+                    {activeFeatured.technologies.slice(0, 2).join(" · ")}
+                  </strong>
                 </div>
               </div>
 
@@ -350,17 +327,14 @@ export default function WorkShowcasePage() {
             </div>
           </div>
 
-          <div
-            key={filter}
-            className="wk-editorial-grid wk-panel-in"
-          >
+          <div key={filter} className="wk-editorial-grid wk-panel-in">
             {filteredProjects.map((project, idx) => {
               const variant = layoutVariant(idx, filteredProjects.length);
               const isSplit = variant === "wk-item--split";
               const imgSrc =
                 project.slug === "website-template-platform"
                   ? "/images/websites/web-hotel.jpg"
-                  : project.image ?? "/images/projects/proj-joyvite.jpg";
+                  : (project.image ?? "/images/projects/proj-joyvite.jpg");
 
               const mediaEl = (
                 <Link
@@ -412,10 +386,7 @@ export default function WorkShowcasePage() {
               );
 
               return (
-                <article
-                  key={project.slug}
-                  className={`wk-item ${variant}`}
-                >
+                <article key={project.slug} className={`wk-item ${variant}`}>
                   {isSplit ? (
                     <>
                       {bodyEl}
@@ -447,14 +418,14 @@ export default function WorkShowcasePage() {
               <div>
                 <span className="wk-kicker">
                   <i aria-hidden="true" />
-                  LIVE WEB CONCEPTS · {WEBSITE_PROMPTS.length} INTERACTIVE BUILDS
+                  DEMO ARCHIVE
                 </span>
                 <h2 className="wk-web-band__title">
-                  Interactive web experiments <em>crafted in-house.</em>
+                  Interactive website concepts.
                 </h2>
               </div>
               <Link href="/websites" className="wk-btn-lime">
-                <span>Explore All {WEBSITE_PROMPTS.length} Live Websites</span>
+                <span>Explore All Websites</span>
                 <Arrow size={15} />
               </Link>
             </div>
@@ -488,7 +459,10 @@ export default function WorkShowcasePage() {
       {/* ═══════════════════════════════════════════════════════════
           SECTION 04 — PROJECT APPROACH
           ═══════════════════════════════════════════════════════════ */}
-      <section className="wk-approach" aria-label="How MAGALAS approaches projects">
+      <section
+        className="wk-approach"
+        aria-label="How MAGALAS approaches projects"
+      >
         <div className="wk-wrap">
           <div className="wk-approach__grid wk-reveal">
             <div>
@@ -513,22 +487,33 @@ export default function WorkShowcasePage() {
             <div>
               <span>01</span>
               <strong>Business Clarity</strong>
-              <p>Rooted in operational goals and real user needs, never decoration.</p>
+              <p>
+                Rooted in operational goals and real user needs, never
+                decoration.
+              </p>
             </div>
             <div>
               <span>02</span>
               <strong>Editorial Design</strong>
-              <p>Intentional typography, strong visual hierarchy, and brand coherence.</p>
+              <p>
+                Intentional typography, strong visual hierarchy, and brand
+                coherence.
+              </p>
             </div>
             <div>
               <span>03</span>
               <strong>Clean Engineering</strong>
-              <p>Fast, maintainable software and web builds made to evolve cleanly.</p>
+              <p>
+                Fast, maintainable software and web builds made to evolve
+                cleanly.
+              </p>
             </div>
             <div>
               <span>04</span>
               <strong>Honest Execution</strong>
-              <p>Clear statuses, transparent milestones, and practical handover.</p>
+              <p>
+                Clear statuses, transparent milestones, and practical handover.
+              </p>
             </div>
           </div>
         </div>
@@ -537,7 +522,10 @@ export default function WorkShowcasePage() {
       {/* ═══════════════════════════════════════════════════════════
           SECTION 05 — WORK CLOSING CTA (Forest Ink)
           ═══════════════════════════════════════════════════════════ */}
-      <section className="wk-cta wk-dark section--dark" aria-label="Start a project">
+      <section
+        className="wk-cta wk-dark section--dark"
+        aria-label="Start a project"
+      >
         <div className="wk-cta__horizon" aria-hidden="true" />
         <div className="wk-wrap">
           <div className="wk-reveal">

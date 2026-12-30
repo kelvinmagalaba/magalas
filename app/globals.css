@@ -14,23 +14,23 @@
   --ivory: #f5f4ef;
   --lime: #b9e769;
   --slate: #69766f;
-  --slate-text: #56635c;
-  --ink-88: #32413b;
-  --ink-2: #1e342d;
-  --ivory-2: #ebe9e1;
+  --slate-text: var(--ink);
+  --ink-88: var(--ink);
+  --ink-2: var(--ink);
+  --ivory-2: var(--ivory);
   --hairline: rgba(23, 41, 35, 0.14);
   --line: rgba(23, 41, 35, 0.12);
   --line-light: rgba(245, 244, 239, 0.14);
 
-  /* Typography — Plus Jakarta Sans (Display) + Instrument Serif (Editorial Accent) + Inter (Body) */
-  --font-display: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  /* Typography — Manrope (Display) + Inter (Body) */
+  --font-display: "Manrope", "Segoe UI", Arial, sans-serif;
   --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
   --font-body: "Inter", "Segoe UI", Arial, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-serif: var(--font-display);
 
   /* Layout */
   --max: 1460px;
-  --pad: clamp(20px, 6.5vw, 120px);
+  --pad: clamp(20px, 5.5vw, 104px);
   --gutter: clamp(16px, 2.2vw, 28px);
   --section: clamp(80px, 10vw, 140px);
   --radius: 14px;

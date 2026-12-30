@@ -2,7 +2,6 @@ export type ServiceChapterId =
   | "websites"
   | "software"
   | "branding"
-  | "products"
   | "growth"
   | "infrastructure"
   | "automation";
@@ -26,7 +25,7 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
     id: "websites",
     num: "01",
     category: "DIGITAL EXPERIENCES",
-    title: "Website Design & Development",
+    title: "Website Development & Digital Experiences",
     shortTitle: "Websites",
     description:
       "We design and develop high-performance websites that communicate your brand, deliver exceptional user experiences, and help turn visitors into customers.",
@@ -40,7 +39,7 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
       "Custom Web Applications",
     ],
     ctaLabel: "Explore Website Solutions",
-    serviceParam: "Website Design & Development",
+    serviceParam: "Website Development & Digital Experiences",
     detailSlug: "website-design-development",
     theme: "ivory",
   },
@@ -48,7 +47,7 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
     id: "software",
     num: "02",
     category: "BUSINESS TECHNOLOGY",
-    title: "Software & Business Systems",
+    title: "Software & Business Management Systems",
     shortTitle: "Software",
     description:
       "We build custom digital systems that simplify operations, improve workflows, and help businesses manage their activities more efficiently.",
@@ -62,7 +61,7 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
       "Custom Applications",
     ],
     ctaLabel: "Explore Software Solutions",
-    serviceParam: "Software & Business Systems",
+    serviceParam: "Software & Business Management Systems",
     detailSlug: "business-management-systems",
     theme: "ink",
   },
@@ -89,30 +88,8 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
     theme: "ivory",
   },
   {
-    id: "products",
-    num: "04",
-    category: "PRODUCT DEVELOPMENT",
-    title: "Digital Products & Platforms",
-    shortTitle: "Products",
-    description:
-      "We transform ideas into digital products and platforms designed to solve real problems, deliver value, and scale over time.",
-    capabilities: [
-      "SaaS Products",
-      "Digital Platforms",
-      "MVP Development",
-      "Product Design",
-      "Product Architecture",
-      "Web Applications",
-      "Platform Development",
-    ],
-    ctaLabel: "Build a Digital Product",
-    serviceParam: "Digital Products & Platforms",
-    detailSlug: "digital-products-platforms",
-    theme: "ink",
-  },
-  {
     id: "growth",
-    num: "05",
+    num: "04",
     category: "DIGITAL GROWTH",
     title: "Digital Marketing & Growth",
     shortTitle: "Growth",
@@ -133,9 +110,9 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
   },
   {
     id: "infrastructure",
-    num: "06",
+    num: "05",
     category: "TECHNOLOGY INFRASTRUCTURE",
-    title: "IT & Technology Solutions",
+    title: "Business Hardware & IT Solutions",
     shortTitle: "IT & Tech",
     description:
       "We help businesses choose, implement, and manage practical technology solutions that support their daily operations.",
@@ -148,15 +125,15 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
       "Technical Support",
     ],
     ctaLabel: "Discuss Your Technology Needs",
-    serviceParam: "IT & Technology Solutions",
+    serviceParam: "Business Hardware & IT Solutions",
     detailSlug: "business-hardware-it",
     theme: "ink",
   },
   {
     id: "automation",
-    num: "07",
+    num: "06",
     category: "CONNECTED WORKFLOWS",
-    title: "Automation & Digital Transformation",
+    title: "Business Automation & Digital Transformation",
     shortTitle: "Automation",
     description:
       "We help businesses reduce repetitive processes, connect digital systems, and transform manual workflows into smarter operations.",
@@ -169,7 +146,7 @@ export const SERVICE_CHAPTERS: ServiceChapter[] = [
       "Business Automation",
     ],
     ctaLabel: "Explore Automation",
-    serviceParam: "Automation & Digital Transformation",
+    serviceParam: "Business Automation & Digital Transformation",
     detailSlug: "business-automation",
     theme: "ivory",
   },
@@ -268,11 +245,11 @@ export const EDITORIAL_PROCESS = [
     num: "01",
     title: "Discover",
     summary: "Understand the business, challenges, goals, and requirements.",
-    output: "Clarity brief & opportunity map",
+    output: "Project brief and priorities",
   },
   {
     num: "02",
-    title: "Plan",
+    title: "Strategize",
     summary: "Define the project scope, strategy, and roadmap.",
     output: "Architecture, milestones & scope",
   },
@@ -286,19 +263,19 @@ export const EDITORIAL_PROCESS = [
     num: "04",
     title: "Develop",
     summary: "Build and implement the solution.",
-    output: "Clean production engineering",
+    output: "Working software for review",
   },
   {
     num: "05",
-    title: "Test",
-    summary: "Review performance, functionality, usability, and quality.",
-    output: "Cross-device QA & speed tuning",
+    title: "Deliver",
+    summary: "Test real tasks with your team, launch and provide support.",
+    output: "Test results and handover",
   },
   {
     num: "06",
-    title: "Launch",
-    summary: "Deploy, deliver, and support the solution.",
-    output: "Live release & ongoing handover",
+    title: "Improve",
+    summary: "Review feedback and refine the work as your needs change.",
+    output: "Follow-up review and priorities",
   },
 ] as const;
 

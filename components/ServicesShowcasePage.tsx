@@ -18,7 +18,6 @@ import {
   BrandingExhibitionVisual,
   GrowthCampaignVisual,
   InfrastructureVisual,
-  ProductEcosystemVisual,
   SoftwareSystemVisual,
   WebsiteShowcaseVisual,
 } from "./services/ServiceVisuals";
@@ -40,7 +39,7 @@ export default function ServicesShowcasePage() {
   const activeChapterObj =
     SERVICE_CHAPTERS.find((c) => c.id === activeChapter) ?? SERVICE_CHAPTERS[0];
   const activeChapterIdx = SERVICE_CHAPTERS.findIndex(
-    (c) => c.id === activeChapter
+    (c) => c.id === activeChapter,
   );
   const isRailOnInk = activeChapterObj.theme === "ink";
 
@@ -52,9 +51,9 @@ export default function ServicesShowcasePage() {
     const el = document.getElementById(`service-${id}`);
     if (!el) return;
     if (window.__lenis) {
-      window.__lenis.scrollTo(el, { offset: -72, duration: 1.05 });
+      window.__lenis.scrollTo(el, { offset: -104, duration: 1.05 });
     } else {
-      const y = el.getBoundingClientRect().top + window.scrollY - 72;
+      const y = el.getBoundingClientRect().top + window.scrollY - 104;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
@@ -62,7 +61,7 @@ export default function ServicesShowcasePage() {
   // Track which chapter is currently active & when the floating chapter nav should appear
   useEffect(() => {
     const chapterEls = SERVICE_CHAPTERS.map((c) =>
-      document.getElementById(`service-${c.id}`)
+      document.getElementById(`service-${c.id}`),
     ).filter((el): el is HTMLElement => el !== null);
 
     const io = new IntersectionObserver(
@@ -72,12 +71,12 @@ export default function ServicesShowcasePage() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible.length > 0) {
           const id = visible[0].target.getAttribute(
-            "data-chapter"
+            "data-chapter",
           ) as ServiceChapterId | null;
           if (id) setActiveChapter(id);
         }
       },
-      { rootMargin: "-22% 0px -48% 0px", threshold: [0.05, 0.2, 0.5] }
+      { rootMargin: "-22% 0px -48% 0px", threshold: [0.05, 0.2, 0.5] },
     );
     chapterEls.forEach((el) => io.observe(el));
 
@@ -94,12 +93,12 @@ export default function ServicesShowcasePage() {
         const pr = proc.getBoundingClientRect();
         const progress = Math.max(
           0,
-          Math.min(1, (vh * 0.72 - pr.top) / (pr.height + vh * 0.15))
+          Math.min(1, (vh * 0.72 - pr.top) / (pr.height + vh * 0.15)),
         );
         proc.style.setProperty("--proc-prog", progress.toFixed(3));
         const idx = Math.min(
           EDITORIAL_PROCESS.length - 1,
-          Math.floor(progress * EDITORIAL_PROCESS.length)
+          Math.floor(progress * EDITORIAL_PROCESS.length),
         );
         if (pr.top < vh * 0.78 && pr.bottom > 100) {
           setActiveStepIdx(idx);
@@ -144,18 +143,6 @@ export default function ServicesShowcasePage() {
         clearProps: "transform,opacity",
       });
 
-      // Subtle architectural parallax on hero plate image
-      gsap.to(".sv-hero__plate img", {
-        yPercent: 8,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".sv-hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
       // Chapter reveals (fast, never blocking reading)
       gsap.utils.toArray<HTMLElement>(".sv-reveal").forEach((el) => {
         gsap.from(el, {
@@ -188,7 +175,7 @@ export default function ServicesShowcasePage() {
                 end: "bottom top",
                 scrub: true,
               },
-            }
+            },
           );
         });
       });
@@ -200,10 +187,9 @@ export default function ServicesShowcasePage() {
   const ch01 = SERVICE_CHAPTERS[0];
   const ch02 = SERVICE_CHAPTERS[1];
   const ch03 = SERVICE_CHAPTERS[2];
-  const ch04 = SERVICE_CHAPTERS[3];
-  const ch05 = SERVICE_CHAPTERS[4];
-  const ch06 = SERVICE_CHAPTERS[5];
-  const ch07 = SERVICE_CHAPTERS[6];
+  const ch05 = SERVICE_CHAPTERS[3];
+  const ch06 = SERVICE_CHAPTERS[4];
+  const ch07 = SERVICE_CHAPTERS[5];
 
   const railProgressPct =
     ((activeChapterIdx + 1) / SERVICE_CHAPTERS.length) * 100;
@@ -213,83 +199,38 @@ export default function ServicesShowcasePage() {
       {/* ═══════════════════════════════════════════════════════════
           SECTION 01 — CINEMATIC EDITORIAL HERO
           ═══════════════════════════════════════════════════════════ */}
-      <section className="sv-hero" aria-label="MAGALAS Services Overview">
-        <div className="sv-wrap">
-          <div className="sv-hero__topbar sv-hero__fade">
-            <span className="sv-kicker">
-              <i aria-hidden="true" />
-              WHAT WE DO / 07 CAPABILITIES
-            </span>
-            <span className="sv-hero__loc">
-              MAGALAS STUDIO · TANZANIA &amp; INTERNATIONAL
-            </span>
-          </div>
-
-          <h1 className="sv-hero__headline">
-            <span className="sv-hero__line">
-              <span className="sv-hero__line-inner">Technology, design</span>
-            </span>
-            <span className="sv-hero__line">
-              <span className="sv-hero__line-inner">
-                &amp;{" "}
-                <em className="sv-hero__serif">digital experiences</em>
-              </span>
-            </span>
-            <span className="sv-hero__line">
-              <span className="sv-hero__line-inner">
-                built around your business.
-              </span>
-            </span>
-          </h1>
-
-          <div className="sv-hero__lower">
-            <div className="sv-hero__copy-col sv-hero__fade">
-              <p className="sv-hero__lead">
-                From digital experiences and software to creative design and
-                business technology, we build solutions designed around the way
-                your business works.
-              </p>
-
-              <button
-                type="button"
-                className="sv-hero__scroll"
-                onClick={() => scrollToChapter("websites")}
-              >
-                <span className="sv-hero__scroll-line" aria-hidden="true" />
-                <span>Explore 01 — 07</span>
-              </button>
-            </div>
-
-            <div className="sv-hero__plate sv-hero__fade">
-              <img
-                src="/images/hero/hero-studio.jpg"
-                alt="MAGALAS architectural studio space illuminated by a single Digital Lime line"
-              />
-              <span className="sv-hero__plate-tag">
-                <i aria-hidden="true" />
-                Technology Designed Around Your Business
-              </span>
-            </div>
-          </div>
-
-          {/* Minimal Animated Chapter Jump Strip */}
-          <nav
-            className="sv-hero__index sv-hero__fade"
-            aria-label="Jump to a service chapter"
-          >
-            {SERVICE_CHAPTERS.map((ch) => (
-              <button
-                key={ch.id}
-                type="button"
-                className="sv-hero__idx-btn"
-                onClick={() => scrollToChapter(ch.id)}
-              >
-                <span>{ch.num}</span>
-                <strong>{ch.shortTitle}</strong>
-              </button>
-            ))}
-          </nav>
+      <section className="mx-svcintro mx-wrap" aria-label="Services">
+        <div className="sv-hero__fade">
+          <p className="mx-label">Our services</p>
+          <h1 className="sv-hero__line-inner">What do you need help with?</h1>
+          <p>
+            Choose a goal to see what we can design, build or improve for you.
+          </p>
+          <Link href="/contact?type=consultation" className="mx-line">
+            Discuss your options <ArrowUpRight size={19} />
+          </Link>
         </div>
+        <nav aria-label="Find a service" className="sv-hero__fade">
+          {SERVICE_CHAPTERS.map((ch, i) => (
+            <button key={ch.id} onClick={() => scrollToChapter(ch.id)}>
+              <small>{ch.num}</small>
+              <span>
+                {
+                  [
+                    "Build a website",
+                    "Manage sales and stock",
+                    "Create a brand identity",
+                    "Reach customers online",
+                    "Set up business IT",
+                    "Automate routine work",
+                  ][i]
+                }
+                <em>{ch.shortTitle}</em>
+              </span>
+              <Arrow size={24} />
+            </button>
+          ))}
+        </nav>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
@@ -388,7 +329,7 @@ export default function ServicesShowcasePage() {
               <div className="sv-cta-row">
                 <Link
                   href={`/contact?type=project&service=${encodeURIComponent(
-                    ch01.serviceParam
+                    ch01.serviceParam,
                   )}`}
                   className="sv-link-cta"
                 >
@@ -437,7 +378,7 @@ export default function ServicesShowcasePage() {
                 <div className="sv-cta-row">
                   <Link
                     href={`/contact?type=project&service=${encodeURIComponent(
-                      ch02.serviceParam
+                      ch02.serviceParam,
                     )}`}
                     className="sv-link-cta"
                   >
@@ -517,7 +458,7 @@ export default function ServicesShowcasePage() {
                 <div className="sv-cta-row">
                   <Link
                     href={`/contact?type=project&service=${encodeURIComponent(
-                      ch03.serviceParam
+                      ch03.serviceParam,
                     )}`}
                     className="sv-link-cta"
                   >
@@ -538,73 +479,7 @@ export default function ServicesShowcasePage() {
         </section>
 
         {/* ─────────────────────────────────────────────────────────
-            CHAPTER 04 — DIGITAL PRODUCTS & PLATFORMS (Forest Ink)
-            Interactive 3-Stage Evolution: Concept → Architecture → Live
-            ───────────────────────────────────────────────────────── */}
-        <section
-          id={`service-${ch04.id}`}
-          data-chapter={ch04.id}
-          className="sv-chapter sv-chapter--ink section--dark"
-        >
-          <div className="sv-wrap">
-            <div className="sv-ch04__top sv-reveal">
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    flexWrap: "wrap",
-                    gap: "12px",
-                  }}
-                >
-                  <span className="sv-num sv-ch04__num">{ch04.num}</span>
-                  <span className="sv-kicker">
-                    <i aria-hidden="true" />
-                    {ch04.category}
-                  </span>
-                </div>
-                <h2 className="sv-ch-title" style={{ marginTop: 10 }}>
-                  {ch04.title}
-                </h2>
-              </div>
-              <p className="sv-ch-desc">{ch04.description}</p>
-            </div>
-
-            <div className="sv-reveal">
-              <ProductEcosystemVisual />
-            </div>
-
-            <div className="sv-ch01__foot sv-reveal">
-              <ul
-                className="sv-cap-list"
-                aria-label="Digital product capabilities"
-              >
-                {ch04.capabilities.map((cap) => (
-                  <li key={cap}>{cap}</li>
-                ))}
-              </ul>
-
-              <div className="sv-cta-row">
-                <Link
-                  href={`/contact?type=project&service=${encodeURIComponent(
-                    ch04.serviceParam
-                  )}`}
-                  className="sv-link-cta"
-                >
-                  <span>{ch04.ctaLabel}</span>
-                  <Arrow size={15} />
-                </Link>
-                <Link href="/work/joyvite" className="sv-link-ghost">
-                  <span>Inspect Joyvite</span>
-                  <ArrowUpRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ─────────────────────────────────────────────────────────
-            CHAPTER 05 — DIGITAL MARKETING & GROWTH (Warm Ivory)
+            CHAPTER 04 — DIGITAL MARKETING & GROWTH (Warm Ivory)
             Reversed Visual-Left Campaign Collage + Editorial Right
             ───────────────────────────────────────────────────────── */}
         <section
@@ -640,7 +515,7 @@ export default function ServicesShowcasePage() {
                 <div className="sv-cta-row">
                   <Link
                     href={`/contact?type=project&service=${encodeURIComponent(
-                      ch05.serviceParam
+                      ch05.serviceParam,
                     )}`}
                     className="sv-link-cta"
                   >
@@ -661,7 +536,7 @@ export default function ServicesShowcasePage() {
         </section>
 
         {/* ─────────────────────────────────────────────────────────
-            CHAPTER 06 — IT & TECHNOLOGY SOLUTIONS (Forest Ink)
+            CHAPTER 05 — IT & TECHNOLOGY SOLUTIONS (Forest Ink)
             Full-Bleed Architectural Workspace Plate + Spatial Topology
             ───────────────────────────────────────────────────────── */}
         <section
@@ -722,7 +597,7 @@ export default function ServicesShowcasePage() {
                 <div className="sv-cta-row">
                   <Link
                     href={`/contact?type=project&service=${encodeURIComponent(
-                      ch06.serviceParam
+                      ch06.serviceParam,
                     )}`}
                     className="sv-link-cta"
                   >
@@ -736,7 +611,7 @@ export default function ServicesShowcasePage() {
         </section>
 
         {/* ─────────────────────────────────────────────────────────
-            CHAPTER 07 — AUTOMATION & DIGITAL TRANSFORMATION (Warm Ivory)
+            CHAPTER 06 — AUTOMATION & DIGITAL TRANSFORMATION (Warm Ivory)
             Interactive Before / After Connected Workflow Canvas
             ───────────────────────────────────────────────────────── */}
         <section
@@ -773,7 +648,7 @@ export default function ServicesShowcasePage() {
               <div className="sv-cta-row">
                 <Link
                   href={`/contact?type=project&service=${encodeURIComponent(
-                    ch07.serviceParam
+                    ch07.serviceParam,
                   )}`}
                   className="sv-link-cta"
                 >
@@ -796,7 +671,10 @@ export default function ServicesShowcasePage() {
       {/* ═══════════════════════════════════════════════════════════
           SECTION 08 — INTERACTIVE CAPABILITIES DISCIPLINE FIELD
           ═══════════════════════════════════════════════════════════ */}
-      <section className="sv-section--ink section--dark" aria-label="Studio capabilities">
+      <section
+        className="sv-section--ink section--dark"
+        aria-label="Studio capabilities"
+      >
         <div className="sv-wrap">
           <div className="sv-caps__head sv-reveal">
             <div>
@@ -970,7 +848,7 @@ export default function ServicesShowcasePage() {
               </Link>
               <a
                 href={whatsappLink(
-                  "Hello MAGALAS, I explored your Services page and would like to discuss a project."
+                  "Hello MAGALAS, I explored your Services page and would like to discuss a project.",
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

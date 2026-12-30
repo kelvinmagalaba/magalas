@@ -60,7 +60,7 @@ export const WORK_DROPDOWN = [
     tag: "18 Live",
   },
   {
-    title: "Software & Business Systems",
+    title: "Software & Business Management Systems",
     href: "/work?category=Software+%26+Systems",
     tag: "Systems",
   },
@@ -75,7 +75,7 @@ export const SERVICES_MEGA = [
   {
     num: "01",
     slug: "website-design-development",
-    title: "Website Design & Development",
+    title: "Website Development & Digital Experiences",
     desc: "Business websites, landing pages, e-commerce and custom web apps.",
     href: "/services/website-design-development",
     icon: "web" as const,
@@ -83,7 +83,7 @@ export const SERVICES_MEGA = [
   {
     num: "02",
     slug: "business-management-systems",
-    title: "Software & Business Systems",
+    title: "Software & Business Management Systems",
     desc: "Custom software, POS, inventory, booking and operational dashboards.",
     href: "/services/business-management-systems",
     icon: "system" as const,
@@ -98,14 +98,6 @@ export const SERVICES_MEGA = [
   },
   {
     num: "04",
-    slug: "digital-products-platforms",
-    title: "Digital Products & Platforms",
-    desc: "SaaS platforms, MVP builds, platform architecture and iteration.",
-    href: "/services/digital-products-platforms",
-    icon: "uiux" as const,
-  },
-  {
-    num: "05",
     slug: "digital-marketing-seo",
     title: "Digital Marketing & Growth",
     desc: "Digital presence strategy, campaigns, content planning and reach.",
@@ -113,17 +105,17 @@ export const SERVICES_MEGA = [
     icon: "marketing" as const,
   },
   {
-    num: "06",
+    num: "05",
     slug: "business-hardware-it",
-    title: "IT & Technology Solutions",
+    title: "Business Hardware & IT Solutions",
     desc: "IT consulting, hardware sourcing, networking and workspace support.",
     href: "/services/business-hardware-it",
     icon: "hardware" as const,
   },
   {
-    num: "07",
+    num: "06",
     slug: "business-automation",
-    title: "Automation & Digital Transformation",
+    title: "Business Automation & Digital Transformation",
     desc: "Workflow automation, digitization and connected system integrations.",
     href: "/services/business-automation",
     icon: "automation" as const,
@@ -930,7 +922,7 @@ export const PROJECTS: Project[] = [
       "A repeatable design language built on strict color contrast, editorial grid proportions and reusable UI components ready for multi-channel growth.",
     palette: { bg: "#172923", fg: "#F5F4EF", accent: "#B9E769" },
     mock: "brand",
-    image: "/images/projects/proj-graphic.jpg",
+    image: "/images/projects/proj-profile.jpg",
     liveDemoUrl: "/work/magalas-brand-identity-system",
   },
 ];
@@ -1116,7 +1108,7 @@ export const INSPIRATION_UI_WALL: UiWallTile[] = [
   },
 ];
 
-// 07 — Services (All 7 core MAGALAS service divisions)
+// 07 — Services (Six official categories plus a legacy product page)
 export type Service = {
   slug: string;
   title: string;
@@ -1132,10 +1124,10 @@ export type Service = {
   icon: "web" | "system" | "mobile" | "uiux" | "brand" | "marketing" | "hardware" | "automation";
 };
 
-export const SERVICES: Service[] = [
+export const SERVICE_PAGES: Service[] = [
   {
     slug: "website-design-development",
-    title: "Website Design & Development",
+    title: "Website Development & Digital Experiences",
     short: "Business websites, corporate sites, landing pages, e-commerce and custom web apps.",
     intro:
       "Modern, conversion-focused websites engineered for speed, clear storytelling and reliable performance on every screen.",
@@ -1158,7 +1150,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "business-management-systems",
-    title: "Software & Business Systems",
+    title: "Software & Business Management Systems",
     short: "Custom business systems, POS, inventory, booking, CRM and operational dashboards.",
     intro:
       "Practical software tailored around how your team actually operates—bringing sales, stock, customers and reporting into one system.",
@@ -1250,7 +1242,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "business-hardware-it",
-    title: "IT & Technology Solutions",
+    title: "Business Hardware & IT Solutions",
     short: "IT consulting, technology setup, hardware sourcing, networking and ongoing support.",
     intro:
       "Dependable office technology foundations—recommended, configured and supported so your team stays productive.",
@@ -1273,7 +1265,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "business-automation",
-    title: "Automation & Digital Transformation",
+    title: "Business Automation & Digital Transformation",
     short: "Workflow automation, process digitization, system integrations and communication alerts.",
     intro:
       "Connect your tools, digitize repetitive manual work and streamline customer communication across your business.",
@@ -1295,6 +1287,10 @@ export const SERVICES: Service[] = [
     icon: "automation",
   },
 ];
+
+// Existing product URLs remain valid, while enquiries and menus use six categories.
+export const SERVICES = SERVICE_PAGES.filter((page) => page.slug !== "digital-products-platforms");
+
 
 // Our Process (6 Stages: Discover -> Plan -> Design -> Develop -> Test -> Launch)
 export const PROCESS = [

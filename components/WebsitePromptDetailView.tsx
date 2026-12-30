@@ -1,4 +1,5 @@
 "use client";
+import { copyText } from "@/lib/copy";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -13,16 +14,7 @@ export default function WebsitePromptDetailView({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(entry.prompt);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = entry.prompt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
+    if (!(await copyText(entry.prompt))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2600);
   };
@@ -77,7 +69,9 @@ export default function WebsitePromptDetailView({
           <div className="mshow__infocol">
             <p className="mshow__author">{entry.author}</p>
             <h1 className="mshow__title">{entry.title}</h1>
-            <p className="mshow__cat">{entry.category} · {entry.summary}</p>
+            <p className="mshow__cat">
+              {entry.category} · {entry.summary}
+            </p>
 
             <div className="mshow__pillgroup">
               <button
@@ -102,7 +96,8 @@ export default function WebsitePromptDetailView({
           <div className="mshow__promptdrawer">
             <div className="mshow__promptbar">
               <span>
-                {entry.author} · Verbatim Prompt ({entry.prompt.length.toLocaleString()} chars)
+                {entry.author} · Verbatim Prompt (
+                {entry.prompt.length.toLocaleString()} chars)
               </span>
               <button type="button" onClick={handleCopy}>
                 {copied ? "Copied ✓" : "Copy All"}

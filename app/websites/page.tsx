@@ -1,12 +1,18 @@
-import type { Metadata } from "next";
-import WebsitesCatalogPage from "@/components/WebsitesCatalogPage";
-
-export const metadata: Metadata = {
-  title: "Websites — Prompts & Live Builds Created by MAGALAS",
+import { Suspense } from "react";
+import Directory from "./Directory";
+export const metadata = {
+  title: "Websites",
   description:
-    "Explore interactive website builds and copy complete recreation prompts authored by MAGALAS — free without limits.",
+    "Preview and personalize MAGALAS website concepts and explore the demo library.",
 };
-
 export default function WebsitesPage() {
-  return <WebsitesCatalogPage />;
+  return (
+    <div className="mx-wrap mx-directory">
+      <div className="mx-label">Websites　/　Interactive concepts</div>
+      <h1>Find a direction for your website.</h1>
+      <Suspense>
+        <Directory />
+      </Suspense>
+    </div>
+  );
 }
