@@ -1,169 +1,54 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { BRAND_VALUES, WHY_PRINCIPLES } from "@/lib/data";
-import { Arrow } from "./ui";
+import { useLanguage } from "./LanguageContext";
+import { Approach, Closing, ProfileLink } from "./AgencyHome";
+import { ArrowUpRight } from "./ui";
 
-type AboutTab = "Values" | "Approach" | "Why MAGALAS";
+const focus = [
+  ["Vision", "We want businesses of every size to use technology with confidence, wherever they operate.", "Dira", "Biashara za kila ukubwa zitumie teknolojia kwa kujiamini popote zinapofanya kazi."],
+  ["Mission", "We design websites, business systems and brand identities around how our clients serve their customers.", "Dhamira", "Tunabuni tovuti, mifumo na utambulisho wa chapa kulingana na namna biashara zinavyowahudumia wateja."],
+  ["Purpose", "We help teams spend less time on routine administration and more time serving people.", "Lengo", "Tunarahisisha kazi zinazojirudia ili timu zipate muda zaidi wa kuhudumia wateja."],
+  ["Brand promise", "We explain what we recommend, why it fits your business and what it takes to maintain.", "Ahadi yetu", "Tunaeleza tunachopendekeza, faida yake kwa biashara yako na jinsi ya kukitunza."],
+];
 
-const APPROACH_STEPS = [
-  {
-    num: "01",
-    title: "Business understanding",
-    desc: "We learn how your operations, customers and goals actually work before proposing tools.",
-  },
-  {
-    num: "02",
-    title: "Design",
-    desc: "Structured information architecture, calm editorial interfaces and clear brand systems.",
-  },
-  {
-    num: "03",
-    title: "Technology",
-    desc: "Dependable web, software and automation stacks built for speed and long-term maintenance.",
-  },
-  {
-    num: "04",
-    title: "Execution",
-    desc: "Careful testing, transparent milestones and reliable post-launch support.",
-  },
+const reasons = [
+  ["Business first", "We agree on what needs to change before recommending a tool.", "Biashara kwanza", "Tunakubaliana kuhusu mabadiliko unayohitaji kabla ya kupendekeza mfumo."],
+  ["Purposeful design", "We make the most important action easy to find, from a booking link to a sales report.", "Ubunifu wenye kusudi", "Tunafanya iwe rahisi kupata huduma au taarifa unayohitaji."],
+  ["Practical technology", "We take your equipment, budget and staff training needs into account.", "Teknolojia inayofaa", "Tunazingatia vifaa, bajeti na mafunzo ya timu yako."],
+  ["Quality checks", "We test the main tasks on the devices your team uses.", "Ubora", "Tunajaribu mfumo kwa vifaa ambavyo timu yako hutumia."],
+  ["Clear communication", "You know what we are working on, what needs your input and what comes next.", "Mawasiliano", "Tunakujulisha maendeleo ya kazi na hatua zinazofuata."],
+  ["Ongoing improvement", "We review feedback after launch to decide which changes will help most.", "Maboresho", "Baada ya uzinduzi tunasikiliza watumiaji ili kuelewa tunapopaswa kuboresha."],
 ];
 
 export default function AboutStudioPage() {
-  const [tab, setTab] = useState<AboutTab>("Values");
-
+  const [why, setWhy] = useState(false);
+  const sw = useLanguage().lang === "sw";
   return (
-    <div className="cpage cpage--light">
-      <div className="container">
-        <header className="chead">
-          <div>
-            <p className="eyebrow">About MAGALAS · Tanzania, East Africa &amp; International</p>
-            <h1 className="chead__title">Technology Designed Around Your Business.</h1>
-          </div>
-          <div className="chead__actions">
-            <Link href="/contact?type=project" className="btn btn--primary btn--sm">
-              Let&apos;s Work Together <Arrow />
-            </Link>
-          </div>
-        </header>
-
-        <div className="about-compact">
-          {/* Studio Portrait + Mission / Vision */}
-          <div className="about-compact__media">
-            <div className="about-portrait-frame">
-              <img
-                src="/images/magalas-founder-portrait.jpg"
-                alt="MAGALAS studio workspace in Tanzania"
-                className="about-portrait-frame__img"
-              />
-            </div>
-            <div className="ascii-meta">
-              <span className="ascii-meta__dot" aria-hidden="true" />
-              <span>MAGALAS · DIGITAL TECHNOLOGY &amp; CREATIVE STUDIO</span>
-            </div>
-            <blockquote className="about-quote">
-              &ldquo;Technology Designed Around Your Business.&rdquo;
-            </blockquote>
-          </div>
-
-          {/* Story, Mission, Vision, Values & Approach */}
-          <div className="about-compact__body">
-            <h2 className="cpanel__h2">
-              Practical digital solutions shaped by design, engineering and business clarity.
-            </h2>
-            <p className="cpanel__lead">
-              MAGALAS was created to bridge a clear gap for modern organisations: bridging
-              thoughtful brand design, dependable software engineering and practical digital
-              transformation under one accountable studio. We work with businesses across
-              Tanzania, East Africa and internationally to turn ideas into reliable digital
-              products, websites and operational systems.
-            </p>
-
-            {/* Mission & Vision */}
-            <div className="cpanel__split" style={{ marginTop: 22 }}>
-              <div className="cpanel__box">
-                <span>MISSION</span>
-                <p>
-                  To create meaningful digital solutions that help businesses solve problems,
-                  improve operations, and grow through technology.
-                </p>
-              </div>
-              <div className="cpanel__box">
-                <span>VISION</span>
-                <p>
-                  To become a trusted digital technology and creative partner for businesses
-                  across Africa and beyond.
-                </p>
-              </div>
-            </div>
-
-            {/* Interactive Tabs: 7 Values / Our Approach / Why MAGALAS */}
-            <div className="about-tabs-box">
-              <div className="filters filters--rail" role="tablist" aria-label="Studio Pillars">
-                {(["Values", "Approach", "Why MAGALAS"] as AboutTab[]).map((tItem) => (
-                  <button
-                    key={tItem}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === tItem}
-                    aria-pressed={tab === tItem}
-                    className="chip"
-                    onClick={() => setTab(tItem)}
-                  >
-                    {tItem}
-                  </button>
-                ))}
-              </div>
-
-              {tab === "Values" && (
-                <div className="about-list-grid" role="tabpanel">
-                  {BRAND_VALUES.map((v) => (
-                    <div key={v.num} className="about-mini">
-                      <span>{v.num}</span>
-                      <strong>{v.title}</strong>
-                      <p>{v.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {tab === "Approach" && (
-                <div className="about-list-grid" role="tabpanel">
-                  {APPROACH_STEPS.map((step) => (
-                    <div key={step.num} className="about-mini">
-                      <span>{step.num}</span>
-                      <strong>{step.title}</strong>
-                      <p>{step.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {tab === "Why MAGALAS" && (
-                <div className="about-list-grid" role="tabpanel">
-                  {WHY_PRINCIPLES.map((p) => (
-                    <div key={p.num} className="about-mini">
-                      <span>{p.num}</span>
-                      <strong>{p.title}</strong>
-                      <p>{p.detail}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 24 }}>
-              <Link href="/contact?type=project" className="btn btn--primary btn--sm">
-                Let&apos;s Work Together <Arrow />
-              </Link>
-              <Link href="/work" className="btn btn--outline btn--sm">
-                Explore Our Work
-              </Link>
-            </div>
-          </div>
+    <div className="editorial">
+      <section className="container ed-about ed-space">
+        <div>
+          <p className="ed-label">{sw ? "Kuhusu MAGALAS" : "About MAGALAS"}</p>
+          <h1>{sw ? "Biashara yako ndiyo msingi." : "Built around business needs."}</h1>
+          <p>{sw ? "Tuko Tanzania na tunafanya kazi na biashara za ndani na nje ya nchi. Tunaanza kwa kusikiliza timu yako na kuelewa changamoto za wateja." : "MAGALAS is a digital solutions agency in Tanzania. We work with business owners and teams locally and internationally, starting with the tasks their customers and staff need to complete."}</p>
+          <div className="ed-actions"><ProfileLink/><Link href="/industries" className="ed-link">{sw ? "Sekta" : "Who we work with"}<ArrowUpRight size={20}/></Link></div>
         </div>
-      </div>
+        <div className="ed-photo"><Image src="/images/websites/web-fintech.jpg" alt={sw ? "Mazungumzo ofisini" : "A consultation at a desk"} fill preload sizes="(max-width: 760px) 95vw, 42vw"/></div>
+      </section>
+      <section className="section--dark">
+        <div className="container ed-beliefs ed-space">
+          <h2>{sw ? "Misingi yetu." : "What guides us."}</h2>
+          <div className="ed-actions">
+            <button type="button" aria-pressed={!why} onClick={() => setWhy(false)}>{sw ? "Malengo yetu" : "Our purpose"}</button>
+            <button type="button" aria-pressed={why} onClick={() => setWhy(true)}>{sw ? "Kwa nini MAGALAS?" : "Why MAGALAS"}</button>
+          </div>
+          {(why ? reasons : focus).map(([h,d,hs,ds])=><div key={h} data-reveal=""><h3>{sw ? hs : h}</h3><p>{sw ? ds : d}</p></div>)}
+        </div>
+      </section>
+      <Approach/>
+      <Closing/>
     </div>
   );
 }

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CONTACT, whatsappLink } from "@/lib/data";
+import { CONTACT, whatsappLink, SERVICES_MEGA } from "@/lib/data";
+import { SITE_CONFIG } from "@/lib/config";
 import { BrandMark } from "./Header";
 import { LanguageToggle, useLanguage } from "./LanguageContext";
 
 export default function Footer() {
   const year = new Date().getFullYear();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const scrollToTop = () => {
     if (window.__lenis) {
@@ -27,7 +28,10 @@ export default function Footer() {
               <span>MAGALAS</span>
               <span className="logo__dot" />
             </Link>
-            <p className="muted mt-s" style={{ maxWidth: "34ch", fontSize: 15 }}>
+            <p
+              className="muted mt-s"
+              style={{ maxWidth: "34ch", fontSize: 15 }}
+            >
               {t.footer.tagline}
             </p>
           </div>
@@ -52,6 +56,14 @@ export default function Footer() {
               <li>
                 <Link href="/about">{t.footer.about}</Link>
               </li>
+              {SITE_CONFIG.profileUrl && (
+                <li>
+                  <a href={SITE_CONFIG.profileUrl} download>
+                    {lang === "sw" ? "Wasifu wa kampuni" : "Company profile"}{" "}
+                    (PDF)
+                  </a>
+                </li>
+              )}
               <li>
                 <Link href="/#process">{t.footer.approach}</Link>
               </li>
@@ -76,47 +88,20 @@ export default function Footer() {
               <li>
                 <Link href="/tools">{t.footer.tools}</Link>
               </li>
+              <li>
+                <Link href="/inspiration">{t.nav.inspiration}</Link>
+              </li>
             </ul>
           </div>
 
           <div>
             <p className="footer__h">{t.footer.colServices}</p>
             <ul className="footer__links">
-              <li>
-                <Link href="/services/website-design-development">
-                  Website Design &amp; Development
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/business-management-systems">
-                  Software &amp; Business Systems
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/graphic-design-branding">
-                  Creative Design &amp; Branding
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/digital-products-platforms">
-                  Digital Products &amp; Platforms
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/digital-marketing-seo">
-                  Digital Marketing &amp; Growth
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/business-hardware-it">
-                  IT &amp; Technology Solutions
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/business-automation">
-                  Automation &amp; Digital Transformation
-                </Link>
-              </li>
+              {SERVICES_MEGA.map((item) => (
+                <li key={item.slug}>
+                  <Link href={item.href}>{item.title}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -127,7 +112,9 @@ export default function Footer() {
                 <Link href="/contact?type=project">Contact MAGALAS</Link>
               </li>
               <li>
-                <Link href="/contact?type=consultation">Book a Consultation</Link>
+                <Link href="/contact?type=consultation">
+                  Book a Consultation
+                </Link>
               </li>
               <li>
                 <a href={whatsappLink()} target="_blank" rel="noopener">
@@ -135,10 +122,18 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href={`tel:+${CONTACT.whatsapp}`}>Call ({CONTACT.phoneDisplay})</a>
+                <a href={`tel:+${CONTACT.whatsapp}`}>
+                  Call ({CONTACT.phoneDisplay})
+                </a>
               </li>
               <li>
-                <a href={`mailto:${CONTACT.email}`}>Email ({CONTACT.email})</a>
+                {!SITE_CONFIG.isEmailPlaceholder ? (
+                  <a href={`mailto:${CONTACT.email}`}>
+                    Email ({CONTACT.email})
+                  </a>
+                ) : (
+                  <Link href="/contact#project-inquiry">Online enquiry</Link>
+                )}
               </li>
               {CONTACT.socials.map((s) => (
                 <li key={s.label}>
@@ -163,10 +158,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer__bottom">
           <span>
-            © {year} MAGALAS. {t.footer.rights} ·{" "}
-            <strong style={{ color: "var(--ivory)", fontWeight: 600 }}>
-              {t.footer.signature}
-            </strong>
+            © {year} MAGALAS. {t.footer.rights}
           </span>
           <nav aria-label="Legal">
             <Link href="/privacy">{t.footer.privacy}</Link>

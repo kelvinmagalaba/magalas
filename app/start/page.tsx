@@ -13,12 +13,12 @@ export default function StartProjectPage() {
       <PageHeroBanner
         eyebrow="Project Brief"
         title={["Start a project", "with MAGALAS."]}
-        subtitle="Five short steps so we can understand your business, prepare relevant ideas and respond within 24 hours."
+        subtitle="Prepare a project summary in five steps, then review and send it on WhatsApp."
         ctaLabel=""
         secondaryLabel="Direct Contact"
         secondaryHref="/contact"
         meta={[
-          { label: "Response", value: "Within 24 Hours" },
+          { label: "Send via", value: "WhatsApp" },
           { label: "Format", value: "5 Quick Steps" },
         ]}
       />

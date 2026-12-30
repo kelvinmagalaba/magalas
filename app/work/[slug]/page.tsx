@@ -29,10 +29,9 @@ function classificationLabel(project: Project): string {
 }
 
 function serviceQueryForProject(project: Project): string {
-  if (project.category === "Websites") return "Website Design & Development";
-  if (project.category === "Digital Products") return "Digital Products & Platforms";
+  if (project.category === "Websites") return "Website Development & Digital Experiences";
   if (project.category === "Creative Design") return "Creative Design & Branding";
-  return "Software & Business Systems";
+  return "Software & Business Management Systems";
 }
 
 export default async function CaseStudyPage({

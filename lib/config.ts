@@ -55,6 +55,7 @@ const configuredSocials: SocialLink[] = [
 
 export const SITE_CONFIG = {
   brandName: "MAGALAS",
+  profileUrl: process.env.NEXT_PUBLIC_PROFILE_URL?.trim() || "",
   tagline: "Technology Designed Around Your Business.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://magalas.co.tz",
   location: "Tanzania · Working across East Africa & internationally",
@@ -76,13 +77,12 @@ export const SITE_CONFIG = {
 } as const;
 
 export const INQUIRY_SERVICE_OPTIONS = [
-  "Website Design & Development",
-  "Software & Business Systems",
+  "Website Development & Digital Experiences",
+  "Software & Business Management Systems",
   "Creative Design & Branding",
-  "Digital Products & Platforms",
   "Digital Marketing & Growth",
-  "IT & Technology Solutions",
-  "Automation & Digital Transformation",
+  "Business Hardware & IT Solutions",
+  "Business Automation & Digital Transformation",
   "Other",
 ] as const;
 

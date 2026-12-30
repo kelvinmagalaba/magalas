@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
-import ToolsLabPage from "@/components/ToolsLabPage";
-
-export const metadata: Metadata = {
-  title: "Tools — Interactive Motion Lab",
+import { Suspense } from "react";
+import Tools from "./Tools";
+export const metadata = {
+  title: "Creative tools and motion",
   description:
-    "Text motion presets, interactive surface physics and tactile cursors built by MAGALAS.",
+    "Test motion effects, edit text animations and check color contrast.",
 };
-
 export default function ToolsPage() {
-  return <ToolsLabPage />;
+  return (
+    <Suspense>
+      <Tools />
+    </Suspense>
+  );
 }

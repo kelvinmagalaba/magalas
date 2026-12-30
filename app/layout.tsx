@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "./editorial.css";
+import "./studio.css";
 import { LanguageProvider } from "@/components/LanguageContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -8,9 +10,9 @@ import MobileBottomBar from "@/components/MobileBottomBar";
 import PageTransition from "@/components/PageTransition";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollReveals from "@/components/ScrollReveals";
-import Cursor from "@/components/Cursor";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { CONTACT } from "@/lib/data";
+import { SITE_CONFIG } from "@/lib/config";
 
 const SITE_URL = "https://magalas.co.tz";
 
@@ -21,11 +23,11 @@ export const metadata: Metadata = {
     template: "%s — MAGALAS",
   },
   description:
-    "MAGALAS is a digital technology and creative agency in Dar es Salaam. Explore our websites, software systems, creative tools, design inspiration and digital projects.",
+    "MAGALAS is a digital solutions agency in Tanzania. We design websites, software, brand identities and practical technology for everyday business.",
   openGraph: {
     type: "website",
     siteName: "MAGALAS",
-    title: "MAGALAS — Digital Agency & Creative Platform",
+    title: "MAGALAS — Digital Solutions Agency",
     description:
       "Technology Designed Around Your Business. Websites, software systems, UI/UX, creative tools and design inspiration.",
     url: SITE_URL,
@@ -46,7 +48,7 @@ const orgSchema = {
   "@type": "ProfessionalService",
   name: "MAGALAS",
   url: SITE_URL,
-  email: CONTACT.email,
+  email: SITE_CONFIG.isEmailPlaceholder ? undefined : CONTACT.email,
   telephone: CONTACT.phoneDisplay,
   address: {
     "@type": "PostalAddress",
@@ -65,15 +67,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
+          rel="preload"
+          href="/fonts/manrope.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
         <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="preload"
+          href="/fonts/inter.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
         <script
           type="application/ld+json"
@@ -97,7 +103,6 @@ export default function RootLayout({
           <Footer />
           <MobileBottomBar />
           <WhatsAppFloat />
-          <Cursor />
           <ScrollReveals />
         </LanguageProvider>
       </body>

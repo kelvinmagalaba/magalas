@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SERVICES, PROJECTS } from "@/lib/data";
+import { SERVICE_PAGES, PROJECTS } from "@/lib/data";
 import { Arrow, Lines } from "@/components/ui";
 import { ProjectCard } from "@/components/ProjectMock";
 
 export function generateStaticParams() {
-  return SERVICES.map((s) => ({ slug: s.slug }));
+  return SERVICE_PAGES.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = SERVICES.find((s) => s.slug === slug);
+  const service = SERVICE_PAGES.find((s) => s.slug === slug);
   if (!service) return {};
   return {
     title: service.title,
@@ -29,7 +29,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = SERVICES.find((s) => s.slug === slug);
+  const service = SERVICE_PAGES.find((s) => s.slug === slug);
   if (!service) notFound();
 
   const related = PROJECTS.slice(0, 3);
@@ -49,7 +49,7 @@ export default async function ServiceDetailPage({
           </p>
           <div className="mt-m">
             <Link
-              href={`/contact?type=project&service=${encodeURIComponent(service.title)}`}
+              href={`/contact?type=project&service=${encodeURIComponent(service.slug === "digital-products-platforms" ? "Software & Business Management Systems" : service.title)}`}
               className="btn btn--primary"
             >
               Discuss Your Project <Arrow />

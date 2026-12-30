@@ -1,4 +1,5 @@
 "use client";
+import { copyText } from "@/lib/copy";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -46,20 +47,21 @@ export default function ToolsLabPage() {
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(TOOL_TEXT_ANIMATIONS[0].id);
   const [inspectorTab, setInspectorTab] = useState<"customize" | "howto">(
-    "customize"
+    "customize",
   );
   const [previewSize, setPreviewSize] = useState<"desktop" | "mobile">(
-    "desktop"
+    "desktop",
   );
-  const [autoLoop, setAutoLoop] = useState(true);
+  const [autoLoop, setAutoLoop] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [favIds, setFavIds] = useState<string[]>([]);
 
   // Active Other Tool modal for inspecting & customizing tool prompts
-  const [activeOtherTool, setActiveOtherTool] =
-    useState<OtherToolEntry | null>(null);
+  const [activeOtherTool, setActiveOtherTool] = useState<OtherToolEntry | null>(
+    null,
+  );
   const [copiedOtherId, setCopiedOtherId] = useState<string | null>(null);
 
   const selectedTool =
@@ -71,7 +73,7 @@ export default function ToolsLabPage() {
     includeGsap: true,
     includeCss: true,
     mobileFirst: true,
-    headline: "A studio that builds systems.",
+    headline: "Websites for your business.",
   });
 
   const headlineStageRef = useRef<HTMLDivElement>(null);
@@ -85,12 +87,34 @@ export default function ToolsLabPage() {
     setReplayKey((k) => k + 1);
   };
 
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tool = TOOL_TEXT_ANIMATIONS.find((t) => t.id === params.get("anim"));
+    if (!tool) return;
+    const limit = (name: string, fallback: number) =>
+      params.has(name) && Number.isFinite(Number(params.get(name)))
+        ? Math.max(0, Math.min(3, Number(params.get(name))))
+        : fallback;
+    setSelectedId(tool.id);
+    setConfig((old) => ({
+      ...old,
+      ...tool.defaults,
+      duration: Math.max(0.12, limit("dur", tool.defaults.duration)),
+      delay: limit("delay", tool.defaults.delay),
+      headline: params.get("text")?.slice(0, 80) || old.headline,
+    }));
+  }, []);
   // Run Web Animations API live choreography whenever tool, sliders, headline or replay changes
   useEffect(() => {
     const container = headlineStageRef.current;
-    if (!container) return;
+    if (
+      !container ||
+      (matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        replayKey === 0)
+    )
+      return;
     const words = Array.from(
-      container.querySelectorAll<HTMLElement>(".tlw-anim-word")
+      container.querySelectorAll<HTMLElement>(".tlw-anim-word"),
     );
     const curve = EASING_CURVES[config.easing];
     const frames = selectedTool.keyframes(config.distance);
@@ -116,7 +140,9 @@ export default function ToolsLabPage() {
     if (!autoLoop) return;
     const totalMs = Math.max(
       2400,
-      Math.round((config.delay + config.duration + config.stagger * 5 + 1.6) * 1000)
+      Math.round(
+        (config.delay + config.duration + config.stagger * 5 + 1.6) * 1000,
+      ),
     );
     const id = window.setInterval(() => {
       setReplayKey((k) => k + 1);
@@ -127,32 +153,19 @@ export default function ToolsLabPage() {
   const filteredTools = TOOL_TEXT_ANIMATIONS.filter((t) =>
     `${t.name} ${t.badge} ${t.summary}`
       .toLowerCase()
-      .includes(search.trim().toLowerCase())
+      .includes(search.trim().toLowerCase()),
   );
 
   const copyPrompt = async () => {
     const fullPrompt = generateTextAnimationPrompt(selectedTool, config);
-    try {
-      await navigator.clipboard.writeText(fullPrompt);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = fullPrompt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
+    if (!(await copyText(fullPrompt))) return;
     setCopiedPrompt(true);
     window.setTimeout(() => setCopiedPrompt(false), 2200);
   };
 
   const copyPresetLink = async () => {
-    const url = `${window.location.origin}/tools?anim=${selectedTool.id}&dur=${config.duration}&delay=${config.delay}`;
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      // ignore
-    }
+    const url = `${window.location.origin}/tools?anim=${selectedTool.id}&dur=${config.duration}&delay=${config.delay}&text=${encodeURIComponent(config.headline)}#text-editor`;
+    if (!(await copyText(url))) return;
     setCopiedLink(true);
     window.setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -161,16 +174,12 @@ export default function ToolsLabPage() {
     setFavIds((prev) =>
       prev.includes(selectedTool.id)
         ? prev.filter((id) => id !== selectedTool.id)
-        : [...prev, selectedTool.id]
+        : [...prev, selectedTool.id],
     );
   };
 
   const copyOtherPrompt = async (tool: OtherToolEntry) => {
-    try {
-      await navigator.clipboard.writeText(tool.prompt);
-    } catch {
-      // ignore
-    }
+    if (!(await copyText(tool.prompt))) return;
     setCopiedOtherId(tool.id);
     window.setTimeout(() => {
       setCopiedOtherId((curr) => (curr === tool.id ? null : curr));
@@ -178,7 +187,9 @@ export default function ToolsLabPage() {
   };
 
   const isFav = favIds.includes(selectedTool.id);
-  const words = (config.headline.trim() || "A studio that builds systems.").split(/\s+/);
+  const words = (config.headline.trim() || "Websites for your business.").split(
+    /\s+/,
+  );
 
   return (
     <div className="tlw section--dark">
@@ -186,8 +197,8 @@ export default function ToolsLabPage() {
         {/* Top Studio Heading */}
         <header className="tlw-header">
           <div>
-            <p className="eyebrow">MAGALAS ANIMATION TOOLS · PROMPT CUSTOMIZER</p>
-            <h1 className="tlw-title">Text animation</h1>
+            <p className="eyebrow">ADVANCED EDITOR</p>
+            <h2 className="tlw-title">Text animation</h2>
           </div>
           <div className="tlw-header__meta">
             <span className="tlw-pill">Created by MAGALAS</span>
@@ -290,40 +301,29 @@ export default function ToolsLabPage() {
                 <div className="tlw-mock__hero">
                   <div ref={headlineStageRef} className="tlw-mock__h1">
                     {words.map((word, idx) => (
-                      <span key={`${selectedTool.id}-${idx}`} className="tlw-word-mask">
+                      <span
+                        key={`${selectedTool.id}-${idx}`}
+                        className="tlw-word-mask"
+                      >
                         <span className="tlw-anim-word">{word}</span>
                       </span>
                     ))}
                   </div>
                   <p className="tlw-mock__sub">
-                    Preset: <strong>{selectedTool.name}</strong> · Delay {config.delay.toFixed(2)}s · Duration {config.duration.toFixed(2)}s
+                    Preset: <strong>{selectedTool.name}</strong> · Delay{" "}
+                    {config.delay.toFixed(2)}s · Duration{" "}
+                    {config.duration.toFixed(2)}s
                   </p>
-                </div>
-
-                <div className="tlw-mock__stats">
-                  <div>
-                    <strong>24+</strong>
-                    <span>Web Systems</span>
-                  </div>
-                  <div>
-                    <strong>7</strong>
-                    <span>Core Divisions</span>
-                  </div>
-                  <div>
-                    <strong>100%</strong>
-                    <span>Custom Built</span>
-                  </div>
-                  <div>
-                    <strong>&lt;24h</strong>
-                    <span>Direct Reply</span>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* RIGHT: Customize & Timing Inspector (matching video right column) */}
-          <aside className="tlw-right" aria-label="Customize animation parameters">
+          <aside
+            className="tlw-right"
+            aria-label="Customize animation parameters"
+          >
             <div className="tlw-rtabs" role="tablist">
               <button
                 type="button"
@@ -371,7 +371,10 @@ export default function ToolsLabPage() {
                       step={0.05}
                       value={config.delay}
                       onChange={(e) =>
-                        setConfig((p) => ({ ...p, delay: parseFloat(e.target.value) }))
+                        setConfig((p) => ({
+                          ...p,
+                          delay: parseFloat(e.target.value),
+                        }))
                       }
                     />
                   </label>
@@ -457,7 +460,7 @@ export default function ToolsLabPage() {
                         >
                           {ease}
                         </button>
-                      )
+                      ),
                     )}
                   </div>
                 </div>
@@ -471,7 +474,10 @@ export default function ToolsLabPage() {
                       type="checkbox"
                       checked={config.includeGsap}
                       onChange={(e) =>
-                        setConfig((p) => ({ ...p, includeGsap: e.target.checked }))
+                        setConfig((p) => ({
+                          ...p,
+                          includeGsap: e.target.checked,
+                        }))
                       }
                     />
                     <span>Include GSAP implementation</span>
@@ -481,7 +487,10 @@ export default function ToolsLabPage() {
                       type="checkbox"
                       checked={config.includeCss}
                       onChange={(e) =>
-                        setConfig((p) => ({ ...p, includeCss: e.target.checked }))
+                        setConfig((p) => ({
+                          ...p,
+                          includeCss: e.target.checked,
+                        }))
                       }
                     />
                     <span>Include native WAAPI / CSS fallback</span>
@@ -491,7 +500,10 @@ export default function ToolsLabPage() {
                       type="checkbox"
                       checked={config.mobileFirst}
                       onChange={(e) =>
-                        setConfig((p) => ({ ...p, mobileFirst: e.target.checked }))
+                        setConfig((p) => ({
+                          ...p,
+                          mobileFirst: e.target.checked,
+                        }))
                       }
                     />
                     <span>Mobile-first responsive rules</span>
@@ -541,7 +553,9 @@ export default function ToolsLabPage() {
                 className="tlw-copyprompt"
                 onClick={copyPrompt}
               >
-                {copiedPrompt ? "✓ Prompt copied to clipboard" : "❐ Copy prompt"}
+                {copiedPrompt
+                  ? "✓ Prompt copied to clipboard"
+                  : "❐ Copy prompt"}
               </button>
             </div>
           </aside>
@@ -575,18 +589,32 @@ export default function ToolsLabPage() {
                   }}
                 >
                   <div className="tlw-ocard__art" aria-hidden="true">
-                    {tool.previewType === "cursors" && <div className="art-cursor" />}
+                    {tool.previewType === "cursors" && (
+                      <div className="art-cursor" />
+                    )}
                     {tool.previewType === "ascii" && (
                       <pre className="art-ascii">
                         {`#M@G4L@S\n::..::+=\n@@#B%W**`}
                       </pre>
                     )}
-                    {tool.previewType === "particles" && <div className="art-particles" />}
-                    {tool.previewType === "dotwarp" && <div className="art-dots" />}
-                    {tool.previewType === "shader" && <div className="art-shader" />}
-                    {tool.previewType === "orbit" && <div className="art-orbit" />}
-                    {tool.previewType === "refract" && <div className="art-refract" />}
-                    {tool.previewType === "liquid" && <div className="art-liquid" />}
+                    {tool.previewType === "particles" && (
+                      <div className="art-particles" />
+                    )}
+                    {tool.previewType === "dotwarp" && (
+                      <div className="art-dots" />
+                    )}
+                    {tool.previewType === "shader" && (
+                      <div className="art-shader" />
+                    )}
+                    {tool.previewType === "orbit" && (
+                      <div className="art-orbit" />
+                    )}
+                    {tool.previewType === "refract" && (
+                      <div className="art-refract" />
+                    )}
+                    {tool.previewType === "liquid" && (
+                      <div className="art-liquid" />
+                    )}
                   </div>
                   <span className="tlw-ocard__tag">{tool.tag}</span>
                 </div>

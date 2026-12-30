@@ -1,50 +1,45 @@
-# MAGALAS — Digital Solutions Agency Website
+# MAGALAS
 
-**"Technology Designed Around Your Business."** · **Build. Innovate. Grow.**
+Technology Designed Around Your Business.
 
-Built with Next.js 16 (App Router), TypeScript, GSAP, Lenis, Framer Motion, WebGL2, and Three.js.
+## Run the site
 
-## Brand System
+Use Node.js 22 or 24 and npm. The lockfile records the dependency versions.
 
-| Token | Value | Usage |
-| --- | --- | --- |
-| `--ink` | `#172923` | Forest Ink primary surfaces & body text on ivory |
-| `--ivory` | `#F5F4EF` | Warm Ivory canvas & reversed text on Forest Ink |
-| `--lime` | `#B9E769` | Digital Lime primary CTAs & accent markers (fills/highlights only) |
-| `--slate` | `#69766F` | Secondary metadata & borders |
-| `--ink-88` | `#32413B` | Hover fill state on primary CTAs |
-| `--hairline` | `rgba(23, 41, 35, .14)` | 1px structural dividers |
-
-- **Typography:** `Manrope` (500–800) for display titles, section headings, navigation, buttons and metrics; `Inter` (400–600) for body copy and uppercase tracked captions (`+14%` tracking).
-- **Supplied Logo Assets:** Located in `public/images/logo/` (`magalas-mark-ink.png`, `magalas-mark-ivory.png`, and `magalas-logo-source.png`), plus `app/icon.png`. Never redraw or apply drop-shadow/gradient effects.
-
-## Setup & Commands
-
-```bash
-npm install
-npm run dev       # Starts Next.js development server (http://localhost:3000)
-npx tsc --noEmit  # Verifies strict TypeScript compilation
-npm run build     # Builds production bundle
+```sh
+npm ci
+npm run dev
 ```
 
-## Environment Variables
+Visit [localhost:3000](http://localhost:3000). For a production check, run the commands below.
 
-- `NEXT_PUBLIC_ENABLE_TESTIMONIALS` (`"false"` by default): Keeps client testimonials hidden behind the feature flag until real, verified client quotes are provided.
-- `CONTACT_WEBHOOK_URL` (optional): HTTP endpoint where validated `POST /api/contact` project briefs are forwarded after honeypot and rate-limit checks.
+```sh
+npm run build
+npx tsc --noEmit
+npm run start
+```
 
-## Bilingual Support (EN / SW)
+## Agency and creative platform
 
-- Client-side `EN | SW` toggle mounted in both the Mobile Navigation Overlay and the Footer, persisting preference in `localStorage` and syncing `<html lang>`.
-- Native English and Tanzanian Swahili copy strings live in [`lib/i18n.ts`](./lib/i18n.ts).
+The homepage opens on a responsive Savara website concept. This is an illustrative AI-generated mockup for the studio, not a commissioned site. JoyVite and the messaging dashboard are separate scenes. Use the arrows or swipe to move between scenes.
 
-## Key Routes
+- The two paths on the homepage lead to selected projects and the creative platform. Visitors can start an enquiry from the header or the mobile menu. Services starts with a goal selector. The six published service categories in the company profile and enquiry forms remain intact. UI/UX belongs to the website and digital experience practice.
+- The new website collection contains seven interactive, three-scene concept demos. Each has its own local URL, a customizable headline and a corresponding prompt. The phone preview uses a narrow frame. The existing 18-demo archive is available below the collection. Some archive demos need external fonts, images or scripts. The live archive gallery loads on request. Saved concepts stay on the current device.
+- The creative tools include a text preview, image motion, particles, pointer effects, simulated 3D extrusion, a moving background, a contrast calculator and a reveal lens. The full Tools page can preview local images and SVGs with temporary object URLs. The original advanced text editor is below these tools.
+- The Inspiration page has separate typography, hero and interface collections. The homepage and About support English and Kiswahili. Change language from the footer or mobile menu. Some interior content, example sites, prompts, and the downloadable profile use English.
+- The homepage motion uses scroll position, pointer movement, intersection observers and CSS. Respect the browser’s reduced-motion setting. The main layout and styling are in components/AgencyHome.tsx and app/studio.css. Edit the studies, tool labels, service summaries and process in lib/studio.ts.
+- The font files and their open licenses are in public/fonts. The original project supplies most imagery. The Savara visual, study previews and the graphic of the MAGALAS publication are new. The company profile download is optional. Set NEXT_PUBLIC_PROFILE_URL to the approved public PDF location at build time to show download links on Home, About and the footer. Leave the variable unset to hide them.
 
-- `/` — Homepage
-- `/websites` — Interactive website concepts & live concept customiser
-- `/tools` — Motion & WebGL2 Shader Lab (`Text Motion`, `Shaders`, `Cursors`)
-- `/inspiration` — Typography specimen, framed Heroes & Bento UI Wall
-- `/work` & `/work/[slug]` — `JoyVite`, `Seating Management System`, `BMS`, and case studies with slide-over `DeviceMockup` previews
-- `/services` & `/services/[slug]` — 4-pillar interactive spotlight, 6 divisions with mobile bottom sheet, and packages
-- `/industries` & `/industries/[slug]` — 7-sector interactive solutions matcher
-- `/about` — Studio Story, Foundation Triad, Principles & feature-flagged Testimonials
-- `/contact` & `POST /api/contact` — Direct concierge contact desk with honeypot + per-IP rate limiting
+## Contact delivery
+
+Review NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_CONTACT_EMAIL, NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_PHONE_DISPLAY and NEXT_PUBLIC_BOOKING_URL before launch. Until the contact email is configured, the footer links to the enquiry form.
+
+The contact handler supports the existing Supabase integration, Resend or CONTACT_WEBHOOK_URL. Keep service credentials on the server. Review app/api/contact/route.ts for the expected fields and table. With no delivery channel configured, the endpoint returns 503 for a valid enquiry. The form keeps the draft and offers a WhatsApp review link. Visitors must press Send in WhatsApp. Test delivery with the selected receiving account before launch.
+
+## Verification
+
+Run the production server and install Playwright separately for browser checks. The smoke test uses BASE_URL or http://127.0.0.1:3000. Set CHROMIUM_PATH to use an existing Chromium executable.
+
+```sh
+node tests/profile-smoke.cjs
+```
